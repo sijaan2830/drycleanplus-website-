@@ -20,7 +20,12 @@ import {
   Clock, 
   ArrowRight,
   Truck,
-  Shirt
+  Shirt,
+  Crown,
+  Zap,
+  Gift,
+  Layers,
+  CheckCircle2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
@@ -34,6 +39,7 @@ export default function DashboardPage() {
     openBookingWizard, 
     openTracker, 
     openServicePricelist, 
+    addToCart,
     showToast,
     isPlusMember,
     setIsPlusMember
@@ -49,12 +55,12 @@ export default function DashboardPage() {
   // Copy referral code
   const handleCopyReferral = () => {
     navigator.clipboard?.writeText(user?.referralCode || 'DC-8YC');
-    showToast("🎉 Referral code DC-8YC copied to clipboard!");
+    showToast("Referral code copied to clipboard!");
   };
 
   const handleClaimPromo = () => {
     setAppliedPromo(true);
-    showToast("🎉 10% discount applied to your next collection!");
+    showToast("10% discount applied to your next collection!");
   };
 
   return (
@@ -479,7 +485,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* WIDGET 2: Promotions (Screenshot 2) */}
+            {/* WIDGET 2: Promotions (App-Style Coupon Ticket) */}
             <div>
               <div style={{
                 display: 'flex',
@@ -492,85 +498,101 @@ export default function DashboardPage() {
                 </h3>
                 <a
                   href="#"
-                  onClick={(e) => { e.preventDefault(); showToast("Showing all active promotion vouchers"); }}
-                  style={{ color: '#0284c7', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
+                  onClick={(e) => { e.preventDefault(); showToast("Active vouchers automatically applied at checkout"); }}
+                  style={{ color: '#1C61E4', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
                 >
                   See all
                 </a>
               </div>
 
+              {/* Coupon Ticket Card */}
               <div style={{
-                backgroundColor: '#E0F2FE',
-                borderRadius: '20px',
-                padding: '1.35rem 1.5rem',
-                border: '1px solid #BAE6FD',
+                backgroundColor: '#ffffff',
+                borderRadius: '18px',
+                padding: '1.45rem',
+                border: '1.5px solid #E2E8F0',
+                boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '1rem'
+                gap: '1.25rem',
+                position: 'relative'
               }}>
-                <div>
+                <div style={{ flex: 1 }}>
                   <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    backgroundColor: '#EFF6FF',
+                    color: '#1C61E4',
+                    border: '1px solid #BFDBFE',
+                    padding: '0.2rem 0.65rem',
+                    borderRadius: '9999px',
                     fontSize: '0.72rem',
                     fontWeight: 800,
-                    color: '#0284c7',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.04em',
-                    marginBottom: '0.25rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.3rem'
+                    textTransform: 'uppercase',
+                    marginBottom: '0.5rem'
                   }}>
-                    <span>💙</span>
-                    <span>PROMOTION</span>
+                    <Tag size={12} color="#1C61E4" />
+                    <span>LIMITED OFFER</span>
                   </div>
 
                   <h4 style={{
-                    fontSize: '1.15rem',
+                    fontSize: '1.18rem',
                     fontWeight: 900,
                     color: '#0f172a',
-                    margin: '0 0 0.85rem 0',
+                    margin: '0 0 0.35rem 0',
                     fontFamily: "'Outfit', sans-serif"
                   }}>
-                    10% off mixed wash!
+                    10% Off Mixed Wash & Fold
                   </h4>
+
+                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 0.85rem 0', lineHeight: 1.4 }}>
+                    Use code <strong style={{ color: '#0f172a' }}>DRYCLEAN10</strong> on collection orders over £20.
+                  </p>
 
                   <button
                     onClick={handleClaimPromo}
                     style={{
-                      backgroundColor: appliedPromo ? '#059669' : '#1E3A8A',
+                      background: appliedPromo ? '#059669' : 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
                       color: '#ffffff',
                       border: 'none',
-                      padding: '0.55rem 1.15rem',
+                      padding: '0.52rem 1.15rem',
                       borderRadius: '8px',
                       fontWeight: 800,
                       fontSize: '0.84rem',
                       cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      boxShadow: '0 2px 8px rgba(28, 97, 228, 0.25)',
                       transition: 'all 0.15s ease'
                     }}
                   >
-                    {appliedPromo ? "Claimed ✓" : "Claim now"}
+                    {appliedPromo ? <Check size={14} /> : <Zap size={14} />}
+                    <span>{appliedPromo ? "Claimed ✓" : "Claim now"}</span>
                   </button>
                 </div>
 
-                {/* Visual Graphic */}
+                {/* Vector Discount Circle */}
                 <div style={{
-                  width: '90px',
+                  width: '74px',
                   height: '74px',
-                  backgroundColor: '#ffffff',
-                  borderRadius: '12px',
+                  borderRadius: '16px',
+                  background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                  flexShrink: 0
+                  flexShrink: 0,
+                  border: '1px solid #BFDBFE'
                 }}>
-                  <Shirt size={36} color="#0284c7" />
+                  <Percent size={32} color="#1C61E4" />
                 </div>
               </div>
             </div>
 
-            {/* WIDGET 3: Buy prepaid packs (Screenshot 3) */}
+            {/* WIDGET 3: Buy prepaid packs (App-Style Gradients & Vector Icons) */}
             <div>
               <div style={{
                 display: 'flex',
@@ -583,32 +605,65 @@ export default function DashboardPage() {
                 </h3>
                 <a
                   href="#"
-                  onClick={(e) => { e.preventDefault(); showToast("Viewing all bulk prepaid bundles"); }}
-                  style={{ color: '#0284c7', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
+                  onClick={(e) => { e.preventDefault(); navigateTo('services-directory'); }}
+                  style={{ color: '#1C61E4', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
                 >
                   See all
                 </a>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 {[
                   {
-                    title: "Shirts prepaid pack",
-                    save: "Save up to 19%",
-                    icon: "👔",
-                    action: () => showToast("Added Shirts Prepaid Pack (10 Shirts) to basket!")
+                    title: "Shirts Prepaid Pack",
+                    subtitle: "10x Washed & Hand-Pressed • £2.79 / shirt",
+                    save: "Save 19%",
+                    saveColor: '#92400e',
+                    saveBg: '#fef3c7',
+                    icon: <Shirt size={20} color="#ffffff" />,
+                    gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+                    price: "£27.90",
+                    action: () => {
+                      if (typeof addToCart === 'function') {
+                        addToCart({ id: 'pack-shirts', name: 'Shirts Prepaid Pack (10 Shirts)', price: 27.90, category: 'Prepaid Pack' });
+                      } else {
+                        showToast("Added Shirts Prepaid Pack (10 Shirts) to basket!");
+                      }
+                    }
                   },
                   {
-                    title: "Wash prepaid pack",
-                    save: "Save up to 15%",
-                    icon: "🧺",
-                    action: () => showToast("Added 5x Wash & Fold Prepaid Bundle!")
+                    title: "Wash & Fold Bundle",
+                    subtitle: "5x Standard Bags (up to 30kg) • £16.00 / bag",
+                    save: "Save 15%",
+                    saveColor: '#065f46',
+                    saveBg: '#ecfdf5',
+                    icon: <Package size={20} color="#ffffff" />,
+                    gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
+                    price: "£79.99",
+                    action: () => {
+                      if (typeof addToCart === 'function') {
+                        addToCart({ id: 'pack-wash', name: 'Wash & Fold Prepaid Bundle (5 Bags)', price: 79.99, category: 'Prepaid Pack' });
+                      } else {
+                        showToast("Added 5x Wash & Fold Prepaid Bundle to basket!");
+                      }
+                    }
                   },
                   {
-                    title: "Trousers prepaid pack",
-                    save: "Save up to 20%",
-                    icon: "👖",
-                    action: () => showToast("Added Trousers & Suits Prepaid Pack!")
+                    title: "Trousers & Suits Pack",
+                    subtitle: "5x Trousers or 2x 2-Piece Suits",
+                    save: "Save 20%",
+                    saveColor: '#5b21b6',
+                    saveBg: '#f5f3ff',
+                    icon: <Layers size={20} color="#ffffff" />,
+                    gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+                    price: "£39.00",
+                    action: () => {
+                      if (typeof addToCart === 'function') {
+                        addToCart({ id: 'pack-trousers', name: 'Trousers & Suits Prepaid Pack', price: 39.00, category: 'Prepaid Pack' });
+                      } else {
+                        showToast("Added Trousers & Suits Prepaid Pack to basket!");
+                      }
+                    }
                   }
                 ].map((pack, idx) => (
                   <div
@@ -616,221 +671,295 @@ export default function DashboardPage() {
                     onClick={pack.action}
                     style={{
                       backgroundColor: '#ffffff',
-                      border: '1.5px solid #f1f5f9',
-                      borderRadius: '14px',
-                      padding: '0.9rem 1.15rem',
+                      border: '1.5px solid #e2e8f0',
+                      borderRadius: '16px',
+                      padding: '0.95rem 1.15rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease'
+                      transition: 'all 0.18s ease',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
                     }}
                     onMouseEnter={e => {
-                      e.currentTarget.style.borderColor = '#073B1B';
+                      e.currentTarget.style.borderColor = '#1C61E4';
                       e.currentTarget.style.transform = 'translateY(-1px)';
-                      e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.05)';
+                      e.currentTarget.style.boxShadow = '0 6px 16px rgba(28, 97, 228, 0.08)';
                     }}
                     onMouseLeave={e => {
-                      e.currentTarget.style.borderColor = '#f1f5f9';
+                      e.currentTarget.style.borderColor = '#e2e8f0';
                       e.currentTarget.style.transform = 'none';
-                      e.currentTarget.style.boxShadow = 'none';
+                      e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.02)';
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
                       <div style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '10px',
-                        backgroundColor: '#f8fafc',
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '12px',
+                        background: pack.gradient,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: '1.25rem'
+                        flexShrink: 0,
+                        boxShadow: '0 4px 10px rgba(0,0,0,0.15)'
                       }}>
                         {pack.icon}
                       </div>
+
                       <div>
-                        <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#0f172a' }}>
-                          {pack.title}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2px' }}>
+                          <span style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>
+                            {pack.title}
+                          </span>
+                          <span style={{
+                            backgroundColor: pack.saveBg,
+                            color: pack.saveColor,
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            padding: '0.12rem 0.45rem',
+                            borderRadius: '4px'
+                          }}>
+                            {pack.save}
+                          </span>
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 700 }}>
-                          {pack.save}
+                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                          {pack.subtitle}
                         </div>
                       </div>
                     </div>
 
-                    <ChevronRight size={18} color="#0284c7" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontWeight: 900, fontSize: '0.94rem', color: '#073B1B' }}>
+                        {pack.price}
+                      </span>
+                      <ChevronRight size={18} color="#94a3b8" />
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* WIDGET 4: Get the app (Screenshot 3) */}
+            {/* WIDGET 4: Get the App (App Store & Google Play Official Links, No QR Code) */}
             <div style={{
-              backgroundColor: '#E0F2FE',
+              background: 'linear-gradient(135deg, #071A45 0%, #030D24 100%)',
               borderRadius: '20px',
-              padding: '1.75rem 1.5rem',
-              textAlign: 'center',
-              border: '1px solid #BAE6FD'
+              padding: '1.75rem 1.6rem',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              boxShadow: '0 10px 30px rgba(7, 26, 69, 0.35)'
             }}>
-              {/* App Icon */}
-              <div style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '14px',
-                backgroundColor: '#0284c7',
-                color: '#ffffff',
-                margin: '0 auto 0.75rem auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 8px 18px rgba(2, 132, 199, 0.25)'
-              }}>
-                <Smartphone size={28} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem' }}>
+                <div style={{
+                  width: '42px',
+                  height: '42px',
+                  borderRadius: '12px',
+                  backgroundColor: 'rgba(56, 189, 248, 0.15)',
+                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#38bdf8'
+                }}>
+                  <Smartphone size={22} />
+                </div>
+                <div>
+                  <h4 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#ffffff', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
+                    DryClean Plus Mobile App
+                  </h4>
+                  <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
+                    Available on iOS & Android
+                  </div>
+                </div>
               </div>
 
-              <h4 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#0f172a', margin: '0 0 0.25rem 0', fontFamily: "'Outfit', sans-serif" }}>
-                Get the app
-              </h4>
-              <p style={{ fontSize: '0.84rem', color: '#475569', margin: '0 0 1.25rem 0' }}>
-                Download our app for easy booking
+              <p style={{ fontSize: '0.84rem', color: '#cbd5e1', margin: '0 0 1.25rem 0', lineHeight: 1.45 }}>
+                Order in 2 taps, track your driver's electric van on live GPS, and manage wardrobe care anywhere.
               </p>
 
-              {/* App Store Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-                <button
-                  onClick={() => showToast("Redirecting to Google Play Store...")}
-                  style={{
-                    backgroundColor: '#0f172a',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0.45rem 0.85rem',
-                    borderRadius: '8px',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem'
-                  }}
-                >
-                  <span>Google Play</span>
-                </button>
-
-                <button
-                  onClick={() => showToast("Redirecting to Apple App Store...")}
-                  style={{
-                    backgroundColor: '#0f172a',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0.45rem 0.85rem',
-                    borderRadius: '8px',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem'
-                  }}
-                >
-                  <span>App Store</span>
-                </button>
-              </div>
-
-              {/* QR Code Demo Box */}
-              <div style={{
-                backgroundColor: '#ffffff',
-                padding: '0.75rem',
-                borderRadius: '12px',
-                display: 'inline-block',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.06)'
-              }}>
-                <svg width="90" height="90" viewBox="0 0 100 100" fill="#0f172a">
-                  <rect x="10" y="10" width="25" height="25" fill="#0f172a" />
-                  <rect x="15" y="15" width="15" height="15" fill="#ffffff" />
-                  <rect x="18" y="18" width="9" height="9" fill="#0f172a" />
-                  
-                  <rect x="65" y="10" width="25" height="25" fill="#0f172a" />
-                  <rect x="70" y="15" width="15" height="15" fill="#ffffff" />
-                  <rect x="73" y="18" width="9" height="9" fill="#0f172a" />
-
-                  <rect x="10" y="65" width="25" height="25" fill="#0f172a" />
-                  <rect x="15" y="70" width="15" height="15" fill="#ffffff" />
-                  <rect x="18" y="73" width="9" height="9" fill="#0f172a" />
-
-                  <rect x="45" y="20" width="10" height="10" />
-                  <rect x="45" y="45" width="15" height="15" />
-                  <rect x="70" y="55" width="15" height="10" />
-                  <rect x="55" y="70" width="10" height="15" />
-                  <rect x="75" y="75" width="10" height="10" />
-                </svg>
-              </div>
-            </div>
-
-            {/* WIDGET 5: DryClean Plus+ Membership (Screenshot 4) */}
-            <div style={{
-              backgroundColor: '#F0FDF4',
-              borderRadius: '20px',
-              padding: '1.5rem 1.65rem',
-              border: '1px solid #BBF7D0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '1rem',
-              position: 'relative'
-            }}>
-              <div>
-                <h4 style={{
-                  fontSize: '1.2rem',
-                  fontWeight: 900,
-                  color: '#073B1B',
-                  margin: '0 0 0.3rem 0',
-                  fontFamily: "'Outfit', sans-serif"
-                }}>
-                  DryClean Plus+
-                </h4>
-                <p style={{
-                  fontSize: '0.84rem',
-                  color: '#334155',
-                  margin: '0 0 0.75rem 0',
-                  lineHeight: 1.45
-                }}>
-                  Skip the service fee for just £3.99 / month
-                </p>
-
+              {/* Direct Official Store Buttons */}
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.15rem' }}>
+                {/* Google Play */}
                 <a
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setIsPlusMember(!isPlusMember);
-                    showToast(isPlusMember ? "DryClean Plus+ cancelled" : "🎉 Welcome to DryClean Plus+ VIP Club!");
-                  }}
+                  href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   style={{
-                    color: '#0284c7',
-                    fontWeight: 800,
-                    fontSize: '0.88rem',
-                    textDecoration: 'none'
+                    flex: '1 1 140px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    color: '#ffffff',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    padding: '0.55rem 0.85rem',
+                    borderRadius: '10px',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.6rem',
+                    transition: 'all 0.15s ease'
                   }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.16)'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)'}
                 >
-                  {isPlusMember ? "Manage Membership" : "Join now"}
+                  <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                  </svg>
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontSize: '0.62rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>GET IT ON</div>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>Google Play</div>
+                  </div>
+                </a>
+
+                {/* Apple App Store */}
+                <a
+                  href="https://apps.apple.com/pk/app/drycleanplus/id6797293315"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    flex: '1 1 140px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    color: '#ffffff',
+                    border: '1px solid rgba(255, 255, 255, 0.2)',
+                    padding: '0.55rem 0.85rem',
+                    borderRadius: '10px',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.6rem',
+                    transition: 'all 0.15s ease'
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.16)'}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)'}
+                >
+                  <svg width="20" height="20" viewBox="0 0 170 170" fill="#ffffff">
+                    <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.6-7.85-11.7-14.42-6.19-9.9-10.9-20.78-14.13-32.65-3.23-11.87-4.85-23.01-4.85-33.43 0-14.45 3.73-26.37 11.2-35.77 7.46-9.4 16.7-14.2 27.7-14.42 5.02 0 10.3 1.25 15.86 3.76 5.56 2.5 9.4 3.76 11.53 3.76 1.9 0 5.86-1.32 11.87-3.97 6.01-2.65 11.38-3.79 16.12-3.41 12.58.63 22.75 5.34 30.5 14.13-11.05 6.72-16.45 16-16.2 27.85.25 9.27 3.8 17.08 10.65 23.42 6.85 6.35 15 9.77 24.46 10.28-2.12 6.53-4.76 13.06-7.92 19.59zM119.22 33.09c0-7.35 2.65-14.28 7.95-20.79 5.3-6.51 11.87-10.77 19.7-12.8 1.01 7.46-.96 14.45-5.91 20.97-4.95 6.52-11.66 10.77-20.14 12.76-.26-.14-1.6-.14-1.6-.14z" />
+                  </svg>
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontSize: '0.62rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Download on the</div>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>App Store</div>
+                  </div>
                 </a>
               </div>
 
-              {/* 3D Plus Icon */}
-              <div style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
-                backgroundColor: '#0284c7',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 8px 18px rgba(2, 132, 199, 0.3)',
-                flexShrink: 0
-              }}>
-                <Plus size={30} strokeWidth={3} />
+              {/* Three Trust Pills */}
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.85rem' }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <Truck size={13} color="#38bdf8" /> Live GPS
+                </span>
+                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <Clock size={13} color="#38bdf8" /> 24h Turnaround
+                </span>
+                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <ShieldCheck size={13} color="#38bdf8" /> 100% Eco-Care
+                </span>
               </div>
+            </div>
+
+            {/* WIDGET 5: DryClean Plus+ Membership (Matches App's membership_screen.dart) */}
+            <div style={{
+              background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
+              borderRadius: '20px',
+              padding: '1.75rem 1.65rem',
+              color: '#ffffff',
+              boxShadow: '0 10px 25px rgba(28, 97, 228, 0.3)',
+              position: 'relative',
+              overflow: 'hidden'
+            }}>
+              {/* Background ambient circle */}
+              <div style={{
+                position: 'absolute',
+                right: '-30px',
+                top: '-30px',
+                width: '130px',
+                height: '130px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(255,255,255,0.08)',
+                pointerEvents: 'none'
+              }} />
+
+              {/* Header Badge */}
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                backgroundColor: 'rgba(253, 224, 71, 0.18)',
+                color: '#FDE047',
+                border: '1px solid rgba(253, 224, 71, 0.35)',
+                padding: '0.25rem 0.75rem',
+                borderRadius: '9999px',
+                fontSize: '0.72rem',
+                fontWeight: 900,
+                letterSpacing: '0.06em',
+                marginBottom: '0.75rem'
+              }}>
+                <Crown size={14} color="#FDE047" />
+                <span>VIP CLUB MEMBERSHIP</span>
+              </div>
+
+              <h4 style={{
+                fontSize: '1.45rem',
+                fontWeight: 900,
+                color: '#ffffff',
+                margin: '0 0 0.35rem 0',
+                fontFamily: "'Outfit', sans-serif"
+              }}>
+                DryClean Plus+
+              </h4>
+
+              <p style={{
+                fontSize: '0.86rem',
+                color: '#E0F2FE',
+                margin: '0 0 1rem 0',
+                lineHeight: 1.45
+              }}>
+                Skip the service fee for just <strong>£3.99 / month</strong> (or £2.99/mo billed annually).
+              </p>
+
+              {/* Member Benefits List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
+                  <Check size={15} color="#8CF0BC" />
+                  <span>Free doorstep collection & delivery on every order</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
+                  <Check size={15} color="#8CF0BC" />
+                  <span>15% VIP discount on all dry cleaning & alterations</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
+                  <Check size={15} color="#8CF0BC" />
+                  <span>Priority morning & evening electric van slots</span>
+                </div>
+              </div>
+
+              {/* Toggle Membership CTA Button */}
+              <button
+                onClick={() => {
+                  setIsPlusMember(!isPlusMember);
+                  showToast(isPlusMember ? "DryClean Plus+ cancelled" : "Welcome to DryClean Plus+ VIP Club!");
+                }}
+                style={{
+                  backgroundColor: isPlusMember ? '#8CF0BC' : '#FDE047',
+                  color: '#073B1B',
+                  border: 'none',
+                  padding: '0.65rem 1.35rem',
+                  borderRadius: '10px',
+                  fontWeight: 900,
+                  fontSize: '0.92rem',
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  transition: 'all 0.15s ease'
+                }}
+                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-1px)'}
+                onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+              >
+                {isPlusMember ? <Check size={16} /> : <Crown size={16} />}
+                <span>{isPlusMember ? "Active VIP Member (Click to Cancel)" : "Join for £3.99 / month"}</span>
+              </button>
             </div>
 
           </div>
@@ -892,7 +1021,18 @@ export default function DashboardPage() {
                 cursor: 'pointer'
               }}
             >
-              <span>🇬🇧</span>
+              <span style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '18px',
+                height: '18px',
+                borderRadius: '50%',
+                backgroundColor: '#1E3A8A',
+                color: '#ffffff',
+                fontSize: '0.62rem',
+                fontWeight: 900
+              }}>UK</span>
               <span>{activeCountry}</span>
               <ChevronDown size={14} />
             </button>
