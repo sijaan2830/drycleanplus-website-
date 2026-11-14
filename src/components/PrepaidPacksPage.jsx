@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
+import PrepaidPackCard from './PrepaidPackCard';
 
 export default function PrepaidPacksPage() {
   const { 
@@ -447,157 +448,18 @@ export default function PrepaidPacksPage() {
                     {/* Cards Grid */}
                     <div style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
                       gap: '1.25rem'
                     }}>
-                      {cat.items.map(item => {
-                        const savings = (item.oldPrice - item.newPrice).toFixed(2);
-                        return (
-                          <div
-                            key={item.id}
-                            style={{
-                              borderRadius: '22px',
-                              background: cat.gradient,
-                              border: item.isBestValue ? '2px solid #FFC73A' : '1px solid rgba(255, 255, 255, 0.25)',
-                              padding: '1.35rem 1.25rem',
-                              position: 'relative',
-                              overflow: 'hidden',
-                              boxShadow: item.isBestValue 
-                                ? '0 10px 28px rgba(0,0,0,0.35), 0 0 12px rgba(255, 199, 58, 0.3)' 
-                                : '0 10px 24px rgba(0,0,0,0.3)',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              justifyContent: 'space-between',
-                              minHeight: '260px',
-                              transition: 'transform 0.18s ease'
-                            }}
-                            onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
-                            onMouseLeave={e => e.currentTarget.style.transform = 'none'}
-                          >
-                            {/* Decorative background circles matching app */}
-                            <div style={{
-                              position: 'absolute',
-                              top: '-25px',
-                              right: '-25px',
-                              width: '100px',
-                              height: '100px',
-                              borderRadius: '50%',
-                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              pointerEvents: 'none'
-                            }} />
-
-                            {/* Top row: Count + Label and Starburst Discount Sticker */}
-                            <div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                <div>
-                                  <div style={{
-                                    fontSize: '2rem',
-                                    fontWeight: 900,
-                                    color: '#ffffff',
-                                    lineHeight: 1,
-                                    letterSpacing: '-0.03em',
-                                    fontFamily: "'Outfit', sans-serif"
-                                  }}>
-                                    {item.count}
-                                  </div>
-                                  <div style={{
-                                    fontSize: '0.86rem',
-                                    fontWeight: 700,
-                                    color: '#ffffff',
-                                    marginTop: '4px'
-                                  }}>
-                                    {item.label}
-                                  </div>
-                                </div>
-
-                                {/* Starburst Sticker */}
-                                <div style={{
-                                  backgroundColor: '#FFC73A',
-                                  color: '#071A45',
-                                  padding: '0.35rem 0.55rem',
-                                  borderRadius: '8px',
-                                  textAlign: 'center',
-                                  fontWeight: 900,
-                                  fontSize: '0.82rem',
-                                  boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-                                  transform: 'rotate(4deg)'
-                                }}>
-                                  <div>{item.off}</div>
-                                  <div style={{ fontSize: '0.62rem', letterSpacing: '0.05em' }}>OFF</div>
-                                </div>
-                              </div>
-
-                              {item.isBestValue && (
-                                <div style={{
-                                  display: 'inline-block',
-                                  backgroundColor: '#FFC73A',
-                                  color: '#071A45',
-                                  padding: '0.15rem 0.55rem',
-                                  borderRadius: '9999px',
-                                  fontSize: '0.68rem',
-                                  fontWeight: 900,
-                                  marginTop: '0.75rem',
-                                  letterSpacing: '0.04em'
-                                }}>
-                                  BEST VALUE
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Middle & Bottom: Pricing & Buy Button */}
-                            <div style={{ marginTop: '1.25rem' }}>
-                              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '2px' }}>
-                                <span style={{
-                                  fontSize: '1.45rem',
-                                  fontWeight: 900,
-                                  color: '#ffffff',
-                                  fontFamily: "'Outfit', sans-serif"
-                                }}>
-                                  £{item.newPrice.toFixed(2)}
-                                </span>
-                                <span style={{
-                                  fontSize: '0.92rem',
-                                  color: 'rgba(255, 255, 255, 0.7)',
-                                  textDecoration: 'line-through'
-                                }}>
-                                  £{item.oldPrice.toFixed(2)}
-                                </span>
-                              </div>
-
-                              <div style={{ fontSize: '0.76rem', color: '#E0F2FE', marginBottom: '1rem' }}>
-                                Save £{savings} • £{item.pricePerItem.toFixed(2)} / item
-                              </div>
-
-                              <button
-                                onClick={() => handleBuyPack(cat, item)}
-                                style={{
-                                  width: '100%',
-                                  backgroundColor: '#ffffff',
-                                  color: '#071A45',
-                                  border: 'none',
-                                  padding: '0.65rem 1rem',
-                                  borderRadius: '12px',
-                                  fontWeight: 800,
-                                  fontSize: '0.88rem',
-                                  cursor: 'pointer',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  gap: '0.45rem',
-                                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#f8fafc'}
-                                onMouseLeave={e => e.currentTarget.style.backgroundColor = '#ffffff'}
-                              >
-                                <Plus size={16} />
-                                <span>Add Pack to Basket</span>
-                              </button>
-                            </div>
-
-                          </div>
-                        );
-                      })}
+                      {cat.items.map(item => (
+                        <PrepaidPackCard
+                          key={item.id}
+                          packName={cat.name}
+                          item={item}
+                          isBestValue={item.isBestValue}
+                          onBuy={() => handleBuyPack(cat, item)}
+                        />
+                      ))}
                     </div>
                   </div>
                 ))}

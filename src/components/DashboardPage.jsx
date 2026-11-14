@@ -25,10 +25,12 @@ import {
   Zap,
   Gift,
   Layers,
-  CheckCircle2
+  CheckCircle2,
+  Briefcase
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
+import PrepaidPackCard from './PrepaidPackCard';
 
 export default function DashboardPage() {
   const { 
@@ -59,28 +61,20 @@ export default function DashboardPage() {
   // Dynamic Pack Theme Helper based on pack name/id
   const getPackStyle = (packName = '') => {
     const n = (packName || '').toLowerCase();
-    if (n.includes('shirt')) {
-      return {
-        gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
-        icon: <Shirt size={20} color="#ffffff" />,
-        saveColor: '#92400e',
-        saveBg: '#fef3c7'
-      };
-    }
-    if (n.includes('suit')) {
-      return {
-        gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
-        icon: <Layers size={20} color="#ffffff" />,
-        saveColor: '#065f46',
-        saveBg: '#ecfdf5'
-      };
-    }
     if (n.includes('trouser')) {
       return {
         gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
         icon: <Layers size={20} color="#ffffff" />,
         saveColor: '#5b21b6',
         saveBg: '#f5f3ff'
+      };
+    }
+    if (n.includes('suit')) {
+      return {
+        gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
+        icon: <Briefcase size={20} color="#ffffff" />,
+        saveColor: '#065f46',
+        saveBg: '#ecfdf5'
       };
     }
     if (n.includes('duvet') || n.includes('bed')) {
@@ -91,12 +85,46 @@ export default function DashboardPage() {
         saveBg: '#fae8ff'
       };
     }
+    if (n.includes('shirt')) {
+      return {
+        gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+        icon: <Shirt size={20} color="#ffffff" />,
+        saveColor: '#92400e',
+        saveBg: '#fef3c7'
+      };
+    }
+    if (n.includes('wash') || n.includes('iron')) {
+      return {
+        gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
+        icon: <Package size={20} color="#ffffff" />,
+        saveColor: '#065f46',
+        saveBg: '#ecfdf5'
+      };
+    }
     return {
-      gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
-      icon: <Package size={20} color="#ffffff" />,
-      saveColor: '#065f46',
-      saveBg: '#ecfdf5'
+      gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+      icon: <Layers size={20} color="#ffffff" />,
+      saveColor: '#5b21b6',
+      saveBg: '#f5f3ff'
     };
+  };
+
+  const isBestValueItem = (item, index, discountsList) => {
+    if (item?.isBestValue === true) return true;
+    if (!discountsList || discountsList.length <= 1) return false;
+    if (item?.isBestValue === false) return false;
+
+    let bestIndex = discountsList.length - 1;
+    let maxOff = -1;
+    for (let i = 0; i < discountsList.length; i++) {
+      const offStr = (discountsList[i]?.off || '').toString().replace(/[^0-9.]/g, '');
+      const offVal = parseFloat(offStr) || 0;
+      if (offVal > maxOff) {
+        maxOff = offVal;
+        bestIndex = i;
+      }
+    }
+    return index === bestIndex;
   };
 
   // Copy referral code
@@ -544,7 +572,7 @@ export default function DashboardPage() {
             {/* TAB 2: PREPAID PACKS (100% Realtime from Firestore 'prepaid_packs') */}
             {activeTab === 'prepaid' && (
               <div>
-                <div style={{ marginBottom: '1.75rem' }}>
+                <div style={{ marginBottom: '1.5rem' }}>
                   <h1 style={{
                     fontSize: '2rem',
                     fontWeight: 900,
@@ -559,12 +587,41 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
+                {/* Promo Banner matching mobile App */}
+                <div style={{
+                  padding: '10px 16px',
+                  borderRadius: '16px',
+                  border: '1px solid rgba(255, 255, 255, 0.22)',
+                  background: 'linear-gradient(135deg, #081A5C 0%, #061448 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  marginBottom: '1.75rem',
+                  boxShadow: '0 4px 16px rgba(6, 20, 72, 0.18)'
+                }}>
+                  <div style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '50%',
+                    backgroundColor: '#FFC73A',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}>
+                    <Percent size={17} color="#0B1A3D" strokeWidth={2.8} />
+                  </div>
+                  <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#ffffff' }}>
+                    Pay once, <strong style={{ color: '#FFC73A', fontWeight: 800 }}>save up to 20%</strong> on every collection. Valid for 6 months.
+                  </div>
+                </div>
+
                 {isDataLoading && (!prepaidPacks || prepaidPacks.length === 0) ? (
                   <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                     Loading realtime packages from database...
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.6rem' }}>
                     {(prepaidPacks || []).map(pack => {
                       const style = getPackStyle(pack.name || pack.id);
                       const discounts = pack.discounts || [];
@@ -574,124 +631,69 @@ export default function DashboardPage() {
                           key={pack.id}
                           style={{
                             backgroundColor: '#ffffff',
-                            borderRadius: '18px',
+                            borderRadius: '20px',
                             border: '1.5px solid #e2e8f0',
-                            padding: '1.4rem 1.6rem',
+                            padding: '1.45rem 1.6rem',
                             boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
                           }}
                         >
-                          {/* Pack Header */}
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                              <div style={{
-                                width: '42px',
-                                height: '42px',
-                                borderRadius: '12px',
-                                background: style.gradient,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center'
-                              }}>
-                                {style.icon}
-                              </div>
-                              <div>
-                                <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
-                                  {pack.name}
-                                </h3>
+                          {/* Pack Header matching mobile app */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.15rem' }}>
+                            <div style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '11px',
+                              background: style.gradient,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              boxShadow: '0 4px 10px rgba(0,0,0,0.12)',
+                              flexShrink: 0
+                            }}>
+                              {style.icon}
+                            </div>
+                            <div>
+                              <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
+                                {pack.name}
+                              </h3>
+                              {pack.description && (
                                 <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0.15rem 0 0 0' }}>
                                   {pack.description}
                                 </p>
-                              </div>
+                              )}
                             </div>
                           </div>
 
-                          {/* Realtime Discounts Grid */}
+                          {/* Realtime Discounts Grid (Exact Flutter PrepaidPackCard design) */}
                           <div style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                            gap: '0.85rem'
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                            gap: '1.15rem',
+                            paddingTop: '4px'
                           }}>
                             {discounts.map((disc, dIdx) => {
-                              const oldPrice = parseFloat(disc.old) || 0;
-                              const newPrice = parseFloat(disc.new) || 0;
+                              const isBestValue = isBestValueItem(disc, dIdx, discounts);
                               const count = disc.count || '';
                               const label = disc.label || 'items';
+                              const newPrice = parseFloat(disc.new) || 0;
 
                               return (
-                                <div
+                                <PrepaidPackCard
                                   key={dIdx}
-                                  style={{
-                                    backgroundColor: '#f8fafc',
-                                    border: '1.5px solid #e2e8f0',
-                                    borderRadius: '14px',
-                                    padding: '1rem',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    justifyContent: 'space-between',
-                                    gap: '0.75rem'
+                                  packName={pack.name}
+                                  item={disc}
+                                  isBestValue={isBestValue}
+                                  onBuy={() => {
+                                    addToCart({
+                                      id: `${pack.id}-${count}`,
+                                      name: `${pack.name} (${count} ${label})`,
+                                      price: newPrice,
+                                      category: 'Prepaid Pack',
+                                      quantity: 1
+                                    });
+                                    showToast(`Added ${pack.name} (${count} ${label}) to basket!`);
                                   }}
-                                >
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                    <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a' }}>
-                                      {count} {label}
-                                    </span>
-                                    {disc.off && (
-                                      <span style={{
-                                        backgroundColor: '#FEF3C7',
-                                        color: '#92400E',
-                                        fontSize: '0.72rem',
-                                        fontWeight: 800,
-                                        padding: '0.15rem 0.5rem',
-                                        borderRadius: '9999px'
-                                      }}>
-                                        Save {disc.off}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem' }}>
-                                    <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a' }}>
-                                      £{newPrice.toFixed(2)}
-                                    </span>
-                                    {oldPrice > newPrice && (
-                                      <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
-                                        £{oldPrice.toFixed(2)}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      addToCart({
-                                        id: `${pack.id}-${count}`,
-                                        name: `${pack.name} (${count} ${label})`,
-                                        price: newPrice,
-                                        category: 'Prepaid Pack',
-                                        quantity: 1
-                                      });
-                                      showToast(`Added ${pack.name} (${count} ${label}) to basket!`);
-                                    }}
-                                    style={{
-                                      backgroundColor: '#1C61E4',
-                                      color: '#ffffff',
-                                      border: 'none',
-                                      padding: '0.55rem',
-                                      borderRadius: '8px',
-                                      fontWeight: 800,
-                                      fontSize: '0.84rem',
-                                      cursor: 'pointer',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      gap: '0.35rem',
-                                      transition: 'all 0.15s ease'
-                                    }}
-                                  >
-                                    <Plus size={14} />
-                                    <span>Add to Basket</span>
-                                  </button>
-                                </div>
+                                />
                               );
                             })}
                           </div>
