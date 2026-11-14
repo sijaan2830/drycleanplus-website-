@@ -42,15 +42,62 @@ export default function DashboardPage() {
     addToCart,
     showToast,
     isPlusMember,
-    setIsPlusMember
+    setIsPlusMember,
+    prepaidPacks,
+    servicesList,
+    userPacks,
+    isDataLoading
   } = useCart();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'wallet' | 'prepaid' | 'subscriptions'
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'prepaid' | 'services' | 'wallet'
   const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [activeCountry, setActiveCountry] = useState('United Kingdom');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(false);
+
+  // Dynamic Pack Theme Helper based on pack name/id
+  const getPackStyle = (packName = '') => {
+    const n = (packName || '').toLowerCase();
+    if (n.includes('shirt')) {
+      return {
+        gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+        icon: <Shirt size={20} color="#ffffff" />,
+        saveColor: '#92400e',
+        saveBg: '#fef3c7'
+      };
+    }
+    if (n.includes('suit')) {
+      return {
+        gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
+        icon: <Layers size={20} color="#ffffff" />,
+        saveColor: '#065f46',
+        saveBg: '#ecfdf5'
+      };
+    }
+    if (n.includes('trouser')) {
+      return {
+        gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+        icon: <Layers size={20} color="#ffffff" />,
+        saveColor: '#5b21b6',
+        saveBg: '#f5f3ff'
+      };
+    }
+    if (n.includes('duvet') || n.includes('bed')) {
+      return {
+        gradient: 'linear-gradient(135deg, #7A1FA2 0%, #A62C99 100%)',
+        icon: <Sparkles size={20} color="#ffffff" />,
+        saveColor: '#86198f',
+        saveBg: '#fae8ff'
+      };
+    }
+    return {
+      gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
+      icon: <Package size={20} color="#ffffff" />,
+      saveColor: '#065f46',
+      saveBg: '#ecfdf5'
+    };
+  };
 
   // Copy referral code
   const handleCopyReferral = () => {
@@ -206,9 +253,112 @@ export default function DashboardPage() {
           alignItems: 'start'
         }} className="dash-grid-layout">
 
-          {/* LEFT COLUMN: My orders Section */}
+          {/* LEFT COLUMN: Multi-Tab Dynamic View (Orders, Prepaid Packs, Services) */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
+            {/* Top Interactive Dashboard Navigation Tabs */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.65rem',
+              marginBottom: '1.75rem',
+              borderBottom: '2px solid #f1f5f9',
+              paddingBottom: '0.75rem',
+              overflowX: 'auto',
+              scrollbarWidth: 'none'
+            }}>
+              <button
+                type="button"
+                onClick={() => setActiveTab('orders')}
+                style={{
+                  padding: '0.55rem 1.15rem',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: activeTab === 'orders' ? '#1C61E4' : '#f8fafc',
+                  color: activeTab === 'orders' ? '#ffffff' : '#64748b',
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  transition: 'all 0.15s ease',
+                  flexShrink: 0
+                }}
+              >
+                <span>My orders</span>
+                {userOrders && userOrders.length > 0 && (
+                  <span style={{
+                    backgroundColor: activeTab === 'orders' ? 'rgba(255,255,255,0.25)' : '#e2e8f0',
+                    color: activeTab === 'orders' ? '#ffffff' : '#0f172a',
+                    padding: '0.1rem 0.45rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.72rem'
+                  }}>
+                    {userOrders.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('prepaid')}
+                style={{
+                  padding: '0.55rem 1.15rem',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: activeTab === 'prepaid' ? '#1C61E4' : '#f8fafc',
+                  color: activeTab === 'prepaid' ? '#ffffff' : '#64748b',
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  transition: 'all 0.15s ease',
+                  flexShrink: 0
+                }}
+              >
+                <Package size={16} />
+                <span>Prepaid Packs</span>
+                <span style={{
+                  backgroundColor: activeTab === 'prepaid' ? '#FDE047' : '#FEF3C7',
+                  color: activeTab === 'prepaid' ? '#071A45' : '#92400E',
+                  padding: '0.1rem 0.45rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.68rem',
+                  fontWeight: 900
+                }}>
+                  SAVE 20%
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('services')}
+                style={{
+                  padding: '0.55rem 1.15rem',
+                  borderRadius: '9999px',
+                  border: 'none',
+                  backgroundColor: activeTab === 'services' ? '#1C61E4' : '#f8fafc',
+                  color: activeTab === 'services' ? '#ffffff' : '#64748b',
+                  fontSize: '0.9rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  transition: 'all 0.15s ease',
+                  flexShrink: 0
+                }}
+              >
+                <span>Services & Price list</span>
+              </button>
+            </div>
+
+            {/* TAB 1: MY ORDERS */}
+            {activeTab === 'orders' && (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
               <h1 style={{
                 fontSize: '2.2rem',
                 fontWeight: 900,
@@ -386,6 +536,287 @@ export default function DashboardPage() {
                 >
                   Book now
                 </a>
+              </div>
+            )}
+              </div>
+            )}
+
+            {/* TAB 2: PREPAID PACKS (100% Realtime from Firestore 'prepaid_packs') */}
+            {activeTab === 'prepaid' && (
+              <div>
+                <div style={{ marginBottom: '1.75rem' }}>
+                  <h1 style={{
+                    fontSize: '2rem',
+                    fontWeight: 900,
+                    color: '#0f172a',
+                    margin: '0 0 0.35rem 0',
+                    fontFamily: "'Outfit', sans-serif"
+                  }}>
+                    Prepaid Packs
+                  </h1>
+                  <p style={{ fontSize: '0.94rem', color: '#64748b', margin: 0 }}>
+                    Buy laundry & dry cleaning packs in advance to lock in up to 20% discount on every collection.
+                  </p>
+                </div>
+
+                {isDataLoading && (!prepaidPacks || prepaidPacks.length === 0) ? (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+                    Loading realtime packages from database...
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
+                    {(prepaidPacks || []).map(pack => {
+                      const style = getPackStyle(pack.name || pack.id);
+                      const discounts = pack.discounts || [];
+
+                      return (
+                        <div
+                          key={pack.id}
+                          style={{
+                            backgroundColor: '#ffffff',
+                            borderRadius: '18px',
+                            border: '1.5px solid #e2e8f0',
+                            padding: '1.4rem 1.6rem',
+                            boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
+                          }}
+                        >
+                          {/* Pack Header */}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                              <div style={{
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '12px',
+                                background: style.gradient,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}>
+                                {style.icon}
+                              </div>
+                              <div>
+                                <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
+                                  {pack.name}
+                                </h3>
+                                <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0.15rem 0 0 0' }}>
+                                  {pack.description}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Realtime Discounts Grid */}
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                            gap: '0.85rem'
+                          }}>
+                            {discounts.map((disc, dIdx) => {
+                              const oldPrice = parseFloat(disc.old) || 0;
+                              const newPrice = parseFloat(disc.new) || 0;
+                              const count = disc.count || '';
+                              const label = disc.label || 'items';
+
+                              return (
+                                <div
+                                  key={dIdx}
+                                  style={{
+                                    backgroundColor: '#f8fafc',
+                                    border: '1.5px solid #e2e8f0',
+                                    borderRadius: '14px',
+                                    padding: '1rem',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'space-between',
+                                    gap: '0.75rem'
+                                  }}
+                                >
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#0f172a' }}>
+                                      {count} {label}
+                                    </span>
+                                    {disc.off && (
+                                      <span style={{
+                                        backgroundColor: '#FEF3C7',
+                                        color: '#92400E',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 800,
+                                        padding: '0.15rem 0.5rem',
+                                        borderRadius: '9999px'
+                                      }}>
+                                        Save {disc.off}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem' }}>
+                                    <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a' }}>
+                                      £{newPrice.toFixed(2)}
+                                    </span>
+                                    {oldPrice > newPrice && (
+                                      <span style={{ fontSize: '0.82rem', color: '#94a3b8', textDecoration: 'line-through' }}>
+                                        £{oldPrice.toFixed(2)}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      addToCart({
+                                        id: `${pack.id}-${count}`,
+                                        name: `${pack.name} (${count} ${label})`,
+                                        price: newPrice,
+                                        category: 'Prepaid Pack',
+                                        quantity: 1
+                                      });
+                                      showToast(`Added ${pack.name} (${count} ${label}) to basket!`);
+                                    }}
+                                    style={{
+                                      backgroundColor: '#1C61E4',
+                                      color: '#ffffff',
+                                      border: 'none',
+                                      padding: '0.55rem',
+                                      borderRadius: '8px',
+                                      fontWeight: 800,
+                                      fontSize: '0.84rem',
+                                      cursor: 'pointer',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      gap: '0.35rem',
+                                      transition: 'all 0.15s ease'
+                                    }}
+                                  >
+                                    <Plus size={14} />
+                                    <span>Add to Basket</span>
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: SERVICES & REALTIME PRICE LIST (100% Realtime from Firestore 'services') */}
+            {activeTab === 'services' && (
+              <div>
+                <div style={{ marginBottom: '1.75rem' }}>
+                  <h1 style={{
+                    fontSize: '2rem',
+                    fontWeight: 900,
+                    color: '#0f172a',
+                    margin: '0 0 0.35rem 0',
+                    fontFamily: "'Outfit', sans-serif"
+                  }}>
+                    Services & Price list
+                  </h1>
+                  <p style={{ fontSize: '0.94rem', color: '#64748b', margin: 0 }}>
+                    Official item pricing synchronized live with our London cleaning facility.
+                  </p>
+                </div>
+
+                {isDataLoading && (!servicesList || servicesList.length === 0) ? (
+                  <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
+                    Loading realtime services from database...
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+                    {(servicesList || []).map(svc => {
+                      const items = svc.items || [];
+
+                      return (
+                        <div
+                          key={svc.id}
+                          style={{
+                            backgroundColor: '#ffffff',
+                            borderRadius: '18px',
+                            border: '1.5px solid #e2e8f0',
+                            padding: '1.4rem 1.6rem',
+                            boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
+                          }}
+                        >
+                          <div style={{ marginBottom: '1rem' }}>
+                            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: '0 0 0.25rem 0', fontFamily: "'Outfit', sans-serif" }}>
+                              {svc.name || svc.title}
+                            </h3>
+                            <p style={{ fontSize: '0.84rem', color: '#64748b', margin: 0 }}>
+                              {svc.description}
+                            </p>
+                          </div>
+
+                          {/* Items Grid */}
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            gap: '0.75rem'
+                          }}>
+                            {items.map((itm, iIdx) => {
+                              const rawPrice = (itm.price || '').replace(/[^0-9.]/g, '');
+                              const numPrice = parseFloat(rawPrice) || 0;
+
+                              return (
+                                <div
+                                  key={iIdx}
+                                  style={{
+                                    backgroundColor: '#f8fafc',
+                                    borderRadius: '10px',
+                                    padding: '0.75rem 0.95rem',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    border: '1px solid #f1f5f9'
+                                  }}
+                                >
+                                  <div>
+                                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#1e293b' }}>
+                                      {itm.name}
+                                    </div>
+                                    <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#059669', marginTop: '2px' }}>
+                                      £{numPrice.toFixed(2)}
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      addToCart({
+                                        id: `${svc.id}-${itm.name}`,
+                                        name: `${itm.name} (${svc.name})`,
+                                        price: numPrice,
+                                        category: svc.name,
+                                        quantity: 1
+                                      });
+                                      showToast(`Added ${itm.name} to basket!`);
+                                    }}
+                                    style={{
+                                      backgroundColor: '#ffffff',
+                                      border: '1px solid #cbd5e1',
+                                      borderRadius: '6px',
+                                      padding: '0.3rem 0.65rem',
+                                      fontSize: '0.76rem',
+                                      fontWeight: 800,
+                                      color: '#0f172a',
+                                      cursor: 'pointer',
+                                      transition: 'all 0.15s ease'
+                                    }}
+                                  >
+                                    + Add
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -592,7 +1023,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* WIDGET 3: Buy prepaid packs (App-Style Gradients & Vector Icons) */}
+            {/* WIDGET 3: Buy prepaid packs (100% Realtime from Firestore 'prepaid_packs') */}
             <div>
               <div style={{
                 display: 'flex',
@@ -605,7 +1036,7 @@ export default function DashboardPage() {
                 </h3>
                 <button
                   type="button"
-                  onClick={() => navigateTo('prepaid-packs')}
+                  onClick={() => setActiveTab('prepaid')}
                   style={{
                     background: 'none',
                     border: 'none',
@@ -621,130 +1052,97 @@ export default function DashboardPage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {[
-                  {
-                    title: "Shirts Prepaid Pack",
-                    subtitle: "10x Washed & Hand-Pressed • £2.79 / shirt",
-                    save: "Save 19%",
-                    saveColor: '#92400e',
-                    saveBg: '#fef3c7',
-                    icon: <Shirt size={20} color="#ffffff" />,
-                    gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
-                    price: "£27.90",
-                    action: () => {
-                      if (typeof addToCart === 'function') {
-                        addToCart({ id: 'pack-shirts', name: 'Shirts Prepaid Pack (10 Shirts)', price: 27.90, category: 'Prepaid Pack' });
-                      } else {
-                        showToast("Added Shirts Prepaid Pack (10 Shirts) to basket!");
-                      }
-                    }
-                  },
-                  {
-                    title: "Wash & Fold Bundle",
-                    subtitle: "5x Standard Bags (up to 30kg) • £16.00 / bag",
-                    save: "Save 15%",
-                    saveColor: '#065f46',
-                    saveBg: '#ecfdf5',
-                    icon: <Package size={20} color="#ffffff" />,
-                    gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
-                    price: "£79.99",
-                    action: () => {
-                      if (typeof addToCart === 'function') {
-                        addToCart({ id: 'pack-wash', name: 'Wash & Fold Prepaid Bundle (5 Bags)', price: 79.99, category: 'Prepaid Pack' });
-                      } else {
-                        showToast("Added 5x Wash & Fold Prepaid Bundle to basket!");
-                      }
-                    }
-                  },
-                  {
-                    title: "Trousers & Suits Pack",
-                    subtitle: "5x Trousers or 2x 2-Piece Suits",
-                    save: "Save 20%",
-                    saveColor: '#5b21b6',
-                    saveBg: '#f5f3ff',
-                    icon: <Layers size={20} color="#ffffff" />,
-                    gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
-                    price: "£39.00",
-                    action: () => {
-                      if (typeof addToCart === 'function') {
-                        addToCart({ id: 'pack-trousers', name: 'Trousers & Suits Prepaid Pack', price: 39.00, category: 'Prepaid Pack' });
-                      } else {
-                        showToast("Added Trousers & Suits Prepaid Pack to basket!");
-                      }
-                    }
-                  }
-                ].map((pack, idx) => (
-                  <div
-                    key={idx}
-                    onClick={pack.action}
-                    style={{
-                      backgroundColor: '#ffffff',
-                      border: '1.5px solid #e2e8f0',
-                      borderRadius: '16px',
-                      padding: '0.95rem 1.15rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      cursor: 'pointer',
-                      transition: 'all 0.18s ease',
-                      boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.borderColor = '#1C61E4';
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                      e.currentTarget.style.boxShadow = '0 6px 16px rgba(28, 97, 228, 0.08)';
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.borderColor = '#e2e8f0';
-                      e.currentTarget.style.transform = 'none';
-                      e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.02)';
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
-                      <div style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: '12px',
-                        background: pack.gradient,
+                {(prepaidPacks && prepaidPacks.length > 0 ? prepaidPacks.slice(0, 3) : []).map((pack) => {
+                  const style = getPackStyle(pack.name || pack.id);
+                  const opt = pack.discounts?.[1] || pack.discounts?.[0] || {};
+                  const price = parseFloat(opt.new) || 0;
+                  const count = opt.count || '';
+                  const label = opt.label || 'items';
+
+                  return (
+                    <div
+                      key={pack.id}
+                      onClick={() => {
+                        addToCart({
+                          id: `${pack.id}-${count}`,
+                          name: `${pack.name} (${count} ${label})`,
+                          price: price,
+                          category: 'Prepaid Pack',
+                          quantity: 1
+                        });
+                        showToast(`Added ${pack.name} (${count} ${label}) to basket!`);
+                      }}
+                      style={{
+                        backgroundColor: '#ffffff',
+                        border: '1.5px solid #e2e8f0',
+                        borderRadius: '16px',
+                        padding: '0.95rem 1.15rem',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        boxShadow: '0 4px 10px rgba(0,0,0,0.15)'
-                      }}>
-                        {pack.icon}
+                        justifyContent: 'space-between',
+                        cursor: 'pointer',
+                        transition: 'all 0.18s ease',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                      }}
+                      onMouseEnter={e => {
+                        e.currentTarget.style.borderColor = '#1C61E4';
+                        e.currentTarget.style.transform = 'translateY(-1px)';
+                        e.currentTarget.style.boxShadow = '0 6px 16px rgba(28, 97, 228, 0.08)';
+                      }}
+                      onMouseLeave={e => {
+                        e.currentTarget.style.borderColor = '#e2e8f0';
+                        e.currentTarget.style.transform = 'none';
+                        e.currentTarget.style.boxShadow = '0 2px 6px rgba(0,0,0,0.02)';
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
+                        <div style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '12px',
+                          background: style.gradient,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          boxShadow: '0 4px 10px rgba(0,0,0,0.15)'
+                        }}>
+                          {style.icon}
+                        </div>
+
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2px' }}>
+                            <span style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>
+                              {pack.name}
+                            </span>
+                            {opt.off && (
+                              <span style={{
+                                backgroundColor: style.saveBg,
+                                color: style.saveColor,
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                padding: '0.12rem 0.45rem',
+                                borderRadius: '4px'
+                              }}>
+                                Save {opt.off}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                            {count}x {label} • £{price.toFixed(2)}
+                          </div>
+                        </div>
                       </div>
 
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2px' }}>
-                          <span style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>
-                            {pack.title}
-                          </span>
-                          <span style={{
-                            backgroundColor: pack.saveBg,
-                            color: pack.saveColor,
-                            fontSize: '0.7rem',
-                            fontWeight: 800,
-                            padding: '0.12rem 0.45rem',
-                            borderRadius: '4px'
-                          }}>
-                            {pack.save}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                          {pack.subtitle}
-                        </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ fontWeight: 900, fontSize: '0.94rem', color: '#073B1B' }}>
+                          £{price.toFixed(2)}
+                        </span>
+                        <ChevronRight size={18} color="#94a3b8" />
                       </div>
                     </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 900, fontSize: '0.94rem', color: '#073B1B' }}>
-                        {pack.price}
-                      </span>
-                      <ChevronRight size={18} color="#94a3b8" />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -1193,7 +1591,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  navigateTo('dashboard');
+                  setActiveTab('orders');
                 }}
                 style={{
                   display: 'flex',
@@ -1202,15 +1600,15 @@ export default function DashboardPage() {
                   padding: '0.75rem 0.85rem',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: '#f8fafc',
-                  color: '#0f172a',
+                  backgroundColor: activeTab === 'orders' ? '#EFF6FF' : '#f8fafc',
+                  color: activeTab === 'orders' ? '#1C61E4' : '#0f172a',
                   fontWeight: 800,
                   fontSize: '0.96rem',
                   cursor: 'pointer',
                   textAlign: 'left'
                 }}
               >
-                <ShieldCheck size={20} color="#64748b" />
+                <ShieldCheck size={20} color={activeTab === 'orders' ? '#1C61E4' : '#64748b'} />
                 <span>My orders</span>
               </button>
 
@@ -1218,7 +1616,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  navigateTo('services-directory');
+                  setActiveTab('services');
                 }}
                 style={{
                   display: 'flex',
@@ -1227,15 +1625,15 @@ export default function DashboardPage() {
                   padding: '0.75rem 0.85rem',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: 'transparent',
-                  color: '#334155',
-                  fontWeight: 600,
+                  backgroundColor: activeTab === 'services' ? '#EFF6FF' : 'transparent',
+                  color: activeTab === 'services' ? '#1C61E4' : '#334155',
+                  fontWeight: activeTab === 'services' ? 800 : 600,
                   fontSize: '0.96rem',
                   cursor: 'pointer',
                   textAlign: 'left'
                 }}
               >
-                <Tag size={20} color="#64748b" />
+                <Tag size={20} color={activeTab === 'services' ? '#1C61E4' : '#64748b'} />
                 <span>Prices & Services</span>
               </button>
 
@@ -1341,7 +1739,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  navigateTo('prepaid-packs');
+                  setActiveTab('prepaid');
                 }}
                 style={{
                   display: 'flex',
@@ -1350,15 +1748,15 @@ export default function DashboardPage() {
                   padding: '0.75rem 0.85rem',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: 'transparent',
-                  color: '#334155',
-                  fontWeight: 600,
+                  backgroundColor: activeTab === 'prepaid' ? '#EFF6FF' : 'transparent',
+                  color: activeTab === 'prepaid' ? '#1C61E4' : '#334155',
+                  fontWeight: activeTab === 'prepaid' ? 800 : 600,
                   fontSize: '0.96rem',
                   cursor: 'pointer',
                   textAlign: 'left'
                 }}
               >
-                <Package size={20} color="#64748b" />
+                <Package size={20} color={activeTab === 'prepaid' ? '#1C61E4' : '#64748b'} />
                 <span>Prepaid packs</span>
               </button>
 

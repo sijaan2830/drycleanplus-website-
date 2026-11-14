@@ -179,48 +179,15 @@ export default function Navbar() {
                     border: 'none',
                     fontWeight: currentPage === 'services-directory' || currentPage === 'pricing' ? 800 : 600,
                     fontSize: isScrolled ? '0.88rem' : '0.94rem',
-                    color: currentPage === 'services-directory' || currentPage === 'pricing' ? '#1C61E4' : '#334155',
+                    color: currentPage === 'services-directory' || currentPage === 'pricing' ? '#073B1B' : '#334155',
                     cursor: 'pointer',
                     padding: '0.4rem 0',
                     transition: 'color 0.15s ease'
                   }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#1C61E4'}
-                  onMouseLeave={e => e.currentTarget.style.color = currentPage === 'services-directory' || currentPage === 'pricing' ? '#1C61E4' : '#334155'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#073B1B'}
+                  onMouseLeave={e => e.currentTarget.style.color = currentPage === 'services-directory' || currentPage === 'pricing' ? '#073B1B' : '#334155'}
                 >
                   Prices & Services
-                </button>
-
-                {/* Prepaid Packs Direct Link */}
-                <button
-                  onClick={() => navigateTo('prepaid-packs')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    fontWeight: currentPage === 'prepaid-packs' ? 800 : 600,
-                    fontSize: isScrolled ? '0.88rem' : '0.94rem',
-                    color: currentPage === 'prepaid-packs' ? '#1C61E4' : '#334155',
-                    cursor: 'pointer',
-                    padding: '0.4rem 0',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.15s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#1C61E4'}
-                  onMouseLeave={e => e.currentTarget.style.color = currentPage === 'prepaid-packs' ? '#1C61E4' : '#334155'}
-                >
-                  <span>Prepaid Packs</span>
-                  <span style={{
-                    backgroundColor: '#FEF3C7',
-                    color: '#92400E',
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    padding: '0.12rem 0.45rem',
-                    borderRadius: '9999px',
-                    border: '1px solid #FDE68A'
-                  }}>
-                    SAVE 20%
-                  </span>
                 </button>
 
                 {/* About Us Link */}
@@ -481,38 +448,6 @@ export default function Navbar() {
                   }}
                 >
                   Prices & Services
-                </button>
-                <button 
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    navigateTo('prepaid-packs');
-                  }}
-                  style={{ 
-                    textAlign: 'left',
-                    background: 'none',
-                    border: 'none',
-                    fontWeight: 700, 
-                    fontSize: '0.95rem', 
-                    color: '#1C61E4', 
-                    padding: '0.3rem 0',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}
-                >
-                  <span>Prepaid Packs</span>
-                  <span style={{
-                    backgroundColor: '#FEF3C7',
-                    color: '#92400E',
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    padding: '0.12rem 0.45rem',
-                    borderRadius: '9999px',
-                    border: '1px solid #FDE68A'
-                  }}>
-                    SAVE 20%
-                  </span>
                 </button>
                 <button 
                   onClick={() => {

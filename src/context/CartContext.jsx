@@ -10,7 +10,10 @@ import {
   resetPassword,
   subscribeToUserProfile, 
   subscribeToUserOrders,
-  syncUserProfile 
+  syncUserProfile,
+  subscribeToPrepaidPacks,
+  subscribeToServices,
+  subscribeToUserPrepaidPacks
 } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -39,10 +42,35 @@ export const CartProvider = ({ children }) => {
   const [userOrders, setUserOrders] = useState([]);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
 
+  // Realtime Firestore Services & Prepaid Packs
+  const [prepaidPacks, setPrepaidPacks] = useState([]);
+  const [servicesList, setServicesList] = useState([]);
+  const [userPacks, setUserPacks] = useState([]);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+
+  // Monitor Global Realtime Firestore collections (services & prepaid_packs)
+  useEffect(() => {
+    const unsubPacks = subscribeToPrepaidPacks((packs) => {
+      setPrepaidPacks(packs);
+      setIsDataLoading(false);
+    });
+
+    const unsubServices = subscribeToServices((services) => {
+      setServicesList(services);
+      setIsDataLoading(false);
+    });
+
+    return () => {
+      if (unsubPacks) unsubPacks();
+      if (unsubServices) unsubServices();
+    };
+  }, []);
+
   // Monitor Firebase Auth State Changes & Sync with Firestore
   useEffect(() => {
     let unsubProfile = null;
     let unsubOrders = null;
+    let unsubUserPacks = null;
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser) => {
       if (unsubProfile) {
@@ -52,6 +80,10 @@ export const CartProvider = ({ children }) => {
       if (unsubOrders) {
         unsubOrders();
         unsubOrders = null;
+      }
+      if (unsubUserPacks) {
+        unsubUserPacks();
+        unsubUserPacks = null;
       }
 
       if (fbUser) {
@@ -98,10 +130,16 @@ export const CartProvider = ({ children }) => {
           setUserOrders(orders);
         });
 
+        // 4. Subscribe to user's purchased prepaid packs
+        unsubUserPacks = subscribeToUserPrepaidPacks(fbUser.uid, (packs) => {
+          setUserPacks(packs);
+        });
+
       } else {
         setIsLoggedIn(false);
         setUser(null);
         setUserOrders([]);
+        setUserPacks([]);
       }
       setIsAuthChecking(false);
     });
@@ -110,6 +148,7 @@ export const CartProvider = ({ children }) => {
       unsubscribeAuth();
       if (unsubProfile) unsubProfile();
       if (unsubOrders) unsubOrders();
+      if (unsubUserPacks) unsubUserPacks();
     };
   }, []);
 
@@ -320,6 +359,10 @@ export const CartProvider = ({ children }) => {
       setUser,
       userOrders,
       setUserOrders,
+      prepaidPacks,
+      servicesList,
+      userPacks,
+      isDataLoading,
       isAuthChecking,
       loginUser,
       logoutUser,

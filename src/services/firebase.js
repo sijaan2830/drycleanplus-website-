@@ -454,3 +454,96 @@ export function subscribeToActiveNotices(callback) {
     return () => {};
   }
 }
+
+/**
+ * Real-time subscription to prepaid packs from Firestore
+ * Returns live data sorted by 'order'
+ */
+export function subscribeToPrepaidPacks(callback) {
+  try {
+    const packsRef = collection(db, 'prepaid_packs');
+    return onSnapshot(
+      packsRef,
+      (snapshot) => {
+        const packs = snapshot.docs
+          .map(d => ({
+            id: d.id,
+            ...d.data()
+          }))
+          .filter(p => p.isActive !== false)
+          .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+        callback(packs);
+      },
+      (error) => {
+        console.warn("Could not subscribe to prepaid_packs:", error);
+        callback([]);
+      }
+    );
+  } catch (err) {
+    console.warn("Failed to initiate prepaid_packs listener:", err);
+    callback([]);
+    return () => {};
+  }
+}
+
+/**
+ * Real-time subscription to services from Firestore
+ * Returns live services sorted by 'order'
+ */
+export function subscribeToServices(callback) {
+  try {
+    const servicesRef = collection(db, 'services');
+    return onSnapshot(
+      servicesRef,
+      (snapshot) => {
+        const services = snapshot.docs
+          .map(d => ({
+            id: d.id,
+            ...d.data()
+          }))
+          .filter(s => s.isActive !== false)
+          .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+        callback(services);
+      },
+      (error) => {
+        console.warn("Could not subscribe to services:", error);
+        callback([]);
+      }
+    );
+  } catch (err) {
+    console.warn("Failed to initiate services listener:", err);
+    callback([]);
+    return () => {};
+  }
+}
+
+/**
+ * Real-time subscription to user's purchased prepaid packs
+ */
+export function subscribeToUserPrepaidPacks(userId, callback) {
+  if (!userId) {
+    callback([]);
+    return () => {};
+  }
+  try {
+    const userPacksRef = collection(db, 'users', userId, 'prepaid_packs');
+    return onSnapshot(
+      userPacksRef,
+      (snapshot) => {
+        const userPacks = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+        callback(userPacks);
+      },
+      (error) => {
+        console.warn("Could not subscribe to user prepaid packs:", error);
+        callback([]);
+      }
+    );
+  } catch (err) {
+    console.warn("Failed to initiate user prepaid packs listener:", err);
+    callback([]);
+    return () => {};
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   ArrowLeft, 
   Shirt, 
@@ -29,186 +29,87 @@ export default function PrepaidPacksPage() {
     showToast, 
     isLoggedIn,
     totalItemCount,
-    setIsCartOpen
+    setIsCartOpen,
+    prepaidPacks,
+    userPacks,
+    isDataLoading
   } = useCart();
 
   const [activeTab, setActiveTab] = useState('shop'); // 'shop' | 'my-packs'
   const [selectedCategory, setSelectedCategory] = useState('all'); // 'all' | 'shirts' | 'wash' | 'trousers' | 'suits' | 'bedding'
-  const [myPacksList, setMyPacksList] = useState([]); // Simulated local or Firestore active packs
 
-  // Comprehensive prepaid pack categories and bundles matching mobile app
-  const packCategories = [
-    {
-      id: 'shirts',
-      name: 'Shirts Prepaid Pack',
-      description: 'Washed, hand-steamed and returned crisp on wooden hangers',
-      category: 'shirts',
-      gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
-      icon: <Shirt size={22} color="#ffffff" />,
-      items: [
-        {
-          id: 'pack-shirts-5',
-          count: '5',
-          label: 'Shirts',
-          oldPrice: 17.25,
-          newPrice: 14.50,
-          off: '16%',
-          pricePerItem: 2.90,
-          isBestValue: false
-        },
-        {
-          id: 'pack-shirts-10',
-          count: '10',
-          label: 'Shirts',
-          oldPrice: 34.50,
-          newPrice: 27.90,
-          off: '19%',
-          pricePerItem: 2.79,
-          isBestValue: true
-        },
-        {
-          id: 'pack-shirts-20',
-          count: '20',
-          label: 'Shirts',
-          oldPrice: 69.00,
-          newPrice: 53.00,
-          off: '23%',
-          pricePerItem: 2.65,
-          isBestValue: false
-        }
-      ]
-    },
-    {
-      id: 'wash',
-      name: 'Wash & Fold Prepaid Bundle',
-      description: 'Everyday casuals, gym wear & towels washed, tumbled and neatly folded',
-      category: 'wash',
+  function getPackStyle(packName = '') {
+    const n = packName.toLowerCase();
+    if (n.includes('shirt')) {
+      return {
+        gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+        icon: <Shirt size={22} color="#ffffff" />,
+        category: 'shirts'
+      };
+    }
+    if (n.includes('suit')) {
+      return {
+        gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
+        icon: <Briefcase size={22} color="#ffffff" />,
+        category: 'suits'
+      };
+    }
+    if (n.includes('trouser')) {
+      return {
+        gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+        icon: <Layers size={22} color="#ffffff" />,
+        category: 'trousers'
+      };
+    }
+    if (n.includes('duvet') || n.includes('bed')) {
+      return {
+        gradient: 'linear-gradient(135deg, #7A1FA2 0%, #A62C99 100%)',
+        icon: <Sparkles size={22} color="#ffffff" />,
+        category: 'bedding'
+      };
+    }
+    return {
       gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
       icon: <Package size={22} color="#ffffff" />,
-      items: [
-        {
-          id: 'pack-wash-3',
-          count: '3 Bags',
-          label: 'Standard Bags (up to 18kg)',
-          oldPrice: 56.55,
-          newPrice: 49.99,
-          off: '12%',
-          pricePerItem: 16.66,
-          isBestValue: false
-        },
-        {
-          id: 'pack-wash-5',
-          count: '5 Bags',
-          label: 'Standard Bags (up to 30kg)',
-          oldPrice: 94.25,
-          newPrice: 79.99,
-          off: '15%',
-          pricePerItem: 16.00,
-          isBestValue: true
-        },
-        {
-          id: 'pack-wash-10',
-          count: '10 Bags',
-          label: 'Standard Bags (up to 60kg)',
-          oldPrice: 188.50,
-          newPrice: 149.99,
-          off: '20%',
-          pricePerItem: 15.00,
-          isBestValue: false
-        }
-      ]
-    },
-    {
-      id: 'trousers',
-      name: 'Trousers Prepaid Pack',
-      description: 'For dry cleaning or delicate wash & iron finishing',
-      category: 'trousers',
-      gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
-      icon: <Layers size={22} color="#ffffff" />,
-      items: [
-        {
-          id: 'pack-trousers-5',
-          count: '5',
-          label: 'Trousers',
-          oldPrice: 44.75,
-          newPrice: 42.00,
-          off: '6%',
-          pricePerItem: 8.40,
-          isBestValue: false
-        },
-        {
-          id: 'pack-trousers-10',
-          count: '10',
-          label: 'Trousers',
-          oldPrice: 89.50,
-          newPrice: 80.00,
-          off: '11%',
-          pricePerItem: 8.00,
-          isBestValue: true
-        }
-      ]
-    },
-    {
-      id: 'suits',
-      name: '2-Piece Suits Prepaid Pack',
-      description: 'Handcrafted eco couture dry cleaning for business & evening suits',
-      category: 'suits',
-      gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
-      icon: <Briefcase size={22} color="#ffffff" />,
-      items: [
-        {
-          id: 'pack-suits-5',
-          count: '5×2-Piece',
-          label: 'Business Suits',
-          oldPrice: 74.75,
-          newPrice: 71.00,
-          off: '5%',
-          pricePerItem: 14.20,
-          isBestValue: false
-        },
-        {
-          id: 'pack-suits-10',
-          count: '10×2-Piece',
-          label: 'Business Suits',
-          oldPrice: 149.50,
-          newPrice: 135.00,
-          off: '10%',
-          pricePerItem: 13.50,
-          isBestValue: true
-        }
-      ]
-    },
-    {
-      id: 'bedding',
-      name: 'Duvets & Bedding Pack',
-      description: 'Thermal steam sanitization for feather & synthetic duvets and luxury linens',
-      category: 'bedding',
-      gradient: 'linear-gradient(135deg, #7A1FA2 0%, #A62C99 100%)',
-      icon: <Sparkles size={22} color="#ffffff" />,
-      items: [
-        {
-          id: 'pack-duvet-2',
-          count: '2',
-          label: 'Duvets (Any Size)',
-          oldPrice: 29.90,
-          newPrice: 24.00,
-          off: '20%',
-          pricePerItem: 12.00,
-          isBestValue: false
-        },
-        {
-          id: 'pack-duvet-5',
-          count: '5',
-          label: 'Duvets (Any Size)',
-          oldPrice: 74.75,
-          newPrice: 55.00,
-          off: '26%',
-          pricePerItem: 11.00,
-          isBestValue: true
-        }
-      ]
-    }
-  ];
+      category: 'wash'
+    };
+  }
+
+  // 100% Realtime Prepaid Pack categories mapped directly from Firestore 'prepaid_packs'
+  const packCategories = useMemo(() => {
+    if (!prepaidPacks || prepaidPacks.length === 0) return [];
+
+    return prepaidPacks.map(pack => {
+      const style = getPackStyle(pack.name || pack.id);
+      const items = (pack.discounts || []).map((disc, idx) => {
+        const oldP = parseFloat(disc.old) || 0;
+        const newP = parseFloat(disc.new) || 0;
+        const countNum = parseInt((disc.count || '').replace(/[^0-9]/g, '')) || 1;
+        const perItem = countNum > 0 ? (newP / countNum) : newP;
+
+        return {
+          id: `${pack.id}-${disc.count || idx}`,
+          count: disc.count || `${countNum}`,
+          label: disc.label || 'items',
+          oldPrice: oldP,
+          newPrice: newP,
+          off: disc.off || '',
+          pricePerItem: perItem,
+          isBestValue: idx === 1
+        };
+      });
+
+      return {
+        id: pack.id,
+        name: pack.name,
+        description: pack.description || 'Prepaid bundle with guaranteed savings',
+        category: style.category,
+        gradient: style.gradient,
+        icon: style.icon,
+        items: items
+      };
+    });
+  }, [prepaidPacks]);
 
   const filteredCategories = selectedCategory === 'all'
     ? packCategories
@@ -501,8 +402,17 @@ export default function PrepaidPacksPage() {
               </div>
 
               {/* Prepaid Packs Grid by Category */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-                {filteredCategories.map(cat => (
+              {isDataLoading && filteredCategories.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '3rem', color: '#cbd5e1' }}>
+                  Loading realtime packages from facility database...
+                </div>
+              ) : filteredCategories.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '3rem', color: '#cbd5e1' }}>
+                  No packs found for this category.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+                  {filteredCategories.map(cat => (
                   <div key={cat.id}>
                     {/* Section Header */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
@@ -691,7 +601,8 @@ export default function PrepaidPacksPage() {
                     </div>
                   </div>
                 ))}
-              </div>
+                </div>
+              )}
             </>
           ) : (
             /* My Packs Tab Content */
