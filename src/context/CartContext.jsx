@@ -7,10 +7,24 @@ export const CartProvider = ({ children }) => {
   const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'how-it-works' | 'services-directory' | 'pricing'
   const [activePricingService, setActivePricingService] = useState('wash-iron');
 
-  const [cartItems, setCartItems] = useState([
-    { id: "wf-small", category: "Laundry & Ironing", name: "Standard Wash & Fold Bag (up to 6kg)", price: 18.85, unit: "bag", quantity: 1, icon: "Package" },
-    { id: "wi-shirt-hang", category: "Dry Clean", name: "Dress Shirt (Washed & Hung)", price: 3.45, unit: "shirt", quantity: 3, icon: "Shirt" }
-  ]);
+  // Real-time Basket state (starts empty by default, persists during session)
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dc_plus_cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Sync basket changes to localStorage in real-time
+  useEffect(() => {
+    try {
+      localStorage.setItem('dc_plus_cart', JSON.stringify(cartItems));
+    } catch (e) {
+      console.warn("Could not save basket to localStorage", e);
+    }
+  }, [cartItems]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
