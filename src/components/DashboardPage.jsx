@@ -27,7 +27,9 @@ import {
   Layers,
   CheckCircle2,
   Briefcase,
-  Copy
+  Copy,
+  HelpCircle,
+  Phone
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
@@ -715,6 +717,9 @@ export default function DashboardPage() {
   const [copiedReferral, setCopiedReferral] = useState(false);
   const [copiedPromo, setCopiedPromo] = useState(false);
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
+  const [isFaqModalOpen, setIsFaqModalOpen] = useState(false);
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
+  const [isVipModalOpen, setIsVipModalOpen] = useState(false);
 
   // Dynamic Pack Theme Helper based on pack name/id (100% matched with Flutter app assets)
   const getPackStyle = (packName = '') => {
@@ -1436,68 +1441,97 @@ export default function DashboardPage() {
                 </h3>
 
                 <p style={{
-                  fontSize: '0.9rem',
+                  fontSize: '0.92rem',
                   color: '#64748B',
-                  maxWidth: '480px',
-                  margin: '0 auto 1.5rem auto',
-                  lineHeight: 1.55
+                  maxWidth: '520px',
+                  margin: '0 auto 1.75rem auto',
+                  lineHeight: 1.6
                 }}>
                   Schedule your next eco-friendly collection in seconds. Our 100% electric van will collect from your doorstep and return your freshly cleaned garments within 24 hours.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                {/* Professional High-Conversion Action Buttons (0 Emojis, 100% App Matched) */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                  
+                  {/* Button 1: Browse Services & Price List (Switches to Services Tab with item selectors) */}
                   <button
                     onClick={() => setActiveTab('services')}
                     style={{
-                      backgroundColor: '#1245B5',
+                      background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
                       color: '#ffffff',
                       border: 'none',
-                      padding: '0.72rem 1.45rem',
-                      borderRadius: '10px',
+                      padding: '0.85rem 1.65rem',
+                      borderRadius: '12px',
                       fontWeight: 800,
-                      fontSize: '0.88rem',
+                      fontSize: '0.92rem',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
+                      gap: '0.6rem',
                       transition: 'all 0.18s ease',
-                      boxShadow: '0 4px 14px rgba(18, 69, 181, 0.25)'
+                      boxShadow: '0 4px 16px rgba(28, 97, 228, 0.28)'
                     }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#1e40af'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1245B5'}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.boxShadow = '0 6px 20px rgba(28, 97, 228, 0.35)';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.transform = 'none';
+                      e.currentTarget.style.boxShadow = '0 4px 16px rgba(28, 97, 228, 0.28)';
+                    }}
                   >
-                    <Shirt size={16} />
+                    <Tag size={17} color="#ffffff" />
                     <span>Browse Services & Price List</span>
                   </button>
 
+                  {/* Button 2: 1-Tap Quick Bag Booking (No counting clothes in advance) */}
                   <button
                     onClick={() => openBookingWizard({ name: 'Quick Bag Drop', price: 0, category: 'Quick Bag Drop' })}
                     style={{
-                      backgroundColor: '#ffffff',
-                      color: '#0F172A',
-                      border: '1.5px solid #CBD5E1',
-                      padding: '0.72rem 1.35rem',
-                      borderRadius: '10px',
+                      backgroundColor: '#0F172A',
+                      color: '#ffffff',
+                      border: '1.5px solid #1E293B',
+                      padding: '0.85rem 1.65rem',
+                      borderRadius: '12px',
                       fontWeight: 800,
-                      fontSize: '0.88rem',
+                      fontSize: '0.92rem',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      transition: 'all 0.18s ease'
+                      gap: '0.6rem',
+                      transition: 'all 0.18s ease',
+                      boxShadow: '0 4px 16px rgba(15, 23, 42, 0.16)'
                     }}
                     onMouseEnter={e => {
-                      e.currentTarget.style.backgroundColor = '#F1F5F9';
-                      e.currentTarget.style.borderColor = '#94A3B8';
+                      e.currentTarget.style.backgroundColor = '#1E293B';
+                      e.currentTarget.style.transform = 'translateY(-2px)';
                     }}
                     onMouseLeave={e => {
-                      e.currentTarget.style.backgroundColor = '#ffffff';
-                      e.currentTarget.style.borderColor = '#CBD5E1';
+                      e.currentTarget.style.backgroundColor = '#0F172A';
+                      e.currentTarget.style.transform = 'none';
                     }}
                   >
-                    <Zap size={16} color="#F59E0B" />
+                    <Zap size={17} color="#FDE047" fill="#FDE047" />
                     <span>1-Tap Quick Bag Booking</span>
                   </button>
+                </div>
+
+                {/* Helpful Explanation Note */}
+                <div style={{ marginTop: '1.4rem' }}>
+                  <span style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '0.78rem',
+                    color: '#64748B',
+                    backgroundColor: '#F1F5F9',
+                    padding: '0.35rem 0.85rem',
+                    borderRadius: '999px',
+                    border: '1px solid #E2E8F0'
+                  }}>
+                    <CheckCircle2 size={13} color="#10B981" />
+                    <span>Tip: Choose specific garments via Price List, or book a Quick Bag Drop in 1 tap without pre-counting clothes.</span>
+                  </span>
                 </div>
               </div>
             )}
@@ -2901,47 +2935,14 @@ export default function DashboardPage() {
                 marginBottom: '0.35rem',
                 paddingLeft: '0.85rem'
               }}>
-                SAVE WITH DRYCLEAN PLUS
+                MEMBERSHIP & SAVINGS
               </div>
 
-              {/* My wallet (Highlighted Gold Pill in Screenshot 1) */}
+              {/* Subscriptions / VIP Club Membership */}
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  showToast(`Wallet Balance: £${(user?.walletBalance ?? 0).toFixed(2)} available`);
-                }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '0.75rem 0.85rem',
-                  borderRadius: '10px',
-                  border: 'none',
-                  backgroundColor: '#FEF08A',
-                  color: '#073B1B',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  boxShadow: '0 2px 6px rgba(254, 240, 138, 0.4)'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  <Heart size={20} color="#073B1B" fill="#073B1B" />
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>My wallet</div>
-                    <div style={{ fontSize: '0.76rem', color: '#4d5700' }}>Buy or gift credits</div>
-                  </div>
-                </div>
-                <span style={{ fontWeight: 900, fontSize: '0.92rem' }}>
-                  £{(user?.walletBalance ?? 0).toFixed(2)}
-                </span>
-              </button>
-
-              {/* Subscriptions */}
-              <button
-                onClick={() => {
-                  setIsDrawerOpen(false);
-                  setIsPlusMember(!isPlusMember);
-                  showToast("Toggled VIP Club benefits");
+                  setIsVipModalOpen(true);
                 }}
                 style={{
                   display: 'flex',
@@ -2950,16 +2951,16 @@ export default function DashboardPage() {
                   padding: '0.75rem 0.85rem',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: 'transparent',
-                  color: '#334155',
-                  fontWeight: 600,
+                  backgroundColor: isPlusMember ? '#FEF08A' : 'transparent',
+                  color: isPlusMember ? '#073B1B' : '#334155',
+                  fontWeight: isPlusMember ? 800 : 600,
                   fontSize: '0.96rem',
                   cursor: 'pointer',
                   textAlign: 'left'
                 }}
               >
-                <Star size={20} color="#64748b" />
-                <span>Subscriptions</span>
+                <Crown size={20} color={isPlusMember ? '#073B1B' : '#F59E0B'} />
+                <span>{isPlusMember ? "VIP Plus+ (Active)" : "VIP Club Membership"}</span>
               </button>
 
               {/* Prepaid packs */}
@@ -3009,7 +3010,71 @@ export default function DashboardPage() {
                 }}
               >
                 <Percent size={20} color="#64748b" />
-                <span>Promotions</span>
+                <span>Promotions & Vouchers</span>
+              </button>
+
+              {/* Section Subtitle */}
+              <div style={{
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                color: '#94a3b8',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                marginTop: '1.25rem',
+                marginBottom: '0.35rem',
+                paddingLeft: '0.85rem'
+              }}>
+                SUPPORT & POLICIES
+              </div>
+
+              {/* Help & FAQs */}
+              <button
+                onClick={() => {
+                  setIsDrawerOpen(false);
+                  setIsFaqModalOpen(true);
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.9rem',
+                  padding: '0.75rem 0.85rem',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: '#334155',
+                  fontWeight: 600,
+                  fontSize: '0.96rem',
+                  cursor: 'pointer',
+                  textAlign: 'left'
+                }}
+              >
+                <HelpCircle size={20} color="#64748b" />
+                <span>Help & FAQs</span>
+              </button>
+
+              {/* Driver Support & Live Dispatch */}
+              <button
+                onClick={() => {
+                  setIsDrawerOpen(false);
+                  setIsSupportModalOpen(true);
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.9rem',
+                  padding: '0.75rem 0.85rem',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: '#334155',
+                  fontWeight: 600,
+                  fontSize: '0.96rem',
+                  cursor: 'pointer',
+                  textAlign: 'left'
+                }}
+              >
+                <Truck size={20} color="#64748b" />
+                <span>Driver Support & Contact</span>
               </button>
 
             </div>
@@ -3268,6 +3333,323 @@ export default function DashboardPage() {
               <p style={{ margin: 0, fontSize: '0.78rem', color: '#94A3B8' }}>
                 All claimed promo codes are automatically locked and calculated in your checkout bag.
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIP CLUB MEMBERSHIP MODAL */}
+      {isVipModalOpen && (
+        <div 
+          onClick={() => setIsVipModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            animation: 'fadeIn 0.2s ease-out'
+          }}
+        >
+          <div 
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: 'linear-gradient(135deg, #071A45 0%, #0F2B6B 60%, #1553D6 100%)',
+              borderRadius: '24px',
+              padding: '2rem',
+              maxWidth: '500px',
+              width: '100%',
+              boxShadow: '0 25px 50px -12px rgba(2, 12, 40, 0.45)',
+              border: '1.5px solid rgba(253, 224, 71, 0.35)',
+              position: 'relative',
+              color: '#ffffff'
+            }}
+          >
+            {/* Top Close Button */}
+            <button
+              onClick={() => setIsVipModalOpen(false)}
+              style={{
+                position: 'absolute',
+                top: '1.25rem',
+                right: '1.25rem',
+                background: 'rgba(255, 255, 255, 0.12)',
+                border: 'none',
+                borderRadius: '50%',
+                width: '32px',
+                height: '32px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: '#ffffff'
+              }}
+            >
+              <X size={18} />
+            </button>
+
+            {/* Header Badge */}
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              backgroundColor: 'rgba(253, 224, 71, 0.18)',
+              color: '#FDE047',
+              border: '1px solid rgba(253, 224, 71, 0.4)',
+              padding: '0.25rem 0.75rem',
+              borderRadius: '9999px',
+              fontSize: '0.74rem',
+              fontWeight: 800,
+              letterSpacing: '0.06em',
+              marginBottom: '0.85rem'
+            }}>
+              <Crown size={14} color="#FDE047" />
+              <span>VIP CLUB MEMBERSHIP</span>
+            </div>
+
+            <h3 style={{ fontSize: '1.65rem', fontWeight: 900, margin: '0 0 0.45rem 0', fontFamily: "'Outfit', sans-serif" }}>
+              DryClean Plus+
+            </h3>
+
+            <p style={{ fontSize: '0.9rem', color: '#E0F2FE', margin: '0 0 1.25rem 0', lineHeight: 1.5 }}>
+              Skip service fees and enjoy effortless garment care for just <strong style={{ color: '#FDE047' }}>£3.99 / month</strong>.
+            </p>
+
+            {/* Benefits List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.86rem', color: '#ffffff' }}>
+                <Check size={16} color="#8CF0BC" />
+                <span>Free doorstep collection & delivery on every order</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.86rem', color: '#ffffff' }}>
+                <Check size={16} color="#8CF0BC" />
+                <span>15% VIP discount across all dry cleaning & laundry</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.86rem', color: '#ffffff' }}>
+                <Check size={16} color="#8CF0BC" />
+                <span>Priority morning & evening electric van dispatch slots</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.86rem', color: '#ffffff' }}>
+                <Check size={16} color="#8CF0BC" />
+                <span>Dedicated VIP concierge hotline & 24h turnaround</span>
+              </div>
+            </div>
+
+            {/* Action CTA */}
+            <button
+              onClick={() => {
+                setIsPlusMember(!isPlusMember);
+                showToast(isPlusMember ? "VIP Plus+ membership cancelled" : "Welcome to DryClean Plus+ VIP Club!");
+                setIsVipModalOpen(false);
+              }}
+              style={{
+                width: '100%',
+                backgroundColor: isPlusMember ? '#8CF0BC' : '#FDE047',
+                color: '#073B1B',
+                border: 'none',
+                padding: '0.85rem',
+                borderRadius: '12px',
+                fontWeight: 900,
+                fontSize: '0.96rem',
+                cursor: 'pointer',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              {isPlusMember ? <Check size={17} /> : <Crown size={17} />}
+              <span>{isPlusMember ? "Active Member (Click to Cancel)" : "Join VIP Club (£3.99/mo)"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* HELP & FAQS MODAL */}
+      {isFaqModalOpen && (
+        <div 
+          onClick={() => setIsFaqModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            animation: 'fadeIn 0.2s ease-out'
+          }}
+        >
+          <div 
+            onClick={e => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '2rem',
+              maxWidth: '560px',
+              width: '100%',
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
+              border: '1px solid #E2E8F0',
+              maxHeight: '88vh',
+              overflowY: 'auto'
+            }}
+          >
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <HelpCircle size={22} color="#1C61E4" />
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, color: '#0F172A', fontFamily: "'Outfit', sans-serif" }}>
+                    Frequently Asked Questions
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B' }}>
+                    Everything you need to know about DryClean Plus collections
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsFaqModalOpen(false)}
+                style={{ background: '#F1F5F9', border: 'none', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#64748B' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Q&A Items */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ backgroundColor: '#F8FAFC', padding: '1rem 1.15rem', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0F172A', marginBottom: '0.35rem' }}>
+                  How does 1-Tap Quick Bag Booking work?
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+                  You don't need to count or select clothes in advance. Just select your pickup time! Our electric van collects your bag, and our London facility counts, inspects under HD cameras, and tags each item before generating your itemized invoice.
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#F8FAFC', padding: '1rem 1.15rem', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0F172A', marginBottom: '0.35rem' }}>
+                  What is your delivery turnaround time?
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+                  Standard turnaround is 24 hours for everyday wash, iron and formal dry cleaning. Luxury items, large duvets and leather care are returned within 48 to 72 hours.
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#F8FAFC', padding: '1rem 1.15rem', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0F172A', marginBottom: '0.35rem' }}>
+                  What payment options do you support?
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+                  You can pay our van driver on doorstep delivery using Chip & PIN / Contactless, or authorize your card online securely with £0 pre-authorization hold.
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: '#F8FAFC', padding: '1rem 1.15rem', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0F172A', marginBottom: '0.35rem' }}>
+                  Which postcodes in London are covered?
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#475569', lineHeight: 1.5 }}>
+                  We cover all Greater London postcodes including E, EC, N, NW, SE, SW, W, WC, BR, CR, DA, EN, HA, IG, KT, RM, SM, TW, and UB.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DRIVER SUPPORT & DISPATCH MODAL */}
+      {isSupportModalOpen && (
+        <div 
+          onClick={() => setIsSupportModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            animation: 'fadeIn 0.2s ease-out'
+          }}
+        >
+          <div 
+            onClick={e => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '2rem',
+              maxWidth: '500px',
+              width: '100%',
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
+              border: '1px solid #E2E8F0'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Truck size={22} color="#059669" />
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900, color: '#0F172A', fontFamily: "'Outfit', sans-serif" }}>
+                    Driver & Customer Dispatch
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B' }}>
+                    Live support for active van collections and route assistance
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsSupportModalOpen(false)}
+                style={{ background: '#F1F5F9', border: 'none', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#64748B' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {/* Phone dispatch */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', backgroundColor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Phone size={20} color="#1C61E4" />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.76rem', color: '#64748B', fontWeight: 700, textTransform: 'uppercase' }}>Dispatch Hotline</div>
+                  <a href="tel:02080642468" style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0F172A', textDecoration: 'none' }}>
+                    020 8064 2468
+                  </a>
+                </div>
+              </div>
+
+              {/* Operating hours */}
+              <div style={{ padding: '1rem', backgroundColor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A', marginBottom: '0.25rem' }}>
+                  Electric Van Operating Hours
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#64748B' }}>
+                  Monday – Sunday: 07:00 – 22:00 (London Central Time)
+                </div>
+              </div>
+
+              {/* Facility address */}
+              <div style={{ padding: '1rem', backgroundColor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0F172A', marginBottom: '0.25rem' }}>
+                  Central London Cleaning Facility
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#64748B' }}>
+                  Unit 4, Falcon Business Centre, London, United Kingdom
+                </div>
+              </div>
             </div>
           </div>
         </div>
