@@ -26,11 +26,173 @@ import {
   Gift,
   Layers,
   CheckCircle2,
-  Briefcase
+  Briefcase,
+  Copy
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
 import PrepaidPackCard from './PrepaidPackCard';
+
+/**
+ * High-Precision 3D Isometric Luxury Gift Box
+ * Featuring multi-facet shaded geometry, gold satin ribbons, voluminous 3D bow,
+ * floating £15 / 15% reward tokens, and magical sparkle stars.
+ */
+function GiftBox3D({ size = 135 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 160 160" fill="none" style={{ overflow: 'visible' }}>
+      <defs>
+        {/* Soft ground ambient shadow */}
+        <filter id="giftShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+        </filter>
+        <filter id="dropGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#020E2C" floodOpacity="0.35" />
+        </filter>
+
+        {/* Box Lid & Body Gradients (Royal Navy & Sapphire) */}
+        <linearGradient id="boxLidTop" x1="26" y1="38" x2="134" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4A94FF" />
+          <stop offset="50%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#1D4ED8" />
+        </linearGradient>
+
+        <linearGradient id="boxLidLeft" x1="26" y1="65" x2="80" y2="101" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#1E40AF" />
+        </linearGradient>
+
+        <linearGradient id="boxLidRight" x1="80" y1="92" x2="134" y2="74" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1E40AF" />
+          <stop offset="100%" stopColor="#0F2D6B" />
+        </linearGradient>
+
+        <linearGradient id="boxBodyLeft" x1="32" y1="74" x2="80" y2="136" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1E40AF" />
+          <stop offset="100%" stopColor="#0B1E48" />
+        </linearGradient>
+
+        <linearGradient id="boxBodyRight" x1="80" y1="98" x2="128" y2="136" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#172554" />
+          <stop offset="100%" stopColor="#05102A" />
+        </linearGradient>
+
+        {/* Satin Gold Ribbon Gradients */}
+        <linearGradient id="goldRibbonTop1" x1="50" y1="46" x2="110" y2="81" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="35%" stopColor="#FFC73A" />
+          <stop offset="70%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+
+        <linearGradient id="goldRibbonTop2" x1="110" y1="46" x2="50" y2="81" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="35%" stopColor="#FFC73A" />
+          <stop offset="70%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+
+        <linearGradient id="goldRibbonLeft" x1="52" y1="84" x2="60" y2="126" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFD875" />
+          <stop offset="60%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+
+        <linearGradient id="goldRibbonRight" x1="100" y1="84" x2="108" y2="126" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="60%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#78350F" />
+        </linearGradient>
+
+        {/* 3D Bow Gradients */}
+        <linearGradient id="bowLoopLeft" x1="40" y1="20" x2="80" y2="55" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="30%" stopColor="#FFD25E" />
+          <stop offset="75%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+
+        <linearGradient id="bowLoopRight" x1="120" y1="20" x2="80" y2="55" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="30%" stopColor="#FFC73A" />
+          <stop offset="75%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#92400E" />
+        </linearGradient>
+
+        <radialGradient id="knotGoldGrad" cx="45%" cy="40%" r="55%">
+          <stop offset="0%" stopColor="#FFFDF5" />
+          <stop offset="40%" stopColor="#FFD25E" />
+          <stop offset="85%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#92400E" />
+        </radialGradient>
+
+        <linearGradient id="rewardCoinGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="50%" stopColor="#FFC73A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+
+      {/* Ground Ambient Shadow */}
+      <ellipse cx="80" cy="144" rx="52" ry="11" fill="rgba(2, 10, 32, 0.45)" filter="url(#giftShadow)" />
+
+      {/* Box Body Behind Overhanging Lid */}
+      <polygon points="32,74 80,98 80,136 32,112" fill="url(#boxBodyLeft)" />
+      <polygon points="80,98 128,74 128,112 80,136" fill="url(#boxBodyRight)" />
+
+      {/* Vertical Ribbons on Body */}
+      <polygon points="52,84 60,88 60,126 52,122" fill="url(#goldRibbonLeft)" />
+      <polygon points="100,88 108,84 108,122 100,126" fill="url(#goldRibbonRight)" />
+
+      {/* Overhanging 3D Lid */}
+      <polygon points="80,38 134,65 80,92 26,65" fill="url(#boxLidTop)" filter="url(#dropGlow)" />
+      <polygon points="26,65 80,92 80,101 26,74" fill="url(#boxLidLeft)" />
+      <polygon points="80,92 134,65 134,74 80,101" fill="url(#boxLidRight)" />
+
+      {/* Diagonal Ribbons on Lid Top */}
+      <polygon points="50,50 58,46 110,77 102,81" fill="url(#goldRibbonTop1)" />
+      <polygon points="110,50 102,46 50,77 58,81" fill="url(#goldRibbonTop2)" />
+
+      {/* Ribbon Continuing over the Lid Rim */}
+      <polygon points="50,77 58,81 58,90 50,86" fill="url(#goldRibbonLeft)" />
+      <polygon points="102,81 110,77 110,86 102,90" fill="url(#goldRibbonRight)" />
+
+      {/* Flowing Ribbon Tails */}
+      <path d="M 76 54 C 60 64, 46 68, 38 84 C 44 82, 56 74, 72 58 Z" fill="url(#goldRibbonLeft)" opacity="0.95" />
+      <path d="M 84 54 C 100 64, 114 68, 122 84 C 116 82, 104 74, 88 58 Z" fill="url(#goldRibbonRight)" opacity="0.95" />
+
+      {/* 3D Bow Left Loop */}
+      <path d="M 80 48 C 50 16, 32 30, 58 54 C 70 60, 78 52, 80 48 Z" fill="url(#bowLoopLeft)" />
+      <path d="M 68 46 C 54 34, 46 38, 56 48 C 62 52, 68 48, 68 46 Z" fill="#92400E" opacity="0.55" />
+
+      {/* 3D Bow Right Loop */}
+      <path d="M 80 48 C 110 16, 128 30, 102 54 C 90 60, 82 52, 80 48 Z" fill="url(#bowLoopRight)" />
+      <path d="M 92 46 C 106 34, 114 38, 104 48 C 98 52, 92 48, 92 46 Z" fill="#92400E" opacity="0.55" />
+
+      {/* Center Plump Knot with Highlight */}
+      <ellipse cx="80" cy="50" rx="9" ry="7" fill="url(#knotGoldGrad)" />
+      <path d="M 75 48 Q 80 44 85 48" stroke="#FFFBEB" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+
+      {/* Floating £15 Reward Coin */}
+      <g transform="translate(122, 28) rotate(14)">
+        <circle cx="0" cy="0" r="14" fill="url(#rewardCoinGrad)" stroke="#FEF08A" strokeWidth="1.5" />
+        <circle cx="0" cy="0" r="11" fill="none" stroke="#D97706" strokeWidth="1" strokeDasharray="2.5 1.5" />
+        <text x="0" y="4.5" fill="#78350F" fontSize="10.5" fontWeight="900" textAnchor="middle" fontFamily="'Outfit', sans-serif">£15</text>
+      </g>
+
+      {/* Floating 15% Off Badge */}
+      <g transform="translate(26, 40) rotate(-14)">
+        <rect x="-15" y="-9" width="30" height="18" rx="6" fill="#FFC73A" stroke="#FEF08A" strokeWidth="1.2" />
+        <text x="0" y="4" fill="#071A45" fontSize="9" fontWeight="900" textAnchor="middle" fontFamily="'Outfit', sans-serif">15%</text>
+      </g>
+
+      {/* Floating Sparkle Stars */}
+      <path d="M 80 12 Q 80 18 86 18 Q 80 18 80 24 Q 80 18 74 18 Q 80 18 80 12 Z" fill="#FFDF78" />
+      <path d="M 148 58 Q 148 62 152 62 Q 148 62 148 66 Q 148 62 144 62 Q 148 62 148 58 Z" fill="#FDE68A" />
+      <path d="M 14 86 Q 14 90 18 90 Q 14 90 14 94 Q 14 90 10 90 Q 14 90 14 86 Z" fill="#93C5FD" />
+    </svg>
+  );
+}
 
 export default function DashboardPage() {
   const { 
@@ -59,6 +221,7 @@ export default function DashboardPage() {
   const [activeCountry, setActiveCountry] = useState('United Kingdom');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(false);
+  const [copiedReferral, setCopiedReferral] = useState(false);
 
   // Dynamic Pack Theme Helper based on pack name/id (100% matched with Flutter app assets)
   const getPackStyle = (packName = '') => {
@@ -313,10 +476,14 @@ export default function DashboardPage() {
     }
   ];
 
+  const referralCode = user?.referralCode || 'DC-LPU2';
+
   // Copy referral code
   const handleCopyReferral = () => {
-    navigator.clipboard?.writeText(user?.referralCode || 'DC-8YC');
-    showToast("Referral code copied to clipboard!");
+    navigator.clipboard?.writeText(referralCode);
+    setCopiedReferral(true);
+    showToast(`Referral code ${referralCode} copied to clipboard!`);
+    setTimeout(() => setCopiedReferral(false), 2500);
   };
 
   const handleClaimPromo = () => {
@@ -1227,95 +1394,175 @@ export default function DashboardPage() {
           {/* RIGHT COLUMN: Interactive Widgets Stack (Screenshot 2, 3, 4) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
             
-            {/* WIDGET 1: Refer a friend (Screenshot 2) */}
+            {/* WIDGET 1: Refer a friend (Ultra-High Professional Card with 3D Gift Box) */}
             <div style={{
-              backgroundColor: '#FFF1F2',
-              borderRadius: '20px',
-              padding: '1.65rem 1.75rem',
+              background: 'linear-gradient(135deg, #071A45 0%, #0C2866 50%, #123C91 100%)',
+              borderRadius: '24px',
+              padding: '1.75rem 1.85rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '1rem',
+              gap: '1.25rem',
               position: 'relative',
               overflow: 'hidden',
-              border: '1px solid #FFE4E6'
+              boxShadow: '0 12px 32px rgba(7, 26, 69, 0.22), 0 0 0 1px rgba(255, 199, 58, 0.22)',
+              border: '1px solid rgba(255, 255, 255, 0.14)'
             }}>
-              <div style={{ maxWidth: '240px' }}>
+              {/* Soft Ambient Background Lighting Orbs */}
+              <div style={{
+                position: 'absolute',
+                right: '-25px',
+                top: '-25px',
+                width: '180px',
+                height: '180px',
+                background: 'radial-gradient(circle, rgba(255, 199, 58, 0.22) 0%, transparent 70%)',
+                pointerEvents: 'none'
+              }} />
+              <div style={{
+                position: 'absolute',
+                left: '-30px',
+                bottom: '-30px',
+                width: '150px',
+                height: '150px',
+                background: 'radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
+                pointerEvents: 'none'
+              }} />
+
+              {/* Left Column: Text & Actions */}
+              <div style={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 2 }}>
+                {/* Exclusive VIP Reward Pill Badge */}
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: 'rgba(255, 199, 58, 0.15)',
+                  border: '1px solid rgba(255, 199, 58, 0.45)',
+                  color: '#FFC73A',
+                  padding: '3px 10px',
+                  borderRadius: '9999px',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  marginBottom: '0.65rem'
+                }}>
+                  <Sparkles size={11} color="#FFC73A" />
+                  <span>Give 15%, Get £15</span>
+                </div>
+
                 <h3 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '1.38rem',
                   fontWeight: 900,
-                  color: '#1E3A8A',
-                  marginBottom: '0.4rem',
-                  fontFamily: "'Outfit', sans-serif"
+                  color: '#ffffff',
+                  marginBottom: '0.35rem',
+                  fontFamily: "'Outfit', sans-serif",
+                  letterSpacing: '-0.02em'
                 }}>
                   Refer a friend
                 </h3>
+
                 <p style={{
-                  fontSize: '0.84rem',
-                  color: '#334155',
-                  lineHeight: 1.45,
+                  fontSize: '0.86rem',
+                  color: '#CBD5E1',
+                  lineHeight: 1.48,
                   margin: '0 0 1rem 0'
                 }}>
-                  Your friend gets 15% off with <strong>{user?.referralCode || 'DC-8YC'}</strong> - you earn £15.00 on their first order!
+                  Your friend gets <strong style={{ color: '#FFC73A' }}>15% off</strong> with <strong style={{ color: '#ffffff', letterSpacing: '0.03em' }}>{referralCode}</strong> — you earn <strong style={{ color: '#38BDF8' }}>£15.00</strong> on their first order!
                 </p>
 
-                <button
-                  onClick={handleCopyReferral}
-                  style={{
-                    backgroundColor: '#1E3A8A',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '0.62rem 1.35rem',
-                    borderRadius: '8px',
-                    fontWeight: 800,
-                    fontSize: '0.88rem',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    boxShadow: '0 2px 6px rgba(30, 58, 138, 0.25)'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#1e40af'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1E3A8A'}
-                >
-                  Invite friends
-                </button>
+                {/* Interactive Referral Code Box & Action Button */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={() => {
+                      handleCopyReferral();
+                      setIsInviteModalOpen(true);
+                    }}
+                    style={{
+                      background: 'linear-gradient(135deg, #FFC73A 0%, #F59E0B 100%)',
+                      color: '#071A45',
+                      border: 'none',
+                      padding: '0.62rem 1.25rem',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '0.86rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)',
+                      transition: 'all 0.18s ease'
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.transform = 'translateY(-1px)';
+                      e.currentTarget.style.boxShadow = '0 6px 18px rgba(245, 158, 11, 0.45)';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.transform = 'none';
+                      e.currentTarget.style.boxShadow = '0 4px 14px rgba(245, 158, 11, 0.35)';
+                    }}
+                  >
+                    <Share2 size={15} color="#071A45" />
+                    <span>Invite friends</span>
+                  </button>
+
+                  {/* Copyable Code Box */}
+                  <div
+                    onClick={handleCopyReferral}
+                    title="Click to copy your referral code"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '7px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                      border: '1.5px dashed rgba(255, 199, 58, 0.45)',
+                      padding: '0.52rem 0.85rem',
+                      borderRadius: '10px',
+                      cursor: 'pointer',
+                      transition: 'all 0.18s ease'
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.14)';
+                      e.currentTarget.style.borderColor = '#FFC73A';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.borderColor = 'rgba(255, 199, 58, 0.45)';
+                    }}
+                  >
+                    <span style={{ color: '#94A3B8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                      Code:
+                    </span>
+                    <span style={{ color: '#FFC73A', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.88rem', letterSpacing: '0.05em' }}>
+                      {referralCode}
+                    </span>
+                    {copiedReferral ? (
+                      <Check size={14} color="#10B981" />
+                    ) : (
+                      <Copy size={13} color="#CBD5E1" />
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* 3D Gift Box Graphic */}
-              <div style={{
-                width: '95px',
-                height: '95px',
-                flexShrink: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative'
-              }}>
-                <div style={{
-                  width: '74px',
-                  height: '74px',
-                  backgroundColor: '#0284c7',
-                  borderRadius: '16px',
-                  position: 'relative',
+              {/* Right Column: 3D Luxury Gift Box with Floating Rewards */}
+              <div
+                style={{
+                  width: '135px',
+                  height: '135px',
+                  flexShrink: 0,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 12px 24px rgba(2, 132, 199, 0.35)',
-                  transform: 'rotate(-6deg)'
-                }}>
-                  {/* Ribbon cross */}
-                  <div style={{ position: 'absolute', width: '100%', height: '12px', backgroundColor: '#FDE047' }} />
-                  <div style={{ position: 'absolute', height: '100%', width: '12px', backgroundColor: '#FDE047' }} />
-                  {/* Bow */}
-                  <div style={{
-                    position: 'absolute',
-                    top: '-10px',
-                    width: '28px',
-                    height: '14px',
-                    borderRadius: '8px',
-                    backgroundColor: '#FDE047',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
-                  }} />
-                </div>
+                  position: 'relative',
+                  zIndex: 2,
+                  transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px) scale(1.04)'}
+                onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+                onClick={handleCopyReferral}
+              >
+                <GiftBox3D />
               </div>
             </div>
 
