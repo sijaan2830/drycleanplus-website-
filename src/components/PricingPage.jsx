@@ -5,7 +5,11 @@ import {
   Minus, 
   Check, 
   ArrowRight,
-  ShoppingBag
+  ShoppingBag,
+  Shirt,
+  Package,
+  Layers,
+  Sparkles
 } from 'lucide-react';
 import { 
   MdLocalLaundryService, 
@@ -33,11 +37,100 @@ export default function PricingPage() {
     activePricingService,
     setActivePricingService,
     openBookingWizard, 
-    navigateTo 
+    navigateTo,
+    showToast
   } = useCart();
 
   const [activeService, setActiveService] = useState(activePricingService || 'wash-iron');
   const [activeSubcategory, setActiveSubcategory] = useState('all');
+
+  // Service Category Themes (100% Aligned with Flutter service_overview_screen.dart)
+  const serviceCategoryThemes = {
+    'dry-clean': {
+      gradient: 'linear-gradient(135deg, #FFA3A8 0%, #FF7B86 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Suits, coats, dresses & delicate garments expertly cleaned.',
+      defaultFrom: 'From £2.50',
+      badge: 'PERC-FREE',
+      iconImg: '/icons/dry cleaning.png'
+    },
+    'wash-fold': {
+      gradient: 'linear-gradient(135deg, #FFE58C 0%, #FFCB4F 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Everyday wash, dry & fold service for clothing and linens.',
+      defaultFrom: 'From £1.95',
+      badge: 'POPULAR',
+      iconImg: '/icons/Laundry & Ironing.png'
+    },
+    'wash-iron': {
+      gradient: 'linear-gradient(135deg, #C9F78E 0%, #A6EB60 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Washed, tumble-dried and crisply pressed shirts & trousers.',
+      defaultFrom: 'From £1.95',
+      badge: 'HAND PRESSED',
+      iconImg: '/icons/Laundry & Ironing.png'
+    },
+    'duvets-bulky': {
+      gradient: 'linear-gradient(135deg, #A9E3FF 0%, #7BCBFB 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Feather & synthetic duvets, pillows, bedspreads & throws.',
+      defaultFrom: 'From £11.95',
+      badge: '3-DAY SERVICE',
+      iconImg: '/icons/Duvets & Bedding.png'
+    },
+    'household': {
+      gradient: 'linear-gradient(135deg, #DCD0FF 0%, #B9A8FF 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Tablecloths, curtains, bed sheets & household fabrics.',
+      defaultFrom: 'From £1.45',
+      badge: 'DELICATE CARE',
+      iconImg: '/icons/Household Items.png'
+    },
+    'tailoring': {
+      gradient: 'linear-gradient(135deg, #FED7AA 0%, #FB923C 100%)',
+      titleColor: '#0B1F5B',
+      description: 'Expert alterations, hemming, zipper replacement & tailoring.',
+      defaultFrom: 'From £4.50',
+      badge: 'BESPOKE'
+    }
+  };
+
+  // Top Prepaid Packs featured on the Pricing / Overview page (Matching App)
+  const featuredPacks = [
+    {
+      id: 'pack-shirts-10',
+      title: 'Shirts Prepaid Pack',
+      subtitle: '10x Washed & Hand-Pressed',
+      unitNote: '£2.79 / shirt',
+      save: 'Save 19%',
+      price: 27.90,
+      oldPrice: 34.50,
+      gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+      icon: <Shirt size={20} color="#ffffff" />
+    },
+    {
+      id: 'pack-wash-5',
+      title: 'Wash & Fold Bundle',
+      subtitle: '5x Standard Bags (up to 30kg)',
+      unitNote: '£16.00 / bag',
+      save: 'Save 15%',
+      price: 79.99,
+      oldPrice: 94.25,
+      gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
+      icon: <Package size={20} color="#ffffff" />
+    },
+    {
+      id: 'pack-trousers-10',
+      title: 'Trousers & Suits Pack',
+      subtitle: '10x Trousers or 5x 2-Piece Suits',
+      unitNote: '£8.00 / garment',
+      save: 'Save 20%',
+      price: 80.00,
+      oldPrice: 99.00,
+      gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+      icon: <Layers size={20} color="#ffffff" />
+    }
+  ];
 
   // Top Service Tabs (Aligned with Mobile App Core Categories)
   const serviceTabs = [
@@ -341,6 +434,132 @@ export default function PricingPage() {
           })}
         </div>
 
+        {/* App-Themed Category Hero Card (Matching Flutter service_overview_screen.dart) */}
+        {(() => {
+          const catTheme = serviceCategoryThemes[activeService] || serviceCategoryThemes['wash-iron'];
+          return (
+            <div style={{
+              borderRadius: '24px',
+              background: catTheme.gradient,
+              padding: '2.2rem 2.4rem',
+              marginBottom: '2.5rem',
+              position: 'relative',
+              overflow: 'hidden',
+              boxShadow: '0 16px 36px -10px rgba(11, 31, 91, 0.18)',
+              border: '1.5px solid rgba(255, 255, 255, 0.55)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1.5rem',
+              flexWrap: 'wrap'
+            }}>
+              {/* Background ambient circular rings matching Flutter app */}
+              <div style={{
+                position: 'absolute',
+                right: '-60px',
+                top: '-60px',
+                width: '200px',
+                height: '200px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(255, 255, 255, 0.28)',
+                pointerEvents: 'none'
+              }} />
+              <div style={{
+                position: 'absolute',
+                left: '-36px',
+                bottom: '-36px',
+                width: '130px',
+                height: '130px',
+                borderRadius: '50%',
+                border: '14px solid rgba(255, 255, 255, 0.22)',
+                pointerEvents: 'none'
+              }} />
+
+              {/* Left Content */}
+              <div style={{ position: 'relative', zIndex: 2, maxWidth: '620px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.65rem' }}>
+                  <span style={{
+                    backgroundColor: 'rgba(11, 31, 91, 0.12)',
+                    color: '#0B1F5B',
+                    fontSize: '0.74rem',
+                    fontWeight: 900,
+                    letterSpacing: '0.06em',
+                    padding: '0.22rem 0.65rem',
+                    borderRadius: '9999px',
+                    textTransform: 'uppercase'
+                  }}>
+                    {catTheme.badge || 'OFFICIAL PRICE LIST'}
+                  </span>
+                  <span style={{
+                    backgroundColor: '#ffffff',
+                    color: '#0B1F5B',
+                    fontSize: '0.74rem',
+                    fontWeight: 900,
+                    padding: '0.22rem 0.65rem',
+                    borderRadius: '9999px',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
+                  }}>
+                    {catTheme.defaultFrom}
+                  </span>
+                </div>
+
+                <h1 style={{
+                  fontSize: '2.1rem',
+                  fontWeight: 900,
+                  color: '#0B1F5B',
+                  margin: '0 0 0.45rem 0',
+                  lineHeight: 1.15,
+                  letterSpacing: '-0.02em',
+                  fontFamily: "'Plus Jakarta Sans', sans-serif"
+                }}>
+                  {currentService.title}
+                </h1>
+
+                <p style={{
+                  fontSize: '1rem',
+                  color: '#0B1F5B',
+                  opacity: 0.88,
+                  lineHeight: 1.45,
+                  margin: 0,
+                  fontWeight: 500
+                }}>
+                  {catTheme.description}
+                </p>
+              </div>
+
+              {/* Right: Service Graphic / App Icon */}
+              <div style={{
+                position: 'relative',
+                zIndex: 2,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1rem'
+              }}>
+                {catTheme.iconImg ? (
+                  <div style={{
+                    width: '84px',
+                    height: '84px',
+                    borderRadius: '22px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.88)',
+                    backdropFilter: 'blur(8px)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 12px 28px rgba(0, 0, 0, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.6)'
+                  }}>
+                    <img 
+                      src={catTheme.iconImg} 
+                      alt={currentService.title} 
+                      style={{ width: '52px', height: '52px', objectFit: 'contain' }} 
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* 2-Column Main Layout (Left: Clean Item Table, Right: Sticky Card) */}
         <div style={{
           display: 'grid',
@@ -634,6 +853,208 @@ export default function PricingPage() {
 
           </div>
 
+        </div>
+
+        {/* PREPAID PACKS SECTION (Matching Flutter _buildPrepaidSection() in service_overview_screen.dart) */}
+        <div style={{
+          marginTop: '3.5rem',
+          backgroundColor: '#071A45',
+          borderRadius: '24px',
+          padding: '2rem 2.25rem',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 12px 32px rgba(10, 37, 105, 0.25)',
+          color: '#ffffff'
+        }}>
+          {/* Header row */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1rem',
+            marginBottom: '1.5rem',
+            paddingBottom: '1rem',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.12)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <div style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                backgroundColor: 'rgba(255, 210, 94, 0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '1px solid rgba(255, 210, 94, 0.3)'
+              }}>
+                <Sparkles size={20} color="#FFD25E" />
+              </div>
+              <div>
+                <h3 style={{
+                  fontSize: '1.25rem',
+                  fontWeight: 900,
+                  color: '#ffffff',
+                  margin: 0,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif"
+                }}>
+                  Save up to 20% with our prepaid packs!
+                </h3>
+                <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: '0.2rem 0 0 0' }}>
+                  Pay in advance for your regular laundry & dry cleaning at guaranteed discounted rates.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => navigateTo('prepaid-packs')}
+              style={{
+                backgroundColor: '#FFD25E',
+                color: '#071A45',
+                border: 'none',
+                padding: '0.55rem 1.15rem',
+                borderRadius: '9999px',
+                fontSize: '0.86rem',
+                fontWeight: 900,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                transition: 'all 0.15s ease'
+              }}
+              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
+              onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
+            >
+              <span>View all packs</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+
+          {/* Featured 3 Prepaid Cards Grid */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '1.25rem'
+          }}>
+            {featuredPacks.map(pack => (
+              <div
+                key={pack.id}
+                style={{
+                  background: pack.gradient,
+                  borderRadius: '20px',
+                  padding: '1.35rem 1.45rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  minHeight: '190px',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  border: '1.5px solid rgba(255, 255, 255, 0.22)',
+                  boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)'
+                }}
+              >
+                {/* Top Row: Icon + Starburst Discount Pill */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backdropFilter: 'blur(4px)'
+                  }}>
+                    {pack.icon}
+                  </div>
+
+                  <span style={{
+                    backgroundColor: '#FFC73A',
+                    color: '#071A45',
+                    fontSize: '0.78rem',
+                    fontWeight: 900,
+                    padding: '0.22rem 0.65rem',
+                    borderRadius: '9999px',
+                    letterSpacing: '0.02em',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.18)'
+                  }}>
+                    {pack.save}
+                  </span>
+                </div>
+
+                {/* Middle details */}
+                <div style={{ margin: '0.85rem 0' }}>
+                  <h4 style={{
+                    fontSize: '1.18rem',
+                    fontWeight: 900,
+                    color: '#ffffff',
+                    margin: '0 0 0.25rem 0',
+                    fontFamily: "'Plus Jakarta Sans', sans-serif"
+                  }}>
+                    {pack.title}
+                  </h4>
+                  <div style={{ fontSize: '0.82rem', color: 'rgba(255, 255, 255, 0.88)' }}>
+                    {pack.subtitle} • <span style={{ color: '#FFD25E', fontWeight: 700 }}>{pack.unitNote}</span>
+                  </div>
+                </div>
+
+                {/* Bottom Row: Price + Add Button */}
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingTop: '0.75rem',
+                  borderTop: '1px solid rgba(255, 255, 255, 0.18)'
+                }}>
+                  <div>
+                    <span style={{ fontSize: '1.35rem', fontWeight: 900, color: '#ffffff' }}>
+                      £{pack.price.toFixed(2)}
+                    </span>
+                    <span style={{
+                      fontSize: '0.84rem',
+                      color: 'rgba(255, 255, 255, 0.65)',
+                      textDecoration: 'line-through',
+                      marginLeft: '0.45rem'
+                    }}>
+                      £{pack.oldPrice.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => {
+                      addToCart({
+                        id: pack.id,
+                        name: pack.title,
+                        price: pack.price,
+                        category: 'Prepaid Pack',
+                        quantity: 1
+                      });
+                      if (typeof showToast === 'function') {
+                        showToast(`Added ${pack.title} to basket!`);
+                      }
+                    }}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#071A45',
+                      border: 'none',
+                      padding: '0.45rem 0.95rem',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                      fontWeight: 900,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                      transition: 'all 0.15s ease'
+                    }}
+                  >
+                    <Plus size={14} />
+                    <span>Add Pack</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
       </div>

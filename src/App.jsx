@@ -7,6 +7,7 @@ import HowItWorks from './components/HowItWorks';
 import HowItWorksPage from './components/HowItWorksPage';
 import ServicesDirectoryPage from './components/ServicesDirectoryPage';
 import PricingPage from './components/PricingPage';
+import PrepaidPacksPage from './components/PrepaidPacksPage';
 import AboutPage from './components/AboutPage';
 import LoginPage from './components/LoginPage';
 import DashboardPage from './components/DashboardPage';
@@ -51,8 +52,12 @@ function AppContent() {
         <OrderTrackerModal />
         <B2BQuoteModal />
         
-        {currentPage === 'services-directory' || currentPage === 'pricing' ? (
+        {currentPage === 'services-directory' ? (
           <ServicesDirectoryPage />
+        ) : currentPage === 'pricing' ? (
+          <PricingPage />
+        ) : currentPage === 'prepaid-packs' ? (
+          <PrepaidPacksPage />
         ) : currentPage === 'how-it-works' ? (
           <HowItWorksPage />
         ) : (
@@ -103,6 +108,8 @@ function AppContent() {
           <ServicesDirectoryPage />
         ) : currentPage === 'pricing' ? (
           <PricingPage />
+        ) : currentPage === 'prepaid-packs' ? (
+          <PrepaidPacksPage />
         ) : currentPage === 'about' ? (
           <AboutPage />
         ) : (

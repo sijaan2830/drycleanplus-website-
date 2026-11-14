@@ -603,13 +603,21 @@ export default function DashboardPage() {
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
                   Buy prepaid packs
                 </h3>
-                <a
-                  href="#"
-                  onClick={(e) => { e.preventDefault(); navigateTo('services-directory'); }}
-                  style={{ color: '#1C61E4', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
+                <button
+                  type="button"
+                  onClick={() => navigateTo('prepaid-packs')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#1C61E4',
+                    fontSize: '0.86rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: 0
+                  }}
                 >
                   See all
-                </a>
+                </button>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -1333,7 +1341,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  showToast("Opened prepaid pack selector");
+                  navigateTo('prepaid-packs');
                 }}
                 style={{
                   display: 'flex',

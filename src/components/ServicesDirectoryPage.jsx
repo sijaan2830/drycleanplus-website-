@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, ArrowLeft } from 'lucide-react';
+import { ChevronRight, ArrowLeft, Sparkles, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { 
   WashFoldIcon, 
@@ -89,6 +89,87 @@ export default function ServicesDirectoryPage() {
           <span style={{ fontSize: '0.86rem', color: '#64748b', fontWeight: 600 }}>
             Select a service to view full price list
           </span>
+        </div>
+
+        {/* Prepaid Packs Promo Card */}
+        <div 
+          onClick={() => navigateTo('prepaid-packs')}
+          style={{
+            marginBottom: '1.5rem',
+            background: 'linear-gradient(135deg, #0A2569 0%, #1245B5 100%)',
+            borderRadius: '16px',
+            padding: '1.25rem 1.65rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1.25rem',
+            cursor: 'pointer',
+            border: '1.5px solid rgba(255, 255, 255, 0.15)',
+            boxShadow: '0 8px 24px rgba(10, 37, 105, 0.18)',
+            transition: 'all 0.2s ease',
+            color: '#ffffff'
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 12px 30px rgba(10, 37, 105, 0.28)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.transform = 'none';
+            e.currentTarget.style.boxShadow = '0 8px 24px rgba(10, 37, 105, 0.18)';
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              backgroundColor: 'rgba(255, 210, 94, 0.18)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: '1px solid rgba(255, 210, 94, 0.35)',
+              flexShrink: 0
+            }}>
+              <Sparkles size={22} color="#FFD25E" />
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                <span style={{ fontSize: '1.05rem', fontWeight: 900, color: '#ffffff' }}>
+                  Prepaid Packs & Bundles
+                </span>
+                <span style={{
+                  backgroundColor: '#FFD25E',
+                  color: '#071A45',
+                  fontSize: '0.72rem',
+                  fontWeight: 900,
+                  padding: '0.15rem 0.5rem',
+                  borderRadius: '9999px',
+                  letterSpacing: '0.02em'
+                }}>
+                  SAVE UP TO 26%
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.84rem', color: '#cbd5e1', lineHeight: 1.35 }}>
+                Pay once and save on regular laundry bags, shirts, trousers, suits & duvets.
+              </p>
+            </div>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            backgroundColor: 'rgba(255, 255, 255, 0.15)',
+            padding: '0.45rem 0.95rem',
+            borderRadius: '9999px',
+            fontSize: '0.82rem',
+            fontWeight: 800,
+            whiteSpace: 'nowrap'
+          }}>
+            <span>Explore packs</span>
+            <ArrowRight size={14} />
+          </div>
         </div>
 
         {/* Clean Vertical List Cards with Unified Brand Icons & Royal Blue Hover Border */}
