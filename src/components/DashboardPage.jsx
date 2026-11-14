@@ -438,6 +438,253 @@ function DrycleanWashingMachineGraphic({ width = 120, height = 136 }) {
   );
 }
 
+// Pre-calculated 48-Point Golden Star Polygon (outer: 52, inner: 43.5, cx: 65, cy: 65)
+const SUNBURST_48_STAR_PATH = (() => {
+  const cx = 65, cy = 65, outerR = 52, innerR = 43.5, points = 48;
+  let d = '';
+  for (let i = 0; i < points; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / (points / 2) - Math.PI / 2;
+    const x = (cx + r * Math.cos(angle)).toFixed(2);
+    const y = (cy + r * Math.sin(angle)).toFixed(2);
+    d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+  }
+  return d + ' Z';
+})();
+
+// Pre-calculated 24 Radiant Sunburst Beams
+const SUNBURST_24_RAYS_PATH = (() => {
+  const cx = 65, cy = 65, rayRadius = 64, numRays = 24;
+  let d = '';
+  const step = (2 * Math.PI) / numRays;
+  for (let i = 0; i < numRays; i += 2) {
+    const a1 = i * step;
+    const a2 = (i + 1) * step;
+    const x1 = (cx + rayRadius * Math.cos(a1)).toFixed(2);
+    const y1 = (cy + rayRadius * Math.sin(a1)).toFixed(2);
+    const x2 = (cx + rayRadius * Math.cos(a2)).toFixed(2);
+    const y2 = (cy + rayRadius * Math.sin(a2)).toFixed(2);
+    d += `M ${cx} ${cy} L ${x1} ${y1} A ${rayRadius} ${rayRadius} 0 0 1 ${x2} ${y2} Z `;
+  }
+  return d;
+})();
+
+/**
+ * Professional 48-Point Golden Sunburst Medallion
+ * Mathematically engineered after the mobile app's _SunburstMedallionPainter.
+ * Includes:
+ * - 24-beam ambient rotating sunburst rays in radiant champagne gold
+ * - 48-point sunburst star polygon in high-specular metallic gold
+ * - Dual beveled golden rings with beaded inner track
+ * - High-contrast porcelain white central plate with SAVE / 10% / OFF typography
+ * - Floating diamond sparkle stars
+ */
+function ProfessionalSunburstMedallion({ 
+  size = 125, 
+  percent = '10%', 
+  topText = 'SAVE', 
+  bottomText = 'OFF' 
+}) {
+  const cx = 65;
+  const cy = 65;
+
+  return (
+    <div style={{
+      width: `${size}px`,
+      height: `${size}px`,
+      position: 'relative',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      userSelect: 'none',
+      flexShrink: 0
+    }}>
+      <svg 
+        width={size} 
+        height={size} 
+        viewBox="0 0 130 130" 
+        fill="none" 
+        style={{ overflow: 'visible' }}
+      >
+        <defs>
+          {/* Multi-tier Drop Shadow */}
+          <filter id="sunburstShadow" x="-35%" y="-35%" width="170%" height="170%">
+            <feDropShadow dx="0" dy="7" stdDeviation="6" floodColor="#0F172A" floodOpacity="0.22" />
+            <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#0F172A" floodOpacity="0.14" />
+          </filter>
+
+          {/* 3D Specular Gold Gradient for 48-Point Star */}
+          <linearGradient id="goldStar3D" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF7A1" />
+            <stop offset="20%" stopColor="#FDE047" />
+            <stop offset="45%" stopColor="#F5B82E" />
+            <stop offset="75%" stopColor="#E2A117" />
+            <stop offset="100%" stopColor="#B45309" />
+          </linearGradient>
+
+          {/* Beveled Middle Gold Circle */}
+          <linearGradient id="goldMidCircle" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="45%" stopColor="#FAC82C" />
+            <stop offset="100%" stopColor="#CA8A04" />
+          </linearGradient>
+
+          {/* Clean Porcelain White Disc */}
+          <radialGradient id="whiteCenterDisc" cx="45%" cy="40%" r="65%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="75%" stopColor="#F8FAFC" />
+            <stop offset="100%" stopColor="#E2E8F0" />
+          </radialGradient>
+
+          {/* Sunburst Rays Gradient */}
+          <radialGradient id="sunburstRaysGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FDE047" stopOpacity="0.55" />
+            <stop offset="45%" stopColor="#F5B82E" stopOpacity="0.32" />
+            <stop offset="85%" stopColor="#EAB308" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#E2A117" stopOpacity="0.0" />
+          </radialGradient>
+
+          {/* Diamond Sparkle Gradient */}
+          <linearGradient id="diamondSparkle" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="60%" stopColor="#FDE047" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
+        </defs>
+
+        {/* Ambient Sunburst Rays - Rotates smoothly in background */}
+        <g 
+          className="sunburst-rays-spin" 
+          style={{ 
+            transformOrigin: '65px 65px'
+          }}
+        >
+          <path d={SUNBURST_24_RAYS_PATH} fill="url(#sunburstRaysGrad)" />
+        </g>
+
+        {/* 48-Point Sunburst Gold Star Polygon with drop shadow */}
+        <path
+          d={SUNBURST_48_STAR_PATH}
+          fill="url(#goldStar3D)"
+          filter="url(#sunburstShadow)"
+        />
+
+        {/* Outer Edge Highlight Rim */}
+        <path
+          d={SUNBURST_48_STAR_PATH}
+          fill="none"
+          stroke="#FFFBEB"
+          strokeWidth="0.8"
+          strokeOpacity="0.75"
+        />
+
+        {/* Middle Circle (r=39.5) */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={39.5}
+          fill="url(#goldMidCircle)"
+          stroke="#E2A117"
+          strokeWidth="1.5"
+        />
+
+        {/* Golden Dotted Stitch / Beaded Track (r=36) */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={36}
+          fill="none"
+          stroke="#FEF3C7"
+          strokeWidth="1"
+          strokeDasharray="2.2 2.8"
+        />
+
+        {/* Porcelain White Inner Disc (r=32.5) */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={32.5}
+          fill="url(#whiteCenterDisc)"
+          stroke="#F5B82E"
+          strokeWidth="1.2"
+        />
+
+        {/* Inner Subtle Ring Shadow */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={32.5}
+          fill="none"
+          stroke="#CBD5E1"
+          strokeWidth="0.8"
+          strokeOpacity="0.45"
+        />
+
+        {/* Center Typography */}
+        {/* Top Text: SAVE or UP TO */}
+        <text
+          x={cx}
+          y={cy - 13}
+          textAnchor="middle"
+          fill="#0B1F5B"
+          fontSize="9"
+          fontWeight="800"
+          letterSpacing="0.08em"
+          fontFamily="'Plus Jakarta Sans', sans-serif"
+        >
+          {topText}
+        </text>
+
+        {/* Main Discount Percentage */}
+        <text
+          x={cx}
+          y={cy + 7}
+          textAnchor="middle"
+          fill="#1553D6"
+          fontSize="22"
+          fontWeight="900"
+          letterSpacing="-0.04em"
+          fontFamily="'Plus Jakarta Sans', sans-serif"
+        >
+          {percent}
+        </text>
+
+        {/* Bottom Text: OFF */}
+        <text
+          x={cx}
+          y={cy + 19}
+          textAnchor="middle"
+          fill="#0B1F5B"
+          fontSize="9"
+          fontWeight="800"
+          letterSpacing="0.08em"
+          fontFamily="'Plus Jakarta Sans', sans-serif"
+        >
+          {bottomText}
+        </text>
+
+        {/* Floating Diamond Sparkle Top-Left */}
+        <g transform="translate(14, 14)">
+          <path
+            d="M 6 0 Q 6 6 12 6 Q 6 6 6 12 Q 6 6 0 6 Q 6 6 6 0 Z"
+            fill="url(#diamondSparkle)"
+            filter="drop-shadow(0 1px 3px rgba(245, 158, 11, 0.4))"
+          />
+        </g>
+
+        {/* Floating Diamond Sparkle Bottom-Right */}
+        <g transform="translate(104, 98)">
+          <path
+            d="M 5 0 Q 5 5 10 5 Q 5 5 5 10 Q 5 5 0 5 Q 5 5 5 0 Z"
+            fill="url(#diamondSparkle)"
+            filter="drop-shadow(0 1px 3px rgba(245, 158, 11, 0.4))"
+          />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const { 
     user, 
@@ -466,6 +713,8 @@ export default function DashboardPage() {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(false);
   const [copiedReferral, setCopiedReferral] = useState(false);
+  const [copiedPromo, setCopiedPromo] = useState(false);
+  const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
 
   // Dynamic Pack Theme Helper based on pack name/id (100% matched with Flutter app assets)
   const getPackStyle = (packName = '') => {
@@ -730,9 +979,19 @@ export default function DashboardPage() {
     setTimeout(() => setCopiedReferral(false), 2500);
   };
 
-  const handleClaimPromo = () => {
+  // Copy promo code
+  const handleCopyPromo = (code = 'DRYCLEAN10') => {
+    navigator.clipboard?.writeText(code);
+    setCopiedPromo(true);
+    showToast(`Promo code ${code} copied to clipboard!`);
+    setTimeout(() => setCopiedPromo(false), 2500);
+  };
+
+  // Claim promotion
+  const handleClaimPromo = (code = 'DRYCLEAN10') => {
     setAppliedPromo(true);
-    showToast("10% discount applied to your next collection!");
+    navigator.clipboard?.writeText(code);
+    showToast(`Promo code ${code} claimed & 10% discount applied to your order!`);
   };
 
   return (
@@ -1862,7 +2121,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* WIDGET 2: Promotions (App-Style Coupon Ticket) */}
+            {/* WIDGET 2: Promotions (App-Style Voucher Card with 48-Point Sunburst Medallion) */}
             <div>
               <div style={{
                 display: 'flex',
@@ -1873,98 +2132,172 @@ export default function DashboardPage() {
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
                   Promotions
                 </h3>
-                <a
-                  href="#"
-                  onClick={(e) => { e.preventDefault(); showToast("Active vouchers automatically applied at checkout"); }}
-                  style={{ color: '#1C61E4', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
+                <button
+                  type="button"
+                  onClick={() => setIsPromoModalOpen(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#1C61E4',
+                    fontSize: '0.86rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: 0
+                  }}
                 >
                   See all
-                </a>
+                </button>
               </div>
 
-              {/* Coupon Ticket Card */}
+              {/* High-Professional Voucher Coupon Card */}
               <div style={{
                 backgroundColor: '#ffffff',
-                borderRadius: '18px',
-                padding: '1.45rem',
-                border: '1.5px solid #E2E8F0',
-                boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
+                borderRadius: '20px',
+                padding: '1.5rem',
+                border: '1.5px solid #DBEAFE',
+                boxShadow: '0 6px 22px rgba(28, 97, 228, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '1.25rem',
-                position: 'relative'
+                position: 'relative',
+                overflow: 'hidden',
+                transition: 'all 0.25s ease'
               }}>
-                <div style={{ flex: 1 }}>
+                {/* Subtle Ambient Golden Glow Behind Medallion */}
+                <div style={{
+                  position: 'absolute',
+                  right: '-30px',
+                  bottom: '-30px',
+                  width: '180px',
+                  height: '180px',
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, rgba(254, 240, 138, 0.4) 0%, rgba(219, 234, 254, 0.2) 60%, transparent 80%)',
+                  pointerEvents: 'none'
+                }} />
+
+                {/* Left Column: Text & Voucher Action */}
+                <div style={{ flex: 1, position: 'relative', zIndex: 2, minWidth: 0 }}>
+                  {/* Limited Offer Badge */}
                   <div style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.35rem',
-                    backgroundColor: '#EFF6FF',
-                    color: '#1C61E4',
-                    border: '1px solid #BFDBFE',
-                    padding: '0.2rem 0.65rem',
+                    gap: '0.4rem',
+                    backgroundColor: '#FEF3C7',
+                    color: '#B45309',
+                    border: '1px solid #FDE68A',
+                    padding: '0.22rem 0.7rem',
                     borderRadius: '9999px',
                     fontSize: '0.72rem',
                     fontWeight: 800,
                     letterSpacing: '0.04em',
                     textTransform: 'uppercase',
-                    marginBottom: '0.5rem'
+                    marginBottom: '0.55rem'
                   }}>
-                    <Tag size={12} color="#1C61E4" />
+                    <Sparkles size={11} color="#D97706" />
                     <span>LIMITED OFFER</span>
                   </div>
 
                   <h4 style={{
-                    fontSize: '1.18rem',
+                    fontSize: '1.22rem',
                     fontWeight: 900,
-                    color: '#0f172a',
+                    color: '#0F172A',
                     margin: '0 0 0.35rem 0',
-                    fontFamily: "'Outfit', sans-serif"
+                    fontFamily: "'Outfit', sans-serif",
+                    letterSpacing: '-0.01em',
+                    lineHeight: 1.25
                   }}>
                     10% Off Mixed Wash & Fold
                   </h4>
 
-                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 0.85rem 0', lineHeight: 1.4 }}>
-                    Use code <strong style={{ color: '#0f172a' }}>DRYCLEAN10</strong> on collection orders over £20.
+                  <p style={{
+                    fontSize: '0.84rem',
+                    color: '#475569',
+                    margin: '0 0 0.95rem 0',
+                    lineHeight: 1.45
+                  }}>
+                    Use code <strong style={{ color: '#0F172A' }}>DRYCLEAN10</strong> on collection orders over £20.
                   </p>
 
-                  <button
-                    onClick={handleClaimPromo}
-                    style={{
-                      background: appliedPromo ? '#059669' : 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
-                      color: '#ffffff',
-                      border: 'none',
-                      padding: '0.52rem 1.15rem',
-                      borderRadius: '8px',
-                      fontWeight: 800,
-                      fontSize: '0.84rem',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                      boxShadow: '0 2px 8px rgba(28, 97, 228, 0.25)',
-                      transition: 'all 0.15s ease'
-                    }}
-                  >
-                    {appliedPromo ? <Check size={14} /> : <Zap size={14} />}
-                    <span>{appliedPromo ? "Claimed ✓" : "Claim now"}</span>
-                  </button>
+                  {/* Actions Row: Claim Button + Click-to-Copy Voucher Pill */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => handleClaimPromo('DRYCLEAN10')}
+                      style={{
+                        background: appliedPromo ? '#059669' : 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '0.55rem 1.25rem',
+                        borderRadius: '8px',
+                        fontWeight: 800,
+                        fontSize: '0.85rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                        boxShadow: appliedPromo ? '0 2px 8px rgba(5, 150, 105, 0.3)' : '0 2px 10px rgba(28, 97, 228, 0.28)',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-1px)'}
+                      onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+                    >
+                      {appliedPromo ? <Check size={14} /> : <Zap size={14} />}
+                      <span>{appliedPromo ? "Claimed ✓" : "Claim now"}</span>
+                    </button>
+
+                    {/* Copyable Promo Code Badge */}
+                    <div
+                      onClick={() => handleCopyPromo('DRYCLEAN10')}
+                      title="Click to copy voucher code"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        backgroundColor: '#F8FAFC',
+                        border: '1.5px dashed #93C5FD',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease'
+                      }}
+                      onMouseEnter={e => {
+                        e.currentTarget.style.borderColor = '#1C61E4';
+                        e.currentTarget.style.backgroundColor = '#EFF6FF';
+                      }}
+                      onMouseLeave={e => {
+                        e.currentTarget.style.borderColor = '#93C5FD';
+                        e.currentTarget.style.backgroundColor = '#F8FAFC';
+                      }}
+                    >
+                      <span style={{ color: '#64748B', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                        Code:
+                      </span>
+                      <span style={{ color: '#1E3A8A', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.85rem', letterSpacing: '0.04em' }}>
+                        DRYCLEAN10
+                      </span>
+                      {copiedPromo ? (
+                        <Check size={13} color="#059669" />
+                      ) : (
+                        <Copy size={13} color="#94A3B8" />
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Vector Discount Circle */}
-                <div style={{
-                  width: '74px',
-                  height: '74px',
-                  borderRadius: '16px',
-                  background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  border: '1px solid #BFDBFE'
-                }}>
-                  <Percent size={32} color="#1C61E4" />
+                {/* Right Column: 48-Point Sunburst Medallion Graphic */}
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    cursor: 'pointer',
+                    transition: 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)'
+                  }}
+                  onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px) scale(1.05)'}
+                  onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+                  onClick={() => handleClaimPromo('DRYCLEAN10')}
+                  title="10% Off Mixed Wash & Fold - Click to Claim"
+                >
+                  <ProfessionalSunburstMedallion size={125} percent="10%" topText="SAVE" bottomText="OFF" />
                 </div>
               </div>
             </div>
@@ -2658,7 +2991,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  handleClaimPromo();
+                  setIsPromoModalOpen(true);
                 }}
                 style={{
                   display: 'flex',
@@ -2712,6 +3045,234 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* PROMOTIONS & VOUCHERS MODAL (Triggered by 'See all') */}
+      {isPromoModalOpen && (
+        <div 
+          onClick={() => setIsPromoModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            animation: 'fadeIn 0.2s ease-out'
+          }}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '24px',
+              padding: '2rem',
+              maxWidth: '540px',
+              width: '100%',
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
+              border: '1px solid #E2E8F0',
+              position: 'relative',
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
+          >
+            {/* Modal Header */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.35rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{
+                  width: '42px',
+                  height: '42px',
+                  borderRadius: '12px',
+                  backgroundColor: '#FEF3C7',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '1px solid #FDE68A'
+                }}>
+                  <Tag size={20} color="#D97706" />
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.28rem', fontWeight: 900, color: '#0F172A', fontFamily: "'Outfit', sans-serif" }}>
+                    Active Promotions & Vouchers
+                  </h3>
+                  <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.82rem', color: '#64748B' }}>
+                    Click any voucher to copy code and apply directly to your bag
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsPromoModalOpen(false)}
+                style={{
+                  background: '#F1F5F9',
+                  border: 'none',
+                  borderRadius: '50%',
+                  width: '34px',
+                  height: '34px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  color: '#64748B',
+                  transition: 'background 0.15s ease'
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = '#E2E8F0'}
+                onMouseLeave={e => e.currentTarget.style.background = '#F1F5F9'}
+                aria-label="Close Promotions Modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Vouchers List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
+              
+              {/* Promo 1: DRYCLEAN10 */}
+              <div style={{
+                backgroundColor: '#F8FAFC',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                border: '1.5px solid #DBEAFE',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '1rem'
+              }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#FEF3C7', color: '#B45309', padding: '2px 8px', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                    <Sparkles size={10} color="#D97706" />
+                    <span>POPULAR OFFER</span>
+                  </div>
+                  <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '1.08rem', fontWeight: 900, color: '#0F172A' }}>
+                    10% Off Mixed Wash & Fold
+                  </h4>
+                  <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.82rem', color: '#64748B' }}>
+                    Valid on collection orders over £20. Code: <strong style={{ color: '#0F172A', fontFamily: 'monospace' }}>DRYCLEAN10</strong>
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    handleClaimPromo('DRYCLEAN10');
+                    setIsPromoModalOpen(false);
+                  }}
+                  style={{
+                    backgroundColor: appliedPromo ? '#059669' : '#1C61E4',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '0.55rem 1.15rem',
+                    borderRadius: '8px',
+                    fontWeight: 800,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    boxShadow: '0 2px 8px rgba(28, 97, 228, 0.25)'
+                  }}
+                >
+                  {appliedPromo ? "Applied ✓" : "Apply to Bag"}
+                </button>
+              </div>
+
+              {/* Promo 2: VIP 15% */}
+              <div style={{
+                backgroundColor: '#F8FAFC',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                border: '1.5px solid #E2E8F0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '1rem'
+              }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#EFF6FF', color: '#1C61E4', padding: '2px 8px', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                    <Crown size={10} color="#1C61E4" />
+                    <span>VIP CLUB EXCLUSIVE</span>
+                  </div>
+                  <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '1.08rem', fontWeight: 900, color: '#0F172A' }}>
+                    15% Off All Dry Cleaning & Tailoring
+                  </h4>
+                  <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.82rem', color: '#64748B' }}>
+                    Automatic 15% discount across all services for Plus+ members.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsPlusMember(true);
+                    showToast("DryClean Plus+ 15% VIP discount activated!");
+                    setIsPromoModalOpen(false);
+                  }}
+                  style={{
+                    backgroundColor: '#0F172A',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '0.55rem 1.15rem',
+                    borderRadius: '8px',
+                    fontWeight: 800,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                    flexShrink: 0
+                  }}
+                >
+                  {isPlusMember ? "Active VIP ✓" : "Activate VIP"}
+                </button>
+              </div>
+
+              {/* Promo 3: Referral Discount */}
+              <div style={{
+                backgroundColor: '#FFF1F2',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                border: '1.5px solid #FFE4E6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '1rem'
+              }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', backgroundColor: '#FFE4E6', color: '#E11D48', padding: '2px 8px', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+                    <Gift size={10} color="#E11D48" />
+                    <span>FRIEND REFERRAL</span>
+                  </div>
+                  <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '1.08rem', fontWeight: 900, color: '#0F172A' }}>
+                    Give 15%, Earn £15.00
+                  </h4>
+                  <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.82rem', color: '#64748B' }}>
+                    Code: <strong style={{ color: '#1E3A8A', fontFamily: 'monospace' }}>{referralCode}</strong> — £15 credit credited on first order.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    handleCopyReferral();
+                    setIsPromoModalOpen(false);
+                  }}
+                  style={{
+                    backgroundColor: '#E11D48',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '0.55rem 1.15rem',
+                    borderRadius: '8px',
+                    fontWeight: 800,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                    flexShrink: 0
+                  }}
+                >
+                  Copy & Share
+                </button>
+              </div>
+
+            </div>
+
+            {/* Bottom info */}
+            <div style={{ marginTop: '1.35rem', textAlign: 'center' }}>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#94A3B8' }}>
+                All claimed promo codes are automatically locked and calculated in your checkout bag.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* CSS Animations and Responsiveness */}
       <style>{`
         @keyframes fadeIn {
@@ -2721,6 +3282,13 @@ export default function DashboardPage() {
         @keyframes slideLeft {
           from { transform: translateX(100%); }
           to { transform: translateX(0); }
+        }
+        @keyframes spinSunburst {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .sunburst-rays-spin {
+          animation: spinSunburst 28s linear infinite;
         }
 
         @media (max-width: 860px) {
