@@ -443,27 +443,38 @@ export default function HeroSection() {
 
         @media (max-width: 540px) {
           .hero-title {
-            font-size: 2.2rem !important;
+            font-size: 2.1rem !important;
           }
           .hero-right-col {
-            min-height: 490px !important;
+            min-height: 440px !important;
+            margin-top: 1rem !important;
+            align-items: flex-end !important;
+            overflow: visible !important;
           }
           .hero-visual-wrapper {
-            max-width: 380px !important;
-            height: 480px !important;
-            transform: translateX(-6px) !important;
+            max-width: 320px !important;
+            height: 420px !important;
+            transform: none !important;
+            margin: 0 auto !important;
           }
           .hero-backdrop-shape {
-            width: 340px !important;
-            height: 340px !important;
+            width: 290px !important;
+            height: 350px !important;
+            bottom: 0px !important;
+            top: auto !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            border-radius: 36px 36px 0 0 !important;
+            background-color: #D6E8FF !important;
+            opacity: 0.9 !important;
           }
           .hero-badge-driver {
-            top: 8% !important;
-            left: 2px !important;
+            top: 6% !important;
+            left: 0px !important;
           }
           .hero-badge-perc {
-            top: 64% !important;
-            right: 2px !important;
+            top: 58% !important;
+            right: 0px !important;
           }
         }
       `}</style>

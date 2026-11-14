@@ -78,7 +78,7 @@ export default function AboutBannerSection() {
           position: 'relative'
         }}>
           {/* Subtle Outer Glowing Organic Shape Ring */}
-          <div style={{
+          <div className="about-van-glow-ring" style={{
             position: 'absolute',
             width: '104%',
             height: '104%',
@@ -90,7 +90,7 @@ export default function AboutBannerSection() {
           }} />
 
           {/* Primary DC Organic Mask Container */}
-          <div style={{
+          <div className="about-van-mask" style={{
             position: 'relative',
             width: '100%',
             maxWidth: '490px',
@@ -121,7 +121,7 @@ export default function AboutBannerSection() {
             />
 
             {/* Floating Mini Badge Inside the Mask */}
-            <div style={{
+            <div className="about-van-floating-badge" style={{
               position: 'absolute',
               bottom: '1.25rem',
               left: '1.5rem',
@@ -399,6 +399,24 @@ export default function AboutBannerSection() {
             grid-template-columns: 1fr !important;
             gap: 2.5rem !important;
             text-align: center;
+          }
+          .about-van-mask {
+            border-radius: 20px !important;
+            aspect-ratio: 16 / 10 !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+          }
+          .about-van-glow-ring {
+            border-radius: 24px !important;
+            transform: none !important;
+            width: 100% !important;
+            height: 100% !important;
+          }
+          .about-van-floating-badge {
+            bottom: 0.85rem !important;
+            left: 0.85rem !important;
+            padding: 0.35rem 0.75rem !important;
+            font-size: 0.75rem !important;
           }
           #about-brand-section .pillar-item {
             text-align: left;
