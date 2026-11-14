@@ -8,44 +8,131 @@ import {
   ArrowRight,
   ShieldCheck,
   CheckCircle2,
-  X
+  Lock,
+  User as UserIcon,
+  AlertCircle
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
 
 export default function LoginPage() {
-  const { navigateTo, openBookingWizard, showToast, loginUser } = useCart();
+  const { 
+    navigateTo, 
+    openBookingWizard, 
+    showToast, 
+    signInWithGoogle, 
+    signInWithApple, 
+    signInWithEmail, 
+    signUpWithEmail, 
+    handlePasswordReset 
+  } = useCart();
+
+  const [authMode, setAuthMode] = useState('signin'); // 'signin' | 'signup'
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [loginProvider, setLoginProvider] = useState('');
+  const [authError, setAuthError] = useState(null);
   const [activeCountry, setActiveCountry] = useState('United Kingdom');
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
 
-  const handleSocialLogin = (provider) => {
-    setLoginProvider(provider);
-    setIsLoggingIn(true);
-    setTimeout(() => {
+  // Real Google Sign-In
+  const handleGoogleLogin = async () => {
+    try {
+      setIsLoggingIn(true);
+      setAuthError(null);
+      setLoginProvider('Google');
+      await signInWithGoogle();
+    } catch (err) {
+      console.error("Google login error:", err);
+      if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+        const message = err.message || 'Google Sign-In failed. Please try again.';
+        setAuthError(message);
+        showToast(message, 'error');
+      }
+    } finally {
       setIsLoggingIn(false);
-      showToast(`🎉 Successfully authenticated with ${provider}! Welcome back, Shajedur.`);
-      loginUser({ name: "Shajedur Rashid", email: "shajedur.rashid@example.com" });
-    }, 1500);
+    }
   };
 
-  const handleEmailSubmit = (e) => {
+  // Real Apple Sign-In
+  const handleAppleLogin = async () => {
+    try {
+      setIsLoggingIn(true);
+      setAuthError(null);
+      setLoginProvider('Apple');
+      await signInWithApple();
+    } catch (err) {
+      console.error("Apple login error:", err);
+      if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
+        const message = err.message || 'Apple Sign-In failed. Please try again.';
+        setAuthError(message);
+        showToast(message, 'error');
+      }
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  // Real Email & Password Sign In / Sign Up
+  const handleEmailAuthSubmit = async (e) => {
     e.preventDefault();
     if (!email.trim() || !email.includes('@')) {
       showToast('Please enter a valid email address', 'info');
       return;
     }
-    setLoginProvider('Email Magic Link');
-    setIsLoggingIn(true);
-    setTimeout(() => {
+    if (!password || password.length < 6) {
+      showToast('Password must be at least 6 characters', 'info');
+      return;
+    }
+
+    try {
+      setIsLoggingIn(true);
+      setAuthError(null);
+      setLoginProvider(authMode === 'signup' ? 'Create Account' : 'Email Sign In');
+
+      if (authMode === 'signup') {
+        if (!fullName.trim()) {
+          showToast('Please enter your full name', 'info');
+          setIsLoggingIn(false);
+          return;
+        }
+        await signUpWithEmail(fullName.trim(), email.trim(), password);
+      } else {
+        await signInWithEmail(email.trim(), password);
+      }
+    } catch (err) {
+      console.error("Email auth error:", err);
+      let msg = err.message || 'Authentication failed';
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        msg = 'Incorrect email or password. Please try again or click "Forgot password?".';
+      } else if (err.code === 'auth/user-not-found') {
+        msg = 'No account found with this email. Switch to "Create Account" above!';
+      } else if (err.code === 'auth/email-already-in-use') {
+        msg = 'An account with this email already exists. Switch to "Sign In" above.';
+      } else if (err.code === 'auth/weak-password') {
+        msg = 'Password should be at least 6 characters.';
+      }
+      setAuthError(msg);
+      showToast(msg, 'error');
+    } finally {
       setIsLoggingIn(false);
-      showToast(`🎉 Logged in as ${email}! Welcome to DryClean Plus.`);
-      loginUser({ name: email.split('@')[0], email });
-    }, 1500);
+    }
+  };
+
+  // Forgot password
+  const handleForgotPassword = async () => {
+    if (!email.trim() || !email.includes('@')) {
+      showToast('Please type your email address first to reset password', 'info');
+      return;
+    }
+    try {
+      await handlePasswordReset(email.trim());
+    } catch (err) {
+      showToast(err.message || 'Failed to send password reset email', 'error');
+    }
   };
 
   return (
@@ -84,7 +171,7 @@ export default function LoginPage() {
           {/* Header Action Buttons */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             
-            {/* Prices & Services Button (Hidden on small mobile) */}
+            {/* Prices & Services Button */}
             <button
               onClick={() => navigateTo('services-directory')}
               className="login-header-hide-mobile"
@@ -255,12 +342,32 @@ export default function LoginPage() {
               Log in or create an account
             </h1>
 
-            {/* Social Login Buttons Stack */}
+            {/* Auth Error Banner if any */}
+            {authError && (
+              <div style={{
+                backgroundColor: '#fef2f2',
+                border: '1px solid #fecaca',
+                color: '#991b1b',
+                padding: '0.75rem 1rem',
+                borderRadius: '10px',
+                fontSize: '0.84rem',
+                marginBottom: '1rem',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.5rem',
+                lineHeight: 1.4
+              }}>
+                <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            {/* Social Login Buttons Stack (Facebook Removed, Real Google & Real Apple) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               
-              {/* Google Login Button */}
+              {/* Real Google Login Button */}
               <button
-                onClick={() => handleSocialLogin('Google')}
+                onClick={handleGoogleLogin}
                 disabled={isLoggingIn}
                 style={{
                   width: '100%',
@@ -271,7 +378,7 @@ export default function LoginPage() {
                   padding: '0.8rem 1.15rem',
                   fontSize: '0.94rem',
                   fontWeight: 700,
-                  cursor: 'pointer',
+                  cursor: isLoggingIn ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.85rem',
@@ -279,12 +386,16 @@ export default function LoginPage() {
                   boxShadow: '0 2px 4px rgba(0, 0, 0, 0.02)'
                 }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = '#cbd5e1';
-                  e.currentTarget.style.backgroundColor = '#f8fafc';
+                  if (!isLoggingIn) {
+                    e.currentTarget.style.borderColor = '#cbd5e1';
+                    e.currentTarget.style.backgroundColor = '#f8fafc';
+                  }
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                  e.currentTarget.style.backgroundColor = '#ffffff';
+                  if (!isLoggingIn) {
+                    e.currentTarget.style.borderColor = '#e2e8f0';
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                  }
                 }}
               >
                 {/* Official Multi-Color Google "G" SVG */}
@@ -297,9 +408,9 @@ export default function LoginPage() {
                 <span>Continue with Google</span>
               </button>
 
-              {/* Apple Login Button */}
+              {/* Real Apple Login Button */}
               <button
-                onClick={() => handleSocialLogin('Apple')}
+                onClick={handleAppleLogin}
                 disabled={isLoggingIn}
                 style={{
                   width: '100%',
@@ -310,7 +421,7 @@ export default function LoginPage() {
                   padding: '0.8rem 1.15rem',
                   fontSize: '0.94rem',
                   fontWeight: 700,
-                  cursor: 'pointer',
+                  cursor: isLoggingIn ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.85rem',
@@ -318,12 +429,16 @@ export default function LoginPage() {
                   boxShadow: '0 2px 4px rgba(0, 0, 0, 0.02)'
                 }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = '#cbd5e1';
-                  e.currentTarget.style.backgroundColor = '#f8fafc';
+                  if (!isLoggingIn) {
+                    e.currentTarget.style.borderColor = '#cbd5e1';
+                    e.currentTarget.style.backgroundColor = '#f8fafc';
+                  }
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                  e.currentTarget.style.backgroundColor = '#ffffff';
+                  if (!isLoggingIn) {
+                    e.currentTarget.style.borderColor = '#e2e8f0';
+                    e.currentTarget.style.backgroundColor = '#ffffff';
+                  }
                 }}
               >
                 {/* Official Apple Logo SVG */}
@@ -331,42 +446,6 @@ export default function LoginPage() {
                   <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.6-7.85-11.7-14.42-6.19-9.9-10.9-20.78-14.13-32.65-3.23-11.87-4.85-23.01-4.85-33.43 0-14.45 3.73-26.37 11.2-35.77 7.46-9.4 16.7-14.2 27.7-14.42 5.02 0 10.3 1.25 15.86 3.76 5.56 2.5 9.4 3.76 11.53 3.76 1.9 0 5.86-1.32 11.87-3.97 6.01-2.65 11.38-3.79 16.12-3.41 12.58.63 22.75 5.34 30.5 14.13-11.05 6.72-16.45 16-16.2 27.85.25 9.27 3.8 17.08 10.65 23.42 6.85 6.35 15 9.77 24.46 10.28-2.12 6.53-4.76 13.06-7.92 19.59zM119.22 33.09c0-7.35 2.65-14.28 7.95-20.79 5.3-6.51 11.87-10.77 19.7-12.8 1.01 7.46-.96 14.45-5.91 20.97-4.95 6.52-11.66 10.77-20.14 12.76-.26-.14-1.6-.14-1.6-.14z" />
                 </svg>
                 <span>Continue with Apple</span>
-              </button>
-
-              {/* Facebook Login Button */}
-              <button
-                onClick={() => handleSocialLogin('Facebook')}
-                disabled={isLoggingIn}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#ffffff',
-                  color: '#0f172a',
-                  border: '1.5px solid #e2e8f0',
-                  borderRadius: '12px',
-                  padding: '0.8rem 1.15rem',
-                  fontSize: '0.94rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.85rem',
-                  transition: 'all 0.18s ease',
-                  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.02)'
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = '#cbd5e1';
-                  e.currentTarget.style.backgroundColor = '#f8fafc';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                  e.currentTarget.style.backgroundColor = '#ffffff';
-                }}
-              >
-                {/* Official Facebook Logo SVG */}
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-                <span>Continue with Facebook</span>
               </button>
 
               {/* Email Login Button (Expands Interactive Form) */}
@@ -402,14 +481,14 @@ export default function LoginPage() {
                 }}
               >
                 <Mail size={19} color={showEmailForm ? '#073B1B' : '#64748b'} />
-                <span>Continue with Email</span>
+                <span>Continue with Email & Password</span>
               </button>
 
             </div>
 
-            {/* Expandable Email Input Form */}
+            {/* Expandable Email Input Form with Sign In / Sign Up Tabs */}
             {showEmailForm && (
-              <form onSubmit={handleEmailSubmit} style={{
+              <form onSubmit={handleEmailAuthSubmit} style={{
                 marginTop: '1.15rem',
                 padding: '1.25rem',
                 backgroundColor: '#f8fafc',
@@ -420,51 +499,154 @@ export default function LoginPage() {
                 gap: '0.85rem',
                 animation: 'fadeIn 0.2s ease forwards'
               }}>
+                {/* Auth Mode Toggle Tabs */}
+                <div style={{
+                  display: 'flex',
+                  backgroundColor: '#e2e8f0',
+                  borderRadius: '8px',
+                  padding: '3px'
+                }}>
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('signin'); setAuthError(null); }}
+                    style={{
+                      flex: 1,
+                      padding: '0.45rem',
+                      borderRadius: '6px',
+                      border: 'none',
+                      backgroundColor: authMode === 'signin' ? '#ffffff' : 'transparent',
+                      color: authMode === 'signin' ? '#073B1B' : '#64748b',
+                      fontWeight: authMode === 'signin' ? 800 : 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                      boxShadow: authMode === 'signin' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                    }}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('signup'); setAuthError(null); }}
+                    style={{
+                      flex: 1,
+                      padding: '0.45rem',
+                      borderRadius: '6px',
+                      border: 'none',
+                      backgroundColor: authMode === 'signup' ? '#ffffff' : 'transparent',
+                      color: authMode === 'signup' ? '#073B1B' : '#64748b',
+                      fontWeight: authMode === 'signup' ? 800 : 600,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                      boxShadow: authMode === 'signup' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                    }}
+                  >
+                    Create Account
+                  </button>
+                </div>
+
+                {/* Full Name Field (Only in Sign Up mode) */}
+                {authMode === 'signup' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '0.3rem' }}>
+                      Full Name
+                    </label>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={e => setFullName(e.target.value)}
+                        placeholder="e.g. John Smith"
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem 0.65rem 2.2rem',
+                          borderRadius: '8px',
+                          border: '1.5px solid #cbd5e1',
+                          fontSize: '0.94rem',
+                          outline: 'none',
+                          backgroundColor: '#ffffff'
+                        }}
+                        onFocus={e => e.target.style.borderColor = '#073B1B'}
+                        onBlur={e => e.target.style.borderColor = '#cbd5e1'}
+                      />
+                      <UserIcon size={16} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+                    </div>
+                  </div>
+                )}
+
+                {/* Email Address */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '0.3rem' }}>
                     Email Address
                   </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    style={{
-                      width: '100%',
-                      padding: '0.7rem 0.9rem',
-                      borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
-                      fontSize: '1rem',
-                      outline: 'none',
-                      backgroundColor: '#ffffff'
-                    }}
-                    onFocus={e => e.target.style.borderColor = '#073B1B'}
-                    onBlur={e => e.target.style.borderColor = '#cbd5e1'}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem 0.65rem 2.2rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #cbd5e1',
+                        fontSize: '0.94rem',
+                        outline: 'none',
+                        backgroundColor: '#ffffff'
+                      }}
+                      onFocus={e => e.target.style.borderColor = '#073B1B'}
+                      onBlur={e => e.target.style.borderColor = '#cbd5e1'}
+                    />
+                    <Mail size={16} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+                  </div>
                 </div>
 
+                {/* Password Field */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '0.3rem' }}>
-                    Password (Optional for magic link)
-                  </label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder="Enter password..."
-                    style={{
-                      width: '100%',
-                      padding: '0.7rem 0.9rem',
-                      borderRadius: '8px',
-                      border: '1.5px solid #cbd5e1',
-                      fontSize: '1rem',
-                      outline: 'none',
-                      backgroundColor: '#ffffff'
-                    }}
-                    onFocus={e => e.target.style.borderColor = '#073B1B'}
-                    onBlur={e => e.target.style.borderColor = '#cbd5e1'}
-                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
+                    <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155' }}>
+                      Password
+                    </label>
+                    {authMode === 'signin' && (
+                      <button
+                        type="button"
+                        onClick={handleForgotPassword}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#0284c7',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          padding: 0
+                        }}
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      placeholder={authMode === 'signup' ? 'Create a secure password (min 6 chars)' : 'Enter your password'}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem 0.65rem 2.2rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #cbd5e1',
+                        fontSize: '0.94rem',
+                        outline: 'none',
+                        backgroundColor: '#ffffff'
+                      }}
+                      onFocus={e => e.target.style.borderColor = '#073B1B'}
+                      onBlur={e => e.target.style.borderColor = '#cbd5e1'}
+                    />
+                    <Lock size={16} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+                  </div>
                 </div>
 
                 <button
@@ -478,42 +660,38 @@ export default function LoginPage() {
                     borderRadius: '8px',
                     fontWeight: 800,
                     fontSize: '0.92rem',
-                    cursor: 'pointer',
+                    cursor: isLoggingIn ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '0.45rem',
+                    marginTop: '0.35rem',
                     transition: 'all 0.15s ease'
                   }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = '#052a14'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = '#073B1B'}
+                  onMouseEnter={e => { if (!isLoggingIn) e.currentTarget.style.backgroundColor = '#052a14'; }}
+                  onMouseLeave={e => { if (!isLoggingIn) e.currentTarget.style.backgroundColor = '#073B1B'; }}
                 >
-                  <span>{isLoggingIn ? 'Verifying...' : 'Sign in / Continue'}</span>
+                  <span>{isLoggingIn ? 'Connecting...' : (authMode === 'signup' ? 'Create Account' : 'Sign In')}</span>
                   <ArrowRight size={15} />
                 </button>
               </form>
             )}
 
-            {/* Instant Demo Account One-Tap Button */}
-            <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-              <button
-                onClick={() => handleSocialLogin('Demo Account')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#0284c7',
-                  fontSize: '0.86rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  textDecoration: 'underline'
-                }}
-              >
-                <Sparkles size={14} />
-                <span>One-tap Demo Sign In</span>
-              </button>
+            {/* Seamless App Sync Notice */}
+            <div style={{
+              marginTop: '1.75rem',
+              padding: '0.85rem 1rem',
+              backgroundColor: '#f8fafc',
+              borderRadius: '12px',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem'
+            }}>
+              <ShieldCheck size={22} color="#059669" style={{ flexShrink: 0 }} />
+              <div style={{ fontSize: '0.78rem', color: '#475569', lineHeight: 1.4 }}>
+                <strong style={{ color: '#0f172a' }}>Single Account for App & Web:</strong> Use the same Google or Apple ID you use on the iOS/Android app to automatically see your orders and wallet balance here.
+              </div>
             </div>
 
           </div>
@@ -703,11 +881,11 @@ export default function LoginPage() {
               marginBottom: '0.65rem',
               letterSpacing: '0.03em'
             }}>
-              WETCARE® AUTHENTICATION
+              AUTHENTICATING WITH FIREBASE
             </div>
 
             <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: '0 0 0.4rem 0', fontFamily: "'Outfit', sans-serif" }}>
-              Signing into {loginProvider}...
+              Connecting to {loginProvider}...
             </h3>
 
             <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0, lineHeight: 1.45 }}>

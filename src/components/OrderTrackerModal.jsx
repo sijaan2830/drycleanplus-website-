@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Search, 
@@ -21,20 +21,28 @@ import { demoOrderData } from '../data/servicesData';
 import { getOrderById } from '../services/firebase';
 
 export default function OrderTrackerModal() {
-  const { isTrackerModalOpen, setIsTrackerModalOpen, showToast } = useCart();
+  const { isTrackerModalOpen, setIsTrackerModalOpen, activeTrackingOrderId, showToast } = useCart();
   const [searchOrderId, setSearchOrderId] = useState('DC26000040');
   const [order, setOrder] = useState(demoOrderData);
   const [isSearching, setIsSearching] = useState(false);
 
+  // Automatically load selected order when opened with specific order ID
+  useEffect(() => {
+    if (isTrackerModalOpen && activeTrackingOrderId) {
+      setSearchOrderId(activeTrackingOrderId);
+      fetchLiveOrder(activeTrackingOrderId);
+    }
+  }, [isTrackerModalOpen, activeTrackingOrderId]);
+
   if (!isTrackerModalOpen) return null;
 
-  const handleSearchOrder = async (e) => {
-    e.preventDefault();
-    if (!searchOrderId.trim()) return;
+  const fetchLiveOrder = async (orderIdToFetch) => {
+    const id = (orderIdToFetch || searchOrderId).trim();
+    if (!id) return;
     setIsSearching(true);
 
     try {
-      const liveDoc = await getOrderById(searchOrderId.trim());
+      const liveDoc = await getOrderById(id);
       if (liveDoc) {
         const bd = liveDoc.bookingData || {};
         const addr = bd.selectedAddress || {};
@@ -48,7 +56,8 @@ export default function OrderTrackerModal() {
           'pending': 0,
           'confirmed': 1,
           'processing': 2,
-          'in_progress': 2,
+          'in_transit': 2,
+          'cleaning': 2,
           'ready': 3,
           'out_for_delivery': 3,
           'delivered': 4,
@@ -58,7 +67,7 @@ export default function OrderTrackerModal() {
         const currentStep = statusMap[liveDoc.status?.toLowerCase()] ?? 0;
 
         const liveOrder = {
-          orderId: liveDoc.orderId || searchOrderId.toUpperCase(),
+          orderId: liveDoc.orderId || id.toUpperCase(),
           customerName: `${bd.firstName || ''} ${bd.lastName || ''}`.trim() || 'Valued Customer',
           phone: bd.phone || 'Customer Phone',
           address: `${addr.line1 || ''}, ${addr.city || ''} ${addr.postalCode || ''}`.trim() || 'London Delivery Address',
@@ -69,7 +78,7 @@ export default function OrderTrackerModal() {
           driverRating: 4.96,
           status: liveDoc.status || 'pending',
           statusStep: currentStep,
-          items: itemsList.length > 0 ? itemsList : [{ name: 'Quick Bag Drop Itemization', qty: 1, price: liveDoc.transactionAmount || 0 }],
+          items: itemsList.length > 0 ? itemsList : [{ name: 'Standard Collection Bag', qty: 1, price: liveDoc.transactionAmount || 0 }],
           subtotal: liveDoc.transactionAmount || bd.totalPrice || 0,
           discount: bd.discountAmount ? -bd.discountAmount : 0,
           deliveryFee: 0,
@@ -83,16 +92,21 @@ export default function OrderTrackerModal() {
           ]
         };
         setOrder(liveOrder);
-        showToast(`✅ Live order #${liveDoc.orderId} retrieved from Firebase database!`, "success");
+        showToast(`✅ Live order #${liveDoc.orderId} retrieved from Firebase!`, "success");
       } else {
-        showToast(`Order #${searchOrderId.toUpperCase()} not found in database. Showing demo template.`, "info");
+        showToast(`Order #${id.toUpperCase()} not found in database. Showing demo template.`, "info");
       }
     } catch (err) {
-      console.error("Error querying order:", err);
-      showToast("Error retrieving live tracking data", "error");
+      console.error("Order lookup error:", err);
+      showToast("Error retrieving live order from database", "error");
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const handleSearchOrder = async (e) => {
+    e.preventDefault();
+    await fetchLiveOrder(searchOrderId);
   };
 
   return (

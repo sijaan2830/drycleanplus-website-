@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Check, 
@@ -27,6 +27,7 @@ import { createWebsiteOrder } from '../services/firebase';
 
 export default function BookingModal() {
   const { 
+    user,
     isBookingModalOpen, 
     setIsBookingModalOpen, 
     cartItems, 
@@ -63,14 +64,26 @@ export default function BookingModal() {
 
   // Contact & Address
   const [formData, setFormData] = useState({
-    fullName: 'Alexandre Laurent',
-    email: 'alex.laurent@example.com',
-    phone: '+44 7700 900482',
+    fullName: user?.displayName || user?.name || 'Alexandre Laurent',
+    email: user?.email || 'alex.laurent@example.com',
+    phone: user?.phone || '+44 7700 900482',
     address: 'Flat 14B, Royal Wharf Riverside',
     postcode: 'E16 2GY',
     city: 'London',
     paymentMethod: 'card'
   });
+
+  // Sync user info into form if user logs in
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: user.displayName || user.name || prev.fullName,
+        email: user.email || prev.email,
+        phone: user.phone || prev.phone
+      }));
+    }
+  }, [user]);
 
   const [generatedOrderId, setGeneratedOrderId] = useState('DC26000048');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,7 +120,8 @@ export default function BookingModal() {
         deliverySlot,
         preferences,
         specialNotes,
-        totalPrice: grandTotal
+        totalPrice: grandTotal,
+        userId: user?.uid || 'website_guest'
       });
 
       setGeneratedOrderId(result.orderId);

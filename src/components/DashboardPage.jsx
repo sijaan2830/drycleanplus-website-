@@ -28,6 +28,7 @@ import DrycleanPlusLogo from './DrycleanPlusLogo';
 export default function DashboardPage() {
   const { 
     user, 
+    userOrders,
     logoutUser, 
     navigateTo, 
     openBookingWizard, 
@@ -201,90 +202,186 @@ export default function DashboardPage() {
 
           {/* LEFT COLUMN: My orders Section */}
           <div>
-            <h1 style={{
-              fontSize: '2.2rem',
-              fontWeight: 900,
-              color: '#0f172a',
-              marginBottom: '1.75rem',
-              fontFamily: "'Outfit', sans-serif"
-            }}>
-              My orders
-            </h1>
-
-            {/* Empty State Card (Exact match with Screenshot 2) */}
-            <div style={{
-              fontSize: '0.98rem',
-              color: '#334155',
-              padding: '1.5rem 0',
-              lineHeight: 1.6
-            }}>
-              <span>You don't have any active orders. </span>
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); openBookingWizard(); }}
-                style={{
-                  color: '#0284c7',
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                  borderBottom: '1.5px solid #0284c7'
-                }}
-              >
-                Book now
-              </a>
-            </div>
-
-            {/* Active Demo Order Quick Tracker (Feature added for seamless testing) */}
-            <div style={{
-              marginTop: '2rem',
-              backgroundColor: '#f8fafc',
-              borderRadius: '16px',
-              padding: '1.35rem 1.5rem',
-              border: '1.5px solid #e2e8f0'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span className="pulse-dot"></span>
-                  <span style={{ fontWeight: 800, color: '#073B1B', fontSize: '0.92rem' }}>
-                    Sample Live Order #DC-8492
-                  </span>
-                </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <h1 style={{
+                fontSize: '2.2rem',
+                fontWeight: 900,
+                color: '#0f172a',
+                margin: 0,
+                fontFamily: "'Outfit', sans-serif"
+              }}>
+                My orders
+              </h1>
+              {userOrders && userOrders.length > 0 && (
                 <span style={{
                   backgroundColor: '#ecfdf5',
-                  color: '#059669',
-                  padding: '0.2rem 0.65rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.74rem',
-                  fontWeight: 800
-                }}>
-                  Van in Transit
-                </span>
-              </div>
-
-              <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0 0 1rem 0' }}>
-                Organic WetCare® Cycle Active • Delivery scheduled for Tomorrow, 6:00 PM
-              </p>
-
-              <button
-                onClick={() => openTracker('DC-8492')}
-                style={{
-                  background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
-                  color: '#ffffff',
-                  border: 'none',
-                  padding: '0.6rem 1.25rem',
-                  borderRadius: '8px',
+                  color: '#065f46',
+                  fontSize: '0.82rem',
                   fontWeight: 800,
-                  fontSize: '0.84rem',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  boxShadow: '0 4px 14px rgba(28, 97, 228, 0.25)'
-                }}
-              >
-                <Truck size={14} />
-                <span>Track Live Delivery on Real Map</span>
-              </button>
+                  padding: '0.3rem 0.85rem',
+                  borderRadius: '9999px',
+                  border: '1px solid #a7f3d0'
+                }}>
+                  {userOrders.length} {userOrders.length === 1 ? 'Live Order' : 'Live Orders'} Synchronized
+                </span>
+              )}
             </div>
+
+            {/* If user has real orders from Firestore */}
+            {userOrders && userOrders.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                {userOrders.map((ord, idx) => {
+                  const bd = ord.bookingData || {};
+                  const status = (ord.status || 'pending').toLowerCase();
+                  const statusConfig = {
+                    pending: { label: 'Order Placed', color: '#b45309', bg: '#fef3c7' },
+                    confirmed: { label: 'Confirmed', color: '#1e40af', bg: '#dbeafe' },
+                    in_transit: { label: 'Van in Transit', color: '#0369a1', bg: '#e0f2fe' },
+                    collected: { label: 'Collected', color: '#0369a1', bg: '#e0f2fe' },
+                    processing: { label: 'Cleaning & Care', color: '#6d28d9', bg: '#f3e8ff' },
+                    cleaning: { label: 'Cleaning & Care', color: '#6d28d9', bg: '#f3e8ff' },
+                    ready: { label: 'Ready for Delivery', color: '#047857', bg: '#d1fae5' },
+                    out_for_delivery: { label: 'Out for Delivery', color: '#c2410c', bg: '#ffedd5' },
+                    delivered: { label: 'Delivered', color: '#065f46', bg: '#ecfdf5' },
+                    completed: { label: 'Completed', color: '#065f46', bg: '#ecfdf5' }
+                  };
+                  const st = statusConfig[status] || { label: ord.status || 'Active', color: '#047857', bg: '#ecfdf5' };
+                  const orderNum = ord.orderId || ord.id || `DC-${idx}`;
+                  const total = ord.transactionAmount || bd.totalPrice || 0;
+                  const selectedItemsMap = bd.selectedItems || {};
+                  const itemCount = Object.keys(selectedItemsMap).length || 1;
+
+                  return (
+                    <div key={ord.id || idx} style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '18px',
+                      padding: '1.45rem 1.6rem',
+                      border: '1.5px solid #e2e8f0',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
+                      transition: 'all 0.18s ease'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                          <span className="pulse-dot" style={{ backgroundColor: st.color }}></span>
+                          <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '1.05rem', fontFamily: "'Outfit', sans-serif" }}>
+                            Order #{orderNum}
+                          </span>
+                        </div>
+                        <span style={{
+                          backgroundColor: st.bg,
+                          color: st.color,
+                          padding: '0.28rem 0.8rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 800
+                        }}>
+                          {st.label}
+                        </span>
+                      </div>
+
+                      {/* Order Schedule & Amount Grid */}
+                      <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                        gap: '0.85rem',
+                        padding: '0.9rem',
+                        backgroundColor: '#f8fafc',
+                        borderRadius: '12px',
+                        margin: '0.85rem 0'
+                      }}>
+                        <div>
+                          <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 800, color: '#94a3b8' }}>Collection</div>
+                          <div style={{ color: '#0f172a', fontWeight: 700, fontSize: '0.86rem', marginTop: '3px' }}>
+                            {bd.collectionDate || 'Scheduled'}
+                          </div>
+                          {bd.collectionTime && (
+                            <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{bd.collectionTime}</div>
+                          )}
+                        </div>
+
+                        <div>
+                          <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 800, color: '#94a3b8' }}>Delivery</div>
+                          <div style={{ color: '#0f172a', fontWeight: 700, fontSize: '0.86rem', marginTop: '3px' }}>
+                            {bd.deliveryDate || 'Scheduled'}
+                          </div>
+                          {bd.deliveryTime && (
+                            <div style={{ fontSize: '0.76rem', color: '#64748b' }}>{bd.deliveryTime}</div>
+                          )}
+                        </div>
+
+                        <div>
+                          <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', fontWeight: 800, color: '#94a3b8' }}>Total Amount</div>
+                          <div style={{ color: '#073B1B', fontWeight: 900, fontSize: '1.05rem', marginTop: '2px' }}>
+                            £{Number(total).toFixed(2)}
+                          </div>
+                          <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                            {bd.paymentStatus === 'paid' ? 'Paid' : 'Pay on Delivery'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Items Summary & Action */}
+                      <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginTop: '0.85rem',
+                        flexWrap: 'wrap',
+                        gap: '0.75rem'
+                      }}>
+                        <div style={{ fontSize: '0.82rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                          <Shirt size={15} color="#059669" />
+                          <span>{itemCount} {itemCount === 1 ? 'service item' : 'service items'} • 100% Perc-Free Organic Care</span>
+                        </div>
+
+                        <button
+                          onClick={() => openTracker(orderNum)}
+                          style={{
+                            background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
+                            color: '#ffffff',
+                            border: 'none',
+                            padding: '0.52rem 1.15rem',
+                            borderRadius: '8px',
+                            fontWeight: 800,
+                            fontSize: '0.84rem',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.45rem',
+                            boxShadow: '0 4px 12px rgba(28, 97, 228, 0.25)'
+                          }}
+                        >
+                          <Truck size={14} />
+                          <span>Track Live Delivery</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              /* Empty State Card when user has 0 orders */
+              <div style={{
+                fontSize: '0.98rem',
+                color: '#334155',
+                padding: '1.5rem 0',
+                lineHeight: 1.6
+              }}>
+                <span>You don't have any active orders. </span>
+                <a
+                  href="#"
+                  onClick={(e) => { e.preventDefault(); openBookingWizard(); }}
+                  style={{
+                    color: '#0284c7',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    borderBottom: '1.5px solid #0284c7'
+                  }}
+                >
+                  Book now
+                </a>
+              </div>
+            )}
           </div>
 
           {/* RIGHT COLUMN: Interactive Widgets Stack (Screenshot 2, 3, 4) */}
@@ -892,13 +989,52 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {/* User Greeting (Screenshot 1) */}
+            {/* User Greeting with Avatar & Email */}
             <div style={{ marginBottom: '2rem', paddingLeft: '0.25rem' }}>
-              <div style={{ fontSize: '1.15rem', color: '#64748b', fontWeight: 500 }}>
-                Hi,
-              </div>
-              <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a', fontFamily: "'Outfit', sans-serif" }}>
-                {user?.name || "Shajedur Rashid"}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.75rem' }}>
+                {user?.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || user.name || "Customer"}
+                    style={{
+                      width: '46px',
+                      height: '46px',
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      border: '2px solid #FDE047',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                ) : (
+                  <div style={{
+                    width: '46px',
+                    height: '46px',
+                    borderRadius: '50%',
+                    backgroundColor: '#073B1B',
+                    color: '#FDE047',
+                    fontWeight: 900,
+                    fontSize: '1.2rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 2px 8px rgba(7, 59, 27, 0.25)'
+                  }}>
+                    {(user?.displayName || user?.name || user?.email || 'U')[0].toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <div style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>
+                    Hi,
+                  </div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', fontFamily: "'Outfit', sans-serif" }}>
+                    {user?.displayName || user?.name || "Customer"}
+                  </div>
+                  {user?.email && (
+                    <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                      {user.email}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -999,7 +1135,7 @@ export default function DashboardPage() {
               <button
                 onClick={() => {
                   setIsDrawerOpen(false);
-                  showToast(`Wallet Balance: £${(user?.walletBalance || 25.00).toFixed(2)} available`);
+                  showToast(`Wallet Balance: £${(user?.walletBalance ?? 0).toFixed(2)} available`);
                 }}
                 style={{
                   display: 'flex',
@@ -1023,7 +1159,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <span style={{ fontWeight: 900, fontSize: '0.92rem' }}>
-                  £{(user?.walletBalance || 25.00).toFixed(2)}
+                  £{(user?.walletBalance ?? 0).toFixed(2)}
                 </span>
               </button>
 

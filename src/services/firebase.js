@@ -1,9 +1,24 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
+  getAuth, 
+  signInWithPopup, 
+  GoogleAuthProvider, 
+  OAuthProvider, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  signOut, 
+  updateProfile,
+  onAuthStateChanged,
+  sendPasswordResetEmail
+} from 'firebase/auth';
+import { 
   getFirestore, 
   collection, 
   addDoc, 
   doc, 
+  getDoc,
+  setDoc,
+  updateDoc,
   runTransaction, 
   serverTimestamp,
   query,
@@ -23,7 +38,200 @@ const firebaseConfig = {
 
 // Initialize Firebase App singleton
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// Authentication Providers
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export const appleProvider = new OAuthProvider('apple.com');
+appleProvider.addScope('email');
+appleProvider.addScope('name');
+
+/**
+ * Synchronize user document in Firestore `users/{uid}` matching Flutter app schema
+ */
+export async function syncUserProfile(user, fallbackName = '') {
+  if (!user || !user.uid) return null;
+  const userRef = doc(db, 'users', user.uid);
+  try {
+    const snap = await getDoc(userRef);
+    const rawName = user.displayName || fallbackName || (user.email ? user.email.split('@')[0] : 'Customer');
+    const nameParts = rawName.trim().split(' ');
+    const firstName = nameParts[0] || rawName;
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
+    if (!snap.exists()) {
+      const newUserData = {
+        uid: user.uid,
+        displayName: rawName,
+        firstName: firstName,
+        lastName: lastName,
+        email: user.email || '',
+        photoURL: user.photoURL || '',
+        phoneNumber: user.phoneNumber || '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        isGuest: false,
+        orderCount: 0,
+        prepaidBalance: 0
+      };
+      await setDoc(userRef, newUserData);
+      return newUserData;
+    } else {
+      const existing = snap.data();
+      const updates = {
+        updatedAt: serverTimestamp()
+      };
+      if (user.displayName && !existing.displayName) updates.displayName = user.displayName;
+      if (user.email && !existing.email) updates.email = user.email;
+      if (user.photoURL && !existing.photoURL) updates.photoURL = user.photoURL;
+      if (user.phoneNumber && !existing.phoneNumber) updates.phoneNumber = user.phoneNumber;
+      
+      if (Object.keys(updates).length > 1) {
+        await updateDoc(userRef, updates);
+      }
+      return { ...existing, ...updates };
+    }
+  } catch (err) {
+    console.error("Error syncing user profile to Firestore:", err);
+    return null;
+  }
+}
+
+/**
+ * Sign In with Google
+ */
+export async function loginWithGoogle() {
+  const result = await signInWithPopup(auth, googleProvider);
+  const profile = await syncUserProfile(result.user);
+  return { user: result.user, profile };
+}
+
+/**
+ * Sign In with Apple
+ */
+export async function loginWithApple() {
+  const result = await signInWithPopup(auth, appleProvider);
+  const profile = await syncUserProfile(result.user);
+  return { user: result.user, profile };
+}
+
+/**
+ * Sign In with Email & Password
+ */
+export async function loginWithEmail(email, password) {
+  const result = await signInWithEmailAndPassword(auth, email, password);
+  const profile = await syncUserProfile(result.user);
+  return { user: result.user, profile };
+}
+
+/**
+ * Register new user with Email & Password
+ */
+export async function registerWithEmail(name, email, password) {
+  const result = await createUserWithEmailAndPassword(auth, email, password);
+  if (name && result.user) {
+    try {
+      await updateProfile(result.user, { displayName: name });
+    } catch (e) {
+      console.warn("Could not set display name on auth user:", e);
+    }
+  }
+  const profile = await syncUserProfile(result.user, name);
+  return { user: result.user, profile };
+}
+
+/**
+ * Sign Out
+ */
+export async function logoutFirebase() {
+  await signOut(auth);
+}
+
+/**
+ * Reset password email
+ */
+export async function resetPassword(email) {
+  await sendPasswordResetEmail(auth, email);
+}
+
+/**
+ * Real-time listener for user profile from Firestore `users/{uid}`
+ */
+export function subscribeToUserProfile(uid, callback) {
+  if (!uid) {
+    callback(null);
+    return () => {};
+  }
+  const userRef = doc(db, 'users', uid);
+  return onSnapshot(userRef, (snap) => {
+    if (snap.exists()) {
+      callback(snap.data());
+    } else {
+      callback(null);
+    }
+  }, (err) => {
+    console.warn("User profile listener error:", err);
+  });
+}
+
+/**
+ * Real-time listener for orders from Firestore `orders` matching user UID
+ */
+export function subscribeToUserOrders(uid, email, callback) {
+  if (!uid && !email) {
+    callback([]);
+    return () => {};
+  }
+  
+  const ordersRef = collection(db, 'orders');
+  const qUser = query(ordersRef, where('userId', '==', uid));
+
+  return onSnapshot(qUser, (snapshot) => {
+    const ordersMap = new Map();
+    snapshot.docs.forEach(docSnap => {
+      ordersMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+    });
+
+    // Also look for matching email to catch any orders placed before login
+    if (email) {
+      const qEmail = query(ordersRef, where('bookingData.email', '==', email));
+      getDocs(qEmail).then(emailSnap => {
+        emailSnap.docs.forEach(docSnap => {
+          ordersMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+        });
+        const ordersList = Array.from(ordersMap.values());
+        ordersList.sort((a, b) => {
+          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+          return tB - tA;
+        });
+        callback(ordersList);
+      }).catch(() => {
+        const ordersList = Array.from(ordersMap.values());
+        ordersList.sort((a, b) => {
+          const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+          const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+          return tB - tA;
+        });
+        callback(ordersList);
+      });
+    } else {
+      const ordersList = Array.from(ordersMap.values());
+      ordersList.sort((a, b) => {
+        const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+        const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+        return tB - tA;
+      });
+      callback(ordersList);
+    }
+  }, (error) => {
+    console.warn("Could not subscribe to user orders:", error);
+    callback([]);
+  });
+}
 
 /**
  * Generate official sequential Order ID (e.g. DC26000048) matching mobile app logic
@@ -70,7 +278,8 @@ export async function createWebsiteOrder({
   deliverySlot,
   preferences,
   specialNotes,
-  totalPrice
+  totalPrice,
+  userId = 'website_guest'
 }) {
   // 1. Generate Order ID from atomic Firestore counter
   const orderId = await generateOrderId();
@@ -123,9 +332,11 @@ export async function createWebsiteOrder({
     isDefault: true
   };
 
+  const effectiveUserId = userId && userId !== 'guest' ? userId : 'website_guest';
+
   const orderPayload = {
     orderId: orderId,
-    userId: 'website_guest',
+    userId: effectiveUserId,
     type: quickBagMode ? 'quick_bag' : 'regular',
     status: 'pending',
     transactionAmount: finalAmount,
@@ -166,6 +377,23 @@ export async function createWebsiteOrder({
   // 6. Write to Firestore 'orders' collection
   const ordersRef = collection(db, 'orders');
   const docRef = await addDoc(ordersRef, orderPayload);
+
+  // If logged in, also bump orderCount in user doc
+  if (effectiveUserId !== 'website_guest') {
+    try {
+      const userRef = doc(db, 'users', effectiveUserId);
+      const userSnap = await getDoc(userRef);
+      if (userSnap.exists()) {
+        const currentCount = userSnap.data().orderCount || 0;
+        await updateDoc(userRef, {
+          orderCount: currentCount + 1,
+          updatedAt: serverTimestamp()
+        });
+      }
+    } catch (e) {
+      console.warn("Could not bump orderCount on userDoc:", e);
+    }
+  }
 
   return {
     docId: docRef.id,

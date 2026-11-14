@@ -1,10 +1,23 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { demoOrderData } from '../data/servicesData';
+import { 
+  auth, 
+  loginWithGoogle, 
+  loginWithApple, 
+  loginWithEmail, 
+  registerWithEmail, 
+  logoutFirebase, 
+  resetPassword,
+  subscribeToUserProfile, 
+  subscribeToUserOrders,
+  syncUserProfile 
+} from '../services/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'how-it-works' | 'services-directory' | 'pricing'
+  const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'how-it-works' | 'services-directory' | 'pricing' | 'dashboard' | 'login'
   const [activePricingService, setActivePricingService] = useState('wash-iron');
 
   const [cartItems, setCartItems] = useState([]);
@@ -16,32 +29,144 @@ export const CartProvider = ({ children }) => {
   const [toastMessage, setToastMessage] = useState(null);
   const [isPlusMember, setIsPlusMember] = useState(false);
   const [activeTrackingData, setActiveTrackingData] = useState(demoOrderData);
+  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(null);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Loading organic detergent ...");
 
-  // User Auth State
+  // Real Firebase Auth & User State
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState({
-    name: "Shajedur Rashid",
-    email: "shajedur.rashid@example.com",
-    walletBalance: 25.00,
-    referralCode: "DC-8YC",
-    phone: "+44 7700 900482"
-  });
+  const [user, setUser] = useState(null);
   const [userOrders, setUserOrders] = useState([]);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
 
-  // Login handler
+  // Monitor Firebase Auth State Changes & Sync with Firestore
+  useEffect(() => {
+    let unsubProfile = null;
+    let unsubOrders = null;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser) => {
+      if (unsubProfile) {
+        unsubProfile();
+        unsubProfile = null;
+      }
+      if (unsubOrders) {
+        unsubOrders();
+        unsubOrders = null;
+      }
+
+      if (fbUser) {
+        setIsLoggedIn(true);
+        const baselineName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Customer');
+        
+        setUser({
+          uid: fbUser.uid,
+          name: baselineName,
+          displayName: baselineName,
+          email: fbUser.email || '',
+          photoURL: fbUser.photoURL || '',
+          phone: fbUser.phoneNumber || '',
+          walletBalance: 0,
+          orderCount: 0,
+          referralCode: `DC-${fbUser.uid.slice(-4).toUpperCase()}`
+        });
+
+        // 1. Sync user document with Firestore `users/{uid}` matching mobile app
+        syncUserProfile(fbUser).catch(err => console.warn("User sync warning:", err));
+
+        // 2. Subscribe to user profile document in real-time
+        unsubProfile = subscribeToUserProfile(fbUser.uid, (profileData) => {
+          if (profileData) {
+            setUser(prev => ({
+              ...(prev || {}),
+              uid: fbUser.uid,
+              name: profileData.displayName || fbUser.displayName || baselineName,
+              displayName: profileData.displayName || fbUser.displayName || baselineName,
+              firstName: profileData.firstName || (fbUser.displayName ? fbUser.displayName.split(' ')[0] : 'Customer'),
+              lastName: profileData.lastName || '',
+              email: profileData.email || fbUser.email || '',
+              phone: profileData.phoneNumber || fbUser.phoneNumber || '',
+              photoURL: profileData.photoURL || fbUser.photoURL || '',
+              walletBalance: typeof profileData.prepaidBalance === 'number' ? profileData.prepaidBalance : 0,
+              orderCount: profileData.orderCount || 0,
+              referralCode: `DC-${fbUser.uid.slice(-4).toUpperCase()}`
+            }));
+          }
+        });
+
+        // 3. Subscribe to real orders from Firestore `orders` collection
+        unsubOrders = subscribeToUserOrders(fbUser.uid, fbUser.email, (orders) => {
+          setUserOrders(orders);
+        });
+
+      } else {
+        setIsLoggedIn(false);
+        setUser(null);
+        setUserOrders([]);
+      }
+      setIsAuthChecking(false);
+    });
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubProfile) unsubProfile();
+      if (unsubOrders) unsubOrders();
+    };
+  }, []);
+
+  // Authentication Handlers
+  const signInWithGoogle = async () => {
+    const result = await loginWithGoogle();
+    showToast(`🎉 Welcome ${result.user.displayName || result.user.email}!`, "success");
+    setCurrentPage('dashboard');
+    return result;
+  };
+
+  const signInWithApple = async () => {
+    const result = await loginWithApple();
+    showToast(`🎉 Signed in with Apple!`, "success");
+    setCurrentPage('dashboard');
+    return result;
+  };
+
+  const signInWithEmail = async (email, password) => {
+    const result = await loginWithEmail(email, password);
+    showToast(`🎉 Welcome back! Signed in as ${result.user.email}.`, "success");
+    setCurrentPage('dashboard');
+    return result;
+  };
+
+  const signUpWithEmail = async (name, email, password) => {
+    const result = await registerWithEmail(name, email, password);
+    showToast(`🎉 Account created successfully! Welcome to DryClean Plus.`, "success");
+    setCurrentPage('dashboard');
+    return result;
+  };
+
+  const handlePasswordReset = async (email) => {
+    await resetPassword(email);
+    showToast(`Password reset link sent to ${email}`, "info");
+  };
+
+  // Logout handler
+  const logoutUser = async () => {
+    try {
+      await logoutFirebase();
+      setIsLoggedIn(false);
+      setUser(null);
+      setUserOrders([]);
+      showToast("Logged out successfully", "info");
+      setCurrentPage('home');
+    } catch (err) {
+      console.error("Logout error:", err);
+      showToast("Logout failed", "error");
+    }
+  };
+
+  // Backward compatible loginUser helper
   const loginUser = (userData = {}) => {
     setIsLoggedIn(true);
     setUser(prev => ({ ...prev, ...userData }));
     setCurrentPage('dashboard');
-  };
-
-  // Logout handler
-  const logoutUser = () => {
-    setIsLoggedIn(false);
-    showToast("Logged out successfully", "info");
-    setCurrentPage('home');
   };
 
   // Navigate to page with smooth scroll to top
@@ -54,7 +179,7 @@ export const CartProvider = ({ children }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Animated login transition with 2.5 sec brand loader
+  // Animated login transition with brand loader
   const startLoginTransition = (targetPage = 'login', customMessage = "Loading organic detergent ...") => {
     setLoadingMessage(customMessage);
     setIsPageLoading(true);
@@ -64,7 +189,7 @@ export const CartProvider = ({ children }) => {
       setTimeout(() => {
         setIsPageLoading(false);
       }, 300);
-    }, 2500);
+    }, 1500);
   };
 
   // Open specific service price list directly
@@ -79,7 +204,7 @@ export const CartProvider = ({ children }) => {
     setToastMessage({ message, type, id: Date.now() });
     setTimeout(() => {
       setToastMessage(null);
-    }, 3500);
+    }, 4000);
   };
 
   // Add Item to Basket
@@ -144,6 +269,7 @@ export const CartProvider = ({ children }) => {
 
   // Open Live Tracker
   const openTracker = (orderId = "DC-8492") => {
+    setActiveTrackingOrderId(orderId);
     setActiveTrackingData(demoOrderData);
     setIsTrackerModalOpen(true);
   };
@@ -179,6 +305,8 @@ export const CartProvider = ({ children }) => {
       setIsB2BModalOpen,
       activeTrackingData,
       setActiveTrackingData,
+      activeTrackingOrderId,
+      setActiveTrackingOrderId,
       openBookingWizard,
       openTracker,
       showToast,
@@ -192,8 +320,14 @@ export const CartProvider = ({ children }) => {
       setUser,
       userOrders,
       setUserOrders,
+      isAuthChecking,
       loginUser,
-      logoutUser
+      logoutUser,
+      signInWithGoogle,
+      signInWithApple,
+      signInWithEmail,
+      signUpWithEmail,
+      handlePasswordReset
     }}>
       {children}
     </CartContext.Provider>
