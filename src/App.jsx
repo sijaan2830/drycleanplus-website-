@@ -38,11 +38,16 @@ function AppContent() {
     currentPage, 
     isPageLoading, 
     loadingMessage,
-    isLoggedIn 
+    isLoggedIn,
+    isAuthChecking 
   } = useCart();
 
-  // WHEN LOGGED IN: STRICTLY SHOW CUSTOMER PORTAL / DASHBOARD (NEVER LANDING PAGE)
-  if (isLoggedIn) {
+  // PREVENT 1-SECOND FLASH OF LANDING PAGE ON REFRESH:
+  // If user is logged in OR has an active saved session while Firebase verifies auth,
+  // immediately show the customer portal/dashboard, NEVER the public landing page!
+  const hasSavedAuth = typeof window !== 'undefined' && localStorage.getItem('dryclean_auth_active') === 'true';
+
+  if (isLoggedIn || (isAuthChecking && hasSavedAuth)) {
     return (
       <>
         {isPageLoading && <BrandLoader message={loadingMessage} />}

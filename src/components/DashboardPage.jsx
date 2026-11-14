@@ -41,7 +41,9 @@ export default function DashboardPage() {
     openBookingWizard, 
     openTracker, 
     openServicePricelist, 
+    cartItems,
     addToCart,
+    removeFromCart,
     showToast,
     isPlusMember,
     setIsPlusMember,
@@ -126,6 +128,282 @@ export default function DashboardPage() {
     }
     return index === bestIndex;
   };
+
+  const getCategoryTheme = (name = '') => {
+    const lower = (name || '').toLowerCase();
+    if (lower.includes('dry clean')) {
+      return {
+        gradient: 'linear-gradient(135deg, #FFA3A8 0%, #FF7B86 100%)',
+        iconBg: '#FFF1F2',
+        iconColor: '#E11D48',
+        accentColor: '#FF7B86',
+        tag: 'From £1.45 · Per item'
+      };
+    } else if (lower.includes('duvet') || lower.includes('bedding')) {
+      return {
+        gradient: 'linear-gradient(135deg, #FFE58C 0%, #FFCB4F 100%)',
+        iconBg: '#FEF9C3',
+        iconColor: '#CA8A04',
+        accentColor: '#FFCB4F',
+        tag: 'From £19.95 · Hygienic deep clean'
+      };
+    } else if (lower.includes('household')) {
+      return {
+        gradient: 'linear-gradient(135deg, #C9F78E 0%, #A6EB60 100%)',
+        iconBg: '#ECFDF5',
+        iconColor: '#059669',
+        accentColor: '#A6EB60',
+        tag: 'From £2.95 · Home care'
+      };
+    } else if (lower.includes('laundry') || lower.includes('ironing')) {
+      return {
+        gradient: 'linear-gradient(135deg, #A9E3FF 0%, #7BCBFB 100%)',
+        iconBg: '#EFF6FF',
+        iconColor: '#2563EB',
+        accentColor: '#7BCBFB',
+        tag: 'From £1.95 · Everyday wash & press'
+      };
+    } else if (lower.includes('wash')) {
+      return {
+        gradient: 'linear-gradient(135deg, #DCD0FF 0%, #B9A8FF 100%)',
+        iconBg: '#F3E8FF',
+        iconColor: '#7C3AED',
+        accentColor: '#B9A8FF',
+        tag: 'From £18.50 · Service wash by weight'
+      };
+    }
+    return {
+      gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+      iconBg: '#EFF6FF',
+      iconColor: '#1C61E4',
+      accentColor: '#1C61E4',
+      tag: 'Official facility price'
+    };
+  };
+
+  const renderItemGarmentIcon = (itemName = '', categoryName = '', size = 20) => {
+    const n = (itemName || '').toLowerCase();
+    const c = (categoryName || '').toLowerCase();
+
+    // 1. Trousers / Jeans / Shorts
+    if (n.includes('trouser') || n.includes('jean') || n.includes('pant')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 3h12v3l-2 15h-3l-1-10-1 10H8L6 6V3z" />
+          <path d="M6 6h12" />
+        </svg>
+      );
+    }
+    if (n.includes('short')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 4h12v3l-1 9h-3.5l-1.5-6-1.5 6H7L6 7V4z" />
+        </svg>
+      );
+    }
+
+    // 2. Suit / Coat / Jacket / Blazer
+    if (n.includes('suit')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 4l5 3 3-4 3 4 5-3v16H4V4z" />
+          <path d="M12 3v9" />
+          <path d="M9 7l3 5 3-5" />
+          <path d="M10 16h4" />
+        </svg>
+      );
+    }
+    if (n.includes('coat') || n.includes('jacket')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 5l4 2 4-4 4 4 4-2v15H4V5z" />
+          <path d="M12 3v17" />
+          <path d="M8 7l4 5 4-5" />
+        </svg>
+      );
+    }
+
+    // 3. Dress / Skirt
+    if (n.includes('dress')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 3h6l2 5-3 3 4 10H6l4-10-3-3 2-5z" />
+          <path d="M10 7h4" />
+        </svg>
+      );
+    }
+    if (n.includes('skirt')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 4h8l4 16H4L8 4z" />
+          <path d="M8 8h8" />
+          <path d="M6 14h12" />
+        </svg>
+      );
+    }
+
+    // 4. Tie / Scarf
+    if (n.includes('tie')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 3h4l-1 4 2 8-3 6-3-6 2-8-1-4z" />
+        </svg>
+      );
+    }
+    if (n.includes('scarf')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 8c0-3 3-5 7-5s7 2 7 5-3 5-7 5H7" />
+          <path d="M7 13v8h4v-8" />
+          <path d="M14 13v5h4v-5" />
+        </svg>
+      );
+    }
+
+    // 5. Shirt / T-Shirt / Blouse
+    if (n.includes('shirt') || n.includes('blouse') || n.includes('polo')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+        </svg>
+      );
+    }
+
+    // 6. Duvets, Bedding, HF, Sheets, Pillowcase
+    if (n.includes('duvet') || n.includes('hf') || n.includes('feather') || n.includes('bed') || n.includes('pillow')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 4v16" />
+          <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+          <path d="M2 17h20" />
+          <path d="M6 8v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+        </svg>
+      );
+    }
+
+    // 7. Curtains, Blinds, Tablecloth, Napkins, Rug, Throw
+    if (n.includes('curtain') || n.includes('blind') || n.includes('voile')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M3 9h18" />
+          <path d="M3 15h18" />
+          <path d="M9 9v12" />
+          <path d="M15 9v12" />
+        </svg>
+      );
+    }
+    if (n.includes('rug') || n.includes('throw') || n.includes('tablecloth') || n.includes('towel') || n.includes('napkin')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M7 5v14" />
+          <path d="M17 5v14" />
+          <path d="M3 10h18" />
+        </svg>
+      );
+    }
+
+    // 8. Wash / Bag wash / Service wash
+    if (n.includes('wash') || n.includes('bag') || n.includes('kg') || c.includes('wash')) {
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 3h12l2 6H4l2-6z" />
+          <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+          <circle cx="12" cy="15" r="3" />
+        </svg>
+      );
+    }
+
+    // Default fallback
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+      </svg>
+    );
+  };
+
+  const fallbackServicesList = [
+    {
+      id: 'dry-clean',
+      name: 'Dry Clean',
+      title: 'Dry Clean',
+      description: 'Expert dry cleaning for delicate fabrics and formal wear.',
+      items: [
+        { name: 'Suit', price: '£8.95' },
+        { name: 'Coat', price: '£7.95' },
+        { name: 'Dress', price: '£5.95' },
+        { name: 'Blouse', price: '£3.95' },
+        { name: 'Shirt', price: '£3.45' },
+        { name: 'Trousers', price: '£4.45' },
+        { name: 'Skirt', price: '£3.95' },
+        { name: 'Scarf', price: '£1.45' },
+        { name: 'Tie', price: '£1.95' },
+        { name: 'Jacket', price: '£5.95' }
+      ]
+    },
+    {
+      id: 'duvets-bedding',
+      name: 'Duvets & Bedding',
+      title: 'Duvets & Bedding',
+      description: 'Expert cleaning for hollow fibre and feather duvets only.',
+      items: [
+        { name: 'Single hollow fibre', price: '£19.95' },
+        { name: 'Double HF', price: '£21.95' },
+        { name: 'King size HF', price: '£22.95' },
+        { name: 'Super king HF', price: '£28.00' },
+        { name: 'Feather Duvets Single', price: '£22.95' },
+        { name: 'Feather Duvets Double', price: '£23.95' }
+      ]
+    },
+    {
+      id: 'household-items',
+      name: 'Household Items',
+      title: 'Household Items',
+      description: 'Professional cleaning for curtains, rugs, and household textiles.',
+      items: [
+        { name: 'Curtains', price: '£15.95' },
+        { name: 'Voile Curtains', price: '£12.95' },
+        { name: 'Roman Blinds', price: '£14.95' },
+        { name: 'Roller Blinds', price: '£12.95' },
+        { name: 'Tablecloth', price: '£8.95' },
+        { name: 'Napkins', price: '£2.95' },
+        { name: 'Small Rug', price: '£15.95' },
+        { name: 'Large Rug', price: '£25.95' },
+        { name: 'Throw', price: '£9.95' }
+      ]
+    },
+    {
+      id: 'laundry-ironing',
+      name: 'Laundry & Ironing',
+      title: 'Laundry & Ironing',
+      description: 'For everyday laundry, bedsheets and towels with professional ironing.',
+      items: [
+        { name: 'T-Shirt', price: '£1.95' },
+        { name: 'Shirt', price: '£2.45' },
+        { name: 'Trousers', price: '£3.45' },
+        { name: 'Jeans', price: '£3.95' },
+        { name: 'Dress', price: '£5.95' },
+        { name: 'Jacket', price: '£4.95' },
+        { name: 'Shorts', price: '£2.45' },
+        { name: 'Skirt', price: '£2.95' },
+        { name: 'Blouse', price: '£2.95' },
+        { name: 'Bed Sheets', price: '£4.95' },
+        { name: 'Pillowcase', price: '£1.95' },
+        { name: 'Towel', price: '£2.45' }
+      ]
+    },
+    {
+      id: 'wash',
+      name: 'Wash',
+      title: 'Wash',
+      description: 'Professional service wash by weight (Wash, Dry & Fold).',
+      items: [
+        { name: '6kg Bag Wash', price: '£18.50' },
+        { name: '10kg Bag Wash', price: '£28.00' }
+      ]
+    }
+  ];
 
   // Copy referral code
   const handleCopyReferral = () => {
@@ -705,111 +983,272 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* TAB 3: SERVICES & REALTIME PRICE LIST (100% Realtime from Firestore 'services') */}
-            {activeTab === 'services' && (
-              <div>
-                <div style={{ marginBottom: '1.75rem' }}>
-                  <h1 style={{
-                    fontSize: '2rem',
-                    fontWeight: 900,
-                    color: '#0f172a',
-                    margin: '0 0 0.35rem 0',
-                    fontFamily: "'Outfit', sans-serif"
-                  }}>
-                    Services & Price list
-                  </h1>
-                  <p style={{ fontSize: '0.94rem', color: '#64748b', margin: 0 }}>
-                    Official item pricing synchronized live with our London cleaning facility.
-                  </p>
-                </div>
+            {/* TAB 3: SERVICES & REALTIME PRICE LIST (100% Realtime from Firestore 'services' or fallback) */}
+            {activeTab === 'services' && (() => {
+              const servicesToRender = (servicesList && servicesList.length > 0) ? servicesList : fallbackServicesList;
 
-                {isDataLoading && (!servicesList || servicesList.length === 0) ? (
-                  <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                    Loading realtime services from database...
+              return (
+                <div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <h1 style={{
+                      fontSize: '2rem',
+                      fontWeight: 900,
+                      color: '#0f172a',
+                      margin: '0 0 0.35rem 0',
+                      fontFamily: "'Outfit', sans-serif"
+                    }}>
+                      Services & Price list
+                    </h1>
+                    <p style={{ fontSize: '0.94rem', color: '#64748b', margin: 0 }}>
+                      Official item pricing synchronized live with our London cleaning facility.
+                    </p>
                   </div>
-                ) : (
+
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-                    {(servicesList || []).map(svc => {
+                    {servicesToRender.map(svc => {
                       const items = svc.items || [];
+                      const catTheme = getCategoryTheme(svc.name || svc.title);
 
                       return (
                         <div
-                          key={svc.id}
+                          key={svc.id || svc.name}
                           style={{
                             backgroundColor: '#ffffff',
-                            borderRadius: '18px',
+                            borderRadius: '20px',
                             border: '1.5px solid #e2e8f0',
-                            padding: '1.4rem 1.6rem',
+                            padding: '1.5rem 1.6rem',
                             boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
                           }}
                         >
-                          <div style={{ marginBottom: '1rem' }}>
-                            <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: '0 0 0.25rem 0', fontFamily: "'Outfit', sans-serif" }}>
-                              {svc.name || svc.title}
-                            </h3>
-                            <p style={{ fontSize: '0.84rem', color: '#64748b', margin: 0 }}>
-                              {svc.description}
-                            </p>
-                          </div>
-
-                          {/* Items Grid */}
+                          {/* Category Section Header matching App */}
                           <div style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            marginBottom: '1.25rem',
+                            flexWrap: 'wrap',
                             gap: '0.75rem'
                           }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                              <div style={{
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '12px',
+                                background: catTheme.gradient,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                                color: '#ffffff',
+                                flexShrink: 0
+                              }}>
+                                {renderItemGarmentIcon(svc.name || svc.title, svc.name || svc.title, 22)}
+                              </div>
+                              <div>
+                                <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
+                                  {svc.name || svc.title}
+                                </h3>
+                                <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0.15rem 0 0 0' }}>
+                                  {svc.description}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* App-style Price pill */}
+                            <span style={{
+                              backgroundColor: catTheme.iconBg,
+                              color: catTheme.iconColor,
+                              padding: '0.35rem 0.85rem',
+                              borderRadius: '9999px',
+                              fontSize: '0.78rem',
+                              fontWeight: 800,
+                              letterSpacing: '0.02em',
+                              border: `1px solid ${catTheme.iconColor}33`
+                            }}>
+                              {catTheme.tag}
+                            </span>
+                          </div>
+
+                          {/* Items List (Responsive Clean App-style Rows with Garment Icons) */}
+                          <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
+                            gap: '0.85rem'
+                          }}>
                             {items.map((itm, iIdx) => {
-                              const rawPrice = (itm.price || '').replace(/[^0-9.]/g, '');
+                              const rawPrice = (itm.price || '').toString().replace(/[^0-9.]/g, '');
                               const numPrice = parseFloat(rawPrice) || 0;
+                              const itemId = `${svc.id || svc.name}-${itm.name}`;
+                              const inCartItem = cartItems?.find(ci => ci.id === itemId);
+                              const inCartQty = inCartItem?.quantity || 0;
+                              const isWash = (svc.name || svc.title || '').toLowerCase().includes('wash');
 
                               return (
                                 <div
                                   key={iIdx}
                                   style={{
-                                    backgroundColor: '#f8fafc',
-                                    borderRadius: '10px',
-                                    padding: '0.75rem 0.95rem',
+                                    backgroundColor: inCartQty > 0 ? '#F8FAFF' : '#ffffff',
+                                    borderRadius: '16px',
+                                    padding: '0.9rem 1.15rem',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
-                                    border: '1px solid #f1f5f9'
+                                    border: inCartQty > 0 ? '1.5px solid #1C61E4' : '1.5px solid #e2e8f0',
+                                    boxShadow: inCartQty > 0 ? '0 4px 14px rgba(28, 97, 228, 0.08)' : '0 2px 6px rgba(0,0,0,0.02)',
+                                    transition: 'all 0.18s ease',
+                                    gap: '0.85rem'
                                   }}
                                 >
-                                  <div>
-                                    <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#1e293b' }}>
-                                      {itm.name}
+                                  {/* Left: Garment Icon + Name & Price */}
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: 0 }}>
+                                    {/* Garment Icon Squircle */}
+                                    <div style={{
+                                      width: '42px',
+                                      height: '42px',
+                                      borderRadius: '12px',
+                                      backgroundColor: catTheme.iconBg,
+                                      color: catTheme.iconColor,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      flexShrink: 0
+                                    }}>
+                                      {renderItemGarmentIcon(itm.name, svc.name || svc.title, 20)}
                                     </div>
-                                    <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#059669', marginTop: '2px' }}>
-                                      £{numPrice.toFixed(2)}
+
+                                    {/* Name and Price */}
+                                    <div style={{ minWidth: 0 }}>
+                                      <div style={{
+                                        fontSize: '0.96rem',
+                                        fontWeight: 800,
+                                        color: '#0f172a',
+                                        fontFamily: "'Outfit', sans-serif",
+                                        whiteSpace: 'nowrap',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis'
+                                      }}>
+                                        {itm.name}
+                                      </div>
+                                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginTop: '2px' }}>
+                                        <span style={{
+                                          fontSize: '1.05rem',
+                                          fontWeight: 900,
+                                          color: '#071A45',
+                                          fontFamily: "'Outfit', sans-serif"
+                                        }}>
+                                          £{numPrice.toFixed(2)}
+                                        </span>
+                                        <span style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600 }}>
+                                          {isWash ? ' / bag' : ' / item'}
+                                        </span>
+                                      </div>
                                     </div>
                                   </div>
 
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      addToCart({
-                                        id: `${svc.id}-${itm.name}`,
-                                        name: `${itm.name} (${svc.name})`,
-                                        price: numPrice,
-                                        category: svc.name,
-                                        quantity: 1
-                                      });
-                                      showToast(`Added ${itm.name} to basket!`);
-                                    }}
-                                    style={{
-                                      backgroundColor: '#ffffff',
-                                      border: '1px solid #cbd5e1',
-                                      borderRadius: '6px',
-                                      padding: '0.3rem 0.65rem',
-                                      fontSize: '0.76rem',
-                                      fontWeight: 800,
-                                      color: '#0f172a',
-                                      cursor: 'pointer',
-                                      transition: 'all 0.15s ease'
-                                    }}
-                                  >
-                                    + Add
-                                  </button>
+                                  {/* Right: + Add button OR Stepper when in basket */}
+                                  <div>
+                                    {inCartQty === 0 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          addToCart({
+                                            id: itemId,
+                                            name: `${itm.name} (${svc.name || svc.title})`,
+                                            price: numPrice,
+                                            category: svc.name || svc.title,
+                                            quantity: 1
+                                          });
+                                          showToast(`Added ${itm.name} to basket!`);
+                                        }}
+                                        style={{
+                                          backgroundColor: '#1C61E4',
+                                          color: '#ffffff',
+                                          border: 'none',
+                                          padding: '0.45rem 0.95rem',
+                                          borderRadius: '999px',
+                                          fontSize: '0.82rem',
+                                          fontWeight: 800,
+                                          cursor: 'pointer',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          gap: '0.35rem',
+                                          boxShadow: '0 2px 6px rgba(28, 97, 228, 0.25)',
+                                          transition: 'all 0.15s ease',
+                                          whiteSpace: 'nowrap'
+                                        }}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#1553D6'}
+                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1C61E4'}
+                                      >
+                                        <Plus size={14} strokeWidth={2.6} />
+                                        <span>Add</span>
+                                      </button>
+                                    ) : (
+                                      <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        backgroundColor: '#0B1F5B',
+                                        borderRadius: '999px',
+                                        padding: '2px 4px',
+                                        boxShadow: '0 2px 8px rgba(11, 31, 91, 0.3)'
+                                      }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => removeFromCart(itemId)}
+                                          style={{
+                                            width: '26px',
+                                            height: '26px',
+                                            borderRadius: '50%',
+                                            backgroundColor: 'transparent',
+                                            border: 'none',
+                                            color: '#ffffff',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            cursor: 'pointer',
+                                            fontWeight: 800
+                                          }}
+                                        >
+                                          -
+                                        </button>
+                                        <span style={{
+                                          minWidth: '22px',
+                                          textAlign: 'center',
+                                          color: '#ffffff',
+                                          fontWeight: 800,
+                                          fontSize: '0.88rem'
+                                        }}>
+                                          {inCartQty}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            addToCart({
+                                              id: itemId,
+                                              name: `${itm.name} (${svc.name || svc.title})`,
+                                              price: numPrice,
+                                              category: svc.name || svc.title,
+                                              quantity: 1
+                                            });
+                                          }}
+                                          style={{
+                                            width: '26px',
+                                            height: '26px',
+                                            borderRadius: '50%',
+                                            backgroundColor: 'transparent',
+                                            border: 'none',
+                                            color: '#ffffff',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            cursor: 'pointer',
+                                            fontWeight: 800
+                                          }}
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                               );
                             })}
@@ -818,9 +1257,9 @@ export default function DashboardPage() {
                       );
                     })}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              );
+            })()}
           </div>
 
           {/* RIGHT COLUMN: Interactive Widgets Stack (Screenshot 2, 3, 4) */}

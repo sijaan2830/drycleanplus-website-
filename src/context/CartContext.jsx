@@ -20,7 +20,16 @@ import { onAuthStateChanged } from 'firebase/auth';
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState('home'); // 'home' | 'how-it-works' | 'services-directory' | 'pricing' | 'dashboard' | 'login'
+  // Synchronous restoration from localStorage to eliminate 1s home flash on refresh
+  const [currentPage, setCurrentPage] = useState(() => {
+    try {
+      const isAuth = localStorage.getItem('dryclean_auth_active') === 'true';
+      if (isAuth) return 'dashboard';
+      return localStorage.getItem('dryclean_current_page') || 'home';
+    } catch (e) {
+      return 'home';
+    }
+  });
   const [activePricingService, setActivePricingService] = useState('wash-iron');
 
   const [cartItems, setCartItems] = useState([]);
@@ -37,8 +46,21 @@ export const CartProvider = ({ children }) => {
   const [loadingMessage, setLoadingMessage] = useState("Loading organic detergent ...");
 
   // Real Firebase Auth & User State
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    try {
+      return localStorage.getItem('dryclean_auth_active') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+  const [user, setUser] = useState(() => {
+    try {
+      const cached = localStorage.getItem('dryclean_user_cache');
+      return cached ? JSON.parse(cached) : null;
+    } catch (e) {
+      return null;
+    }
+  });
   const [userOrders, setUserOrders] = useState([]);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
 
@@ -88,9 +110,10 @@ export const CartProvider = ({ children }) => {
 
       if (fbUser) {
         setIsLoggedIn(true);
+        localStorage.setItem('dryclean_auth_active', 'true');
         const baselineName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Customer');
         
-        setUser({
+        const initialUserData = {
           uid: fbUser.uid,
           name: baselineName,
           displayName: baselineName,
@@ -100,7 +123,11 @@ export const CartProvider = ({ children }) => {
           walletBalance: 0,
           orderCount: 0,
           referralCode: `DC-${fbUser.uid.slice(-4).toUpperCase()}`
-        });
+        };
+        setUser(initialUserData);
+        try {
+          localStorage.setItem('dryclean_user_cache', JSON.stringify(initialUserData));
+        } catch (e) {}
 
         // 1. Sync user document with Firestore `users/{uid}` matching mobile app
         syncUserProfile(fbUser).catch(err => console.warn("User sync warning:", err));
@@ -108,20 +135,26 @@ export const CartProvider = ({ children }) => {
         // 2. Subscribe to user profile document in real-time
         unsubProfile = subscribeToUserProfile(fbUser.uid, (profileData) => {
           if (profileData) {
-            setUser(prev => ({
-              ...(prev || {}),
-              uid: fbUser.uid,
-              name: profileData.displayName || fbUser.displayName || baselineName,
-              displayName: profileData.displayName || fbUser.displayName || baselineName,
-              firstName: profileData.firstName || (fbUser.displayName ? fbUser.displayName.split(' ')[0] : 'Customer'),
-              lastName: profileData.lastName || '',
-              email: profileData.email || fbUser.email || '',
-              phone: profileData.phoneNumber || fbUser.phoneNumber || '',
-              photoURL: profileData.photoURL || fbUser.photoURL || '',
-              walletBalance: typeof profileData.prepaidBalance === 'number' ? profileData.prepaidBalance : 0,
-              orderCount: profileData.orderCount || 0,
-              referralCode: `DC-${fbUser.uid.slice(-4).toUpperCase()}`
-            }));
+            setUser(prev => {
+              const updated = {
+                ...(prev || {}),
+                uid: fbUser.uid,
+                name: profileData.displayName || fbUser.displayName || baselineName,
+                displayName: profileData.displayName || fbUser.displayName || baselineName,
+                firstName: profileData.firstName || (fbUser.displayName ? fbUser.displayName.split(' ')[0] : 'Customer'),
+                lastName: profileData.lastName || '',
+                email: profileData.email || fbUser.email || '',
+                phone: profileData.phoneNumber || fbUser.phoneNumber || '',
+                photoURL: profileData.photoURL || fbUser.photoURL || '',
+                walletBalance: typeof profileData.prepaidBalance === 'number' ? profileData.prepaidBalance : 0,
+                orderCount: profileData.orderCount || 0,
+                referralCode: `DC-${fbUser.uid.slice(-4).toUpperCase()}`
+              };
+              try {
+                localStorage.setItem('dryclean_user_cache', JSON.stringify(updated));
+              } catch (e) {}
+              return updated;
+            });
           }
         });
 
@@ -136,6 +169,8 @@ export const CartProvider = ({ children }) => {
         });
 
       } else {
+        localStorage.removeItem('dryclean_auth_active');
+        localStorage.removeItem('dryclean_user_cache');
         setIsLoggedIn(false);
         setUser(null);
         setUserOrders([]);
@@ -189,12 +224,16 @@ export const CartProvider = ({ children }) => {
   // Logout handler
   const logoutUser = async () => {
     try {
-      await logoutFirebase();
+      localStorage.removeItem('dryclean_auth_active');
+      localStorage.removeItem('dryclean_user_cache');
+      localStorage.removeItem('dryclean_current_page');
       setIsLoggedIn(false);
       setUser(null);
       setUserOrders([]);
-      showToast("Logged out successfully", "info");
+      setUserPacks([]);
       setCurrentPage('home');
+      await logoutFirebase();
+      showToast("Logged out successfully", "info");
     } catch (err) {
       console.error("Logout error:", err);
       showToast("Logout failed", "error");
@@ -203,6 +242,7 @@ export const CartProvider = ({ children }) => {
 
   // Backward compatible loginUser helper
   const loginUser = (userData = {}) => {
+    localStorage.setItem('dryclean_auth_active', 'true');
     setIsLoggedIn(true);
     setUser(prev => ({ ...prev, ...userData }));
     setCurrentPage('dashboard');
@@ -210,6 +250,9 @@ export const CartProvider = ({ children }) => {
 
   // Navigate to page with smooth scroll to top
   const navigateTo = (page) => {
+    try {
+      localStorage.setItem('dryclean_current_page', page);
+    } catch (e) {}
     if (isLoggedIn && (page === 'home' || page === 'login')) {
       setCurrentPage('dashboard');
     } else {
