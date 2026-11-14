@@ -237,6 +237,207 @@ function RealisticGiftBox3D({ size = 125 }) {
   );
 }
 
+/**
+ * Animated Washing Machine Graphic matching Mobile App's Home Screen (Card 3)
+ * Features rotary gold dial, LED indicators, gold metallic drum with animated water & bubbles,
+ * plus floating plus badges and sparkles.
+ */
+function DrycleanWashingMachineGraphic({ width = 120, height = 136 }) {
+  return (
+    <div style={{ position: 'relative', width: `${width}px`, height: `${height}px`, flexShrink: 0 }}>
+      {/* Sparkle 1 Top Right */}
+      <svg
+        style={{ position: 'absolute', right: '4px', top: '16px', pointerEvents: 'none' }}
+        width="12"
+        height="12"
+        viewBox="0 0 16 16"
+      >
+        <path d="M 8 0 Q 8 8 16 8 Q 8 8 8 16 Q 8 8 0 8 Q 8 8 8 0 Z" fill="#F5B82E" />
+      </svg>
+
+      {/* Sparkle 2 Bottom Left */}
+      <svg
+        style={{ position: 'absolute', left: '2px', bottom: '24px', pointerEvents: 'none' }}
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+      >
+        <path d="M 8 0 Q 8 8 16 8 Q 8 8 8 16 Q 8 8 0 8 Q 8 8 8 0 Z" fill="#F5B82E" />
+      </svg>
+
+      {/* Sparkle 3 Top Left */}
+      <svg
+        style={{ position: 'absolute', left: '6px', top: '6px', pointerEvents: 'none' }}
+        width="10"
+        height="10"
+        viewBox="0 0 16 16"
+      >
+        <path d="M 8 0 Q 8 8 16 8 Q 8 8 8 16 Q 8 8 0 8 Q 8 8 8 0 Z" fill="#F5B82E" />
+      </svg>
+
+      {/* Main Machine SVG */}
+      <svg
+        width={width}
+        height={height}
+        viewBox="0 0 110 126"
+        fill="none"
+        style={{ overflow: 'visible' }}
+      >
+        <defs>
+          {/* Ground Shadow */}
+          <ellipse cx="55" cy="120" rx="36" ry="4.5" fill="#000000" opacity="0.25" />
+
+          {/* Feet */}
+          <linearGradient id="wmFootGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#8FA5D6" />
+            <stop offset="100%" stopColor="#64748B" />
+          </linearGradient>
+
+          {/* Body Gradient */}
+          <linearGradient id="wmBodyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#CFDDFB" />
+          </linearGradient>
+
+          {/* Control Panel Gradient */}
+          <linearGradient id="wmPanelGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#F1F5FD" />
+            <stop offset="100%" stopColor="#DCE7FF" />
+          </linearGradient>
+
+          {/* Gold Rotary Dial & Outer Ring */}
+          <linearGradient id="wmGoldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#F9D45C" />
+            <stop offset="100%" stopColor="#D69A06" />
+          </linearGradient>
+
+          {/* Water Drum Base */}
+          <linearGradient id="wmWaterGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3D8BFF" />
+            <stop offset="100%" stopColor="#0B2A7A" />
+          </linearGradient>
+
+          {/* Drum Clip */}
+          <clipPath id="wmDrumClip">
+            <circle cx="55" cy="80" r="23" />
+          </clipPath>
+        </defs>
+
+        {/* Machine Feet */}
+        <rect x="18" y="112" width="11" height="8" rx="2" fill="url(#wmFootGrad)" />
+        <rect x="81" y="112" width="11" height="8" rx="2" fill="url(#wmFootGrad)" />
+
+        {/* Machine Body */}
+        <rect x="12" y="6" width="86" height="108" rx="17" fill="url(#wmBodyGrad)" stroke="#B9CBF2" strokeWidth="1" />
+
+        {/* Top Control Panel */}
+        <path d="M 12 23 C 12 13.6 19.6 6 29 6 L 81 6 C 90.4 6 98 13.6 98 23 L 98 36 L 12 36 Z" fill="url(#wmPanelGrad)" />
+        <line x1="12" y1="36" x2="98" y2="36" stroke="#B9CBF2" strokeWidth="1.8" />
+
+        {/* Rotary Dial at (31, 21), r=7.5 */}
+        <circle cx="31" cy="21" r="7.5" fill="url(#wmGoldGrad)" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.2))" />
+        <line x1="31" y1="16" x2="31" y2="20.5" stroke="#7A5200" strokeWidth="2" strokeLinecap="round" />
+
+        {/* LED Display Screen at (45, 13.5), w=35, h=15, rx=7.5 */}
+        <rect x="45" y="13.5" width="35" height="15" rx="7.5" fill="#0B2A7A" />
+        <circle cx="54" cy="21" r="2" fill="#F5B82E">
+          <animate attributeName="opacity" dur="1.5s" repeatCount="indefinite" values="1;0.4;1" />
+        </circle>
+        <circle cx="62" cy="21" r="2" fill="#F5B82E">
+          <animate attributeName="opacity" dur="1.5s" repeatCount="indefinite" values="0.5;1;0.5" />
+        </circle>
+        <circle cx="70" cy="21" r="2" fill="#4F95FF">
+          <animate attributeName="opacity" dur="1.8s" repeatCount="indefinite" values="1;0.6;1" />
+        </circle>
+
+        {/* Power Button at (89, 21), r=3 */}
+        <circle cx="89" cy="21" r="3" fill="#F5B82E" />
+
+        {/* Washing Machine Drum (center: 55, 80) */}
+        {/* Outer Gold Ring (r=33) */}
+        <circle cx="55" cy="80" r="33" fill="url(#wmGoldGrad)" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.18))" />
+
+        {/* Inner Silver Ring (r=28) */}
+        <circle cx="55" cy="80" r="28" fill="#EAF1FF" />
+
+        {/* Drum Water Base (r=23) */}
+        <circle cx="55" cy="80" r="23" fill="url(#wmWaterGrad)" />
+
+        {/* Drum Swirling Water & Bubbles */}
+        <g clipPath="url(#wmDrumClip)">
+          {/* Water Wave */}
+          <path d="M 28 106 L 28 82 Q 41 76, 55 82 T 82 82 L 82 106 Z" fill="#5AA2FF" opacity="0.88">
+            <animate attributeName="d" dur="2.8s" repeatCount="indefinite" values="
+              M 28 106 L 28 82 Q 41 75, 55 82 T 82 82 L 82 106 Z;
+              M 28 106 L 28 80 Q 41 87, 55 80 T 82 80 L 82 106 Z;
+              M 28 106 L 28 82 Q 41 75, 55 82 T 82 82 L 82 106 Z
+            " />
+          </path>
+          {/* Rising Bubbles */}
+          <circle cx="47" cy="86" r="3.2" fill="#FFFFFF" opacity="0.85">
+            <animate attributeName="cy" dur="2.2s" repeatCount="indefinite" values="98;72;98" />
+            <animate attributeName="opacity" dur="2.2s" repeatCount="indefinite" values="0.85;0.1;0.85" />
+          </circle>
+          <circle cx="63" cy="84" r="2.5" fill="#FFFFFF" opacity="0.75">
+            <animate attributeName="cy" dur="1.9s" repeatCount="indefinite" values="100;70;100" />
+            <animate attributeName="opacity" dur="1.9s" repeatCount="indefinite" values="0.75;0.1;0.75" />
+          </circle>
+          <circle cx="56" cy="94" r="2.8" fill="#FFFFFF" opacity="0.8">
+            <animate attributeName="cy" dur="2.5s" repeatCount="indefinite" values="102;76;102" />
+            <animate attributeName="opacity" dur="2.5s" repeatCount="indefinite" values="0.8;0.15;0.8" />
+          </circle>
+        </g>
+
+        {/* Curved Glass Reflection Arc */}
+        <path d="M 40 68 A 18 18 0 0 1 52 59" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+      </svg>
+
+      {/* Badge p1 (Top Right: Navy circle + Gold border + White '+') */}
+      <div style={{
+        position: 'absolute',
+        right: '0px',
+        top: '4px',
+        width: '28px',
+        height: '28px',
+        backgroundColor: '#1245B5',
+        borderRadius: '50%',
+        border: '1.5px solid #F5B82E',
+        boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#ffffff',
+        fontWeight: 900,
+        fontSize: '16px',
+        lineHeight: 1
+      }}>
+        +
+      </div>
+
+      {/* Badge p2 (Bottom Left: Gold circle + Navy '+') */}
+      <div style={{
+        position: 'absolute',
+        left: '0px',
+        bottom: '8px',
+        width: '22px',
+        height: '22px',
+        background: 'linear-gradient(135deg, #F6CB46 0%, #D69A06 100%)',
+        borderRadius: '50%',
+        boxShadow: '0 2px 5px rgba(0,0,0,0.25)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: '#0B1F5B',
+        fontWeight: 900,
+        fontSize: '13px',
+        lineHeight: 1
+      }}>
+        +
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const { 
     user, 
@@ -1825,226 +2026,161 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* WIDGET 4: Get the App (App Store & Google Play Official Links, No QR Code) */}
+            {/* WIDGET 4: DrycleanPlus+ Membership Card (Exact Replica of Mobile App's Home Screen Card 3) */}
             <div style={{
-              background: 'linear-gradient(135deg, #071A45 0%, #030D24 100%)',
-              borderRadius: '20px',
-              padding: '1.75rem 1.6rem',
+              backgroundColor: '#1245B5',
+              borderRadius: '24px',
+              border: '1.5px solid #FFC107',
+              padding: '1.5rem 1.4rem 1.5rem 1.65rem',
               color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              boxShadow: '0 10px 30px rgba(7, 26, 69, 0.35)'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem' }}>
-                <div style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '12px',
-                  backgroundColor: 'rgba(56, 189, 248, 0.15)',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#38bdf8'
-                }}>
-                  <Smartphone size={22} />
-                </div>
-                <div>
-                  <h4 style={{ fontSize: '1.2rem', fontWeight: 900, color: '#ffffff', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
-                    DryClean Plus Mobile App
-                  </h4>
-                  <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
-                    Available on iOS & Android
-                  </div>
-                </div>
-              </div>
-
-              <p style={{ fontSize: '0.84rem', color: '#cbd5e1', margin: '0 0 1.25rem 0', lineHeight: 1.45 }}>
-                Order in 2 taps, track your driver's electric van on live GPS, and manage wardrobe care anywhere.
-              </p>
-
-              {/* Direct Official Store Buttons */}
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.15rem' }}>
-                {/* Google Play */}
-                <a
-                  href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    flex: '1 1 140px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#ffffff',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    padding: '0.55rem 0.85rem',
-                    borderRadius: '10px',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.6rem',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.16)'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)'}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                  </svg>
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontSize: '0.62rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>GET IT ON</div>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>Google Play</div>
-                  </div>
-                </a>
-
-                {/* Apple App Store */}
-                <a
-                  href="https://apps.apple.com/pk/app/drycleanplus/id6797293315"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    flex: '1 1 140px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#ffffff',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    padding: '0.55rem 0.85rem',
-                    borderRadius: '10px',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.6rem',
-                    transition: 'all 0.15s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.16)'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)'}
-                >
-                  <svg width="20" height="20" viewBox="0 0 170 170" fill="#ffffff">
-                    <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.6-7.85-11.7-14.42-6.19-9.9-10.9-20.78-14.13-32.65-3.23-11.87-4.85-23.01-4.85-33.43 0-14.45 3.73-26.37 11.2-35.77 7.46-9.4 16.7-14.2 27.7-14.42 5.02 0 10.3 1.25 15.86 3.76 5.56 2.5 9.4 3.76 11.53 3.76 1.9 0 5.86-1.32 11.87-3.97 6.01-2.65 11.38-3.79 16.12-3.41 12.58.63 22.75 5.34 30.5 14.13-11.05 6.72-16.45 16-16.2 27.85.25 9.27 3.8 17.08 10.65 23.42 6.85 6.35 15 9.77 24.46 10.28-2.12 6.53-4.76 13.06-7.92 19.59zM119.22 33.09c0-7.35 2.65-14.28 7.95-20.79 5.3-6.51 11.87-10.77 19.7-12.8 1.01 7.46-.96 14.45-5.91 20.97-4.95 6.52-11.66 10.77-20.14 12.76-.26-.14-1.6-.14-1.6-.14z" />
-                  </svg>
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontSize: '0.62rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Download on the</div>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.1 }}>App Store</div>
-                  </div>
-                </a>
-              </div>
-
-              {/* Three Trust Pills */}
-              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.85rem' }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Truck size={13} color="#38bdf8" /> Live GPS
-                </span>
-                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Clock size={13} color="#38bdf8" /> 24h Turnaround
-                </span>
-                <span style={{ color: '#94a3b8', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <ShieldCheck size={13} color="#38bdf8" /> 100% Eco-Care
-                </span>
-              </div>
-            </div>
-
-            {/* WIDGET 5: DryClean Plus+ Membership (Matches App's membership_screen.dart) */}
-            <div style={{
-              background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
-              borderRadius: '20px',
-              padding: '1.75rem 1.65rem',
-              color: '#ffffff',
-              boxShadow: '0 10px 25px rgba(28, 97, 228, 0.3)',
+              boxShadow: '0 10px 28px rgba(18, 69, 181, 0.28), 0 4px 12px rgba(0, 0, 0, 0.16)',
               position: 'relative',
-              overflow: 'hidden'
+              overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1.15rem'
             }}>
-              {/* Background ambient circle */}
+              {/* Background Ambient Sparkles */}
               <div style={{
                 position: 'absolute',
-                right: '-30px',
-                top: '-30px',
-                width: '130px',
-                height: '130px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(255,255,255,0.08)',
+                right: '-20px',
+                top: '-20px',
+                width: '120px',
+                height: '120px',
+                background: 'radial-gradient(circle, rgba(255, 193, 7, 0.15) 0%, transparent 70%)',
                 pointerEvents: 'none'
               }} />
 
-              {/* Header Badge */}
-              <div style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                backgroundColor: 'rgba(253, 224, 71, 0.18)',
-                color: '#FDE047',
-                border: '1px solid rgba(253, 224, 71, 0.35)',
-                padding: '0.25rem 0.75rem',
-                borderRadius: '9999px',
-                fontSize: '0.72rem',
-                fontWeight: 900,
-                letterSpacing: '0.06em',
-                marginBottom: '0.75rem'
-              }}>
-                <Crown size={14} color="#FDE047" />
-                <span>VIP CLUB MEMBERSHIP</span>
-              </div>
-
-              <h4 style={{
-                fontSize: '1.45rem',
-                fontWeight: 900,
-                color: '#ffffff',
-                margin: '0 0 0.35rem 0',
-                fontFamily: "'Outfit', sans-serif"
-              }}>
-                DryClean Plus+
-              </h4>
-
-              <p style={{
-                fontSize: '0.86rem',
-                color: '#E0F2FE',
-                margin: '0 0 1rem 0',
-                lineHeight: 1.45
-              }}>
-                Skip the service fee for just <strong>£3.99 / month</strong> (or £2.99/mo billed annually).
-              </p>
-
-              {/* Member Benefits List */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
-                  <Check size={15} color="#8CF0BC" />
-                  <span>Free doorstep collection & delivery on every order</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
-                  <Check size={15} color="#8CF0BC" />
-                  <span>15% VIP discount on all dry cleaning & alterations</span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: '#ffffff' }}>
-                  <Check size={15} color="#8CF0BC" />
-                  <span>Priority morning & evening electric van slots</span>
-                </div>
-              </div>
-
-              {/* Toggle Membership CTA Button */}
-              <button
-                onClick={() => {
-                  setIsPlusMember(!isPlusMember);
-                  showToast(isPlusMember ? "DryClean Plus+ cancelled" : "Welcome to DryClean Plus+ VIP Club!");
-                }}
-                style={{
-                  backgroundColor: isPlusMember ? '#8CF0BC' : '#FDE047',
-                  color: '#073B1B',
-                  border: 'none',
-                  padding: '0.65rem 1.35rem',
-                  borderRadius: '10px',
-                  fontWeight: 900,
-                  fontSize: '0.92rem',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+              {/* Left Column Content */}
+              <div style={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 2 }}>
+                {/* VIP Club Membership Pill Badge */}
+                <div style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.45rem',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-1px)'}
-                onMouseLeave={e => e.currentTarget.style.transform = 'none'}
-              >
-                {isPlusMember ? <Check size={16} /> : <Crown size={16} />}
-                <span>{isPlusMember ? "Active VIP Member (Click to Cancel)" : "Join for £3.99 / month"}</span>
-              </button>
+                  gap: '5px',
+                  backgroundColor: 'rgba(255, 193, 7, 0.18)',
+                  color: '#FFD54F',
+                  border: '1px solid rgba(255, 193, 7, 0.45)',
+                  padding: '3px 10px',
+                  borderRadius: '9999px',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                  marginBottom: '0.65rem'
+                }}>
+                  <Crown size={12} color="#FFD54F" />
+                  <span>VIP CLUB MEMBERSHIP</span>
+                </div>
+
+                {/* Brand Logo: Cursive DrycleanPlus+ matching mobile app AppLogo */}
+                <div style={{ display: 'flex', alignItems: 'baseline', lineHeight: 1, marginBottom: '0.45rem' }}>
+                  <span style={{
+                    fontFamily: "'Satisfy', cursive",
+                    fontSize: '1.85rem',
+                    fontWeight: 600,
+                    fontStyle: 'italic',
+                    color: '#ffffff',
+                    letterSpacing: '0.01em'
+                  }}>
+                    Dryclean
+                  </span>
+                  <span style={{
+                    fontFamily: "'Satisfy', cursive",
+                    fontSize: '1.85rem',
+                    fontWeight: 600,
+                    fontStyle: 'italic',
+                    color: '#EF4444',
+                    marginLeft: '2px'
+                  }}>
+                    Plus
+                  </span>
+                  <span style={{
+                    fontFamily: 'Inter, sans-serif',
+                    fontSize: '1.55rem',
+                    fontWeight: 900,
+                    color: '#EF4444',
+                    marginLeft: '1px'
+                  }}>
+                    +
+                  </span>
+                </div>
+
+                {/* Tagline */}
+                <p style={{
+                  fontSize: '0.88rem',
+                  color: 'rgba(255, 255, 255, 0.92)',
+                  lineHeight: 1.42,
+                  margin: '0 0 0.85rem 0'
+                }}>
+                  Skip the service fee for just <strong style={{ color: '#FFD54F' }}>£3.99 / month</strong> <span style={{ fontSize: '0.75rem', opacity: 0.82 }}>(or £2.99/mo billed annually)</span>
+                </p>
+
+                {/* Member Benefits List */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1.15rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', color: '#ffffff' }}>
+                    <Check size={14} color="#8CF0BC" strokeWidth={2.5} />
+                    <span>Free doorstep collection & delivery on every order</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', color: '#ffffff' }}>
+                    <Check size={14} color="#8CF0BC" strokeWidth={2.5} />
+                    <span>15% VIP discount on all dry cleaning & alterations</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.8rem', color: '#ffffff' }}>
+                    <Check size={14} color="#8CF0BC" strokeWidth={2.5} />
+                    <span>Priority morning & evening electric van slots</span>
+                  </div>
+                </div>
+
+                {/* White Pill CTA Button (Matching app home screen: "Join now") */}
+                <button
+                  onClick={() => {
+                    setIsPlusMember(!isPlusMember);
+                    showToast(isPlusMember ? "DryClean Plus+ cancelled" : "Welcome to DryClean Plus+ VIP Club!");
+                  }}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    color: isPlusMember ? '#10B981' : '#0F5BC4',
+                    border: 'none',
+                    padding: '0.62rem 1.65rem',
+                    borderRadius: '22px',
+                    fontWeight: 800,
+                    fontSize: '0.88rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 14px rgba(255, 255, 255, 0.35)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    transition: 'all 0.18s ease'
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 6px 18px rgba(255, 255, 255, 0.5)';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.transform = 'none';
+                    e.currentTarget.style.boxShadow = '0 4px 14px rgba(255, 255, 255, 0.35)';
+                  }}
+                >
+                  {isPlusMember ? (
+                    <>
+                      <Check size={15} color="#10B981" strokeWidth={3} />
+                      <span>Active VIP Member</span>
+                    </>
+                  ) : (
+                    <>
+                      <Crown size={15} color="#0F5BC4" />
+                      <span>Join now</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Right Graphic: Animated Washing Machine matching Mobile App Home Screen */}
+              <div style={{ flexShrink: 0, position: 'relative', zIndex: 2 }}>
+                <DrycleanWashingMachineGraphic width={120} height={136} />
+              </div>
             </div>
 
           </div>
