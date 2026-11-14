@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   X, 
   Check, 
@@ -25,6 +25,46 @@ import {
 import { useCart } from '../context/CartContext';
 import { createWebsiteOrder } from '../services/firebase';
 
+// Helper to generate dynamic live dates from current system time
+const generatePickupDates = () => {
+  const dates = [];
+  const now = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
+    const day = d.getDate();
+    const month = d.toLocaleDateString('en-GB', { month: 'short' });
+    let prefix = '';
+    if (i === 0) prefix = 'Today, ';
+    else if (i === 1) prefix = 'Tomorrow, ';
+    else prefix = `${weekday}, `;
+    dates.push(`${prefix}${day} ${month}`);
+  }
+  return dates;
+};
+
+const generateDeliveryDates = (selectedPickupDateStr) => {
+  const dates = [];
+  const now = new Date();
+  const pickupDates = generatePickupDates();
+  const pickupIndex = pickupDates.indexOf(selectedPickupDateStr);
+  const startOffset = Math.max(1, (pickupIndex >= 0 ? pickupIndex + 1 : 1));
+
+  for (let i = startOffset; i < startOffset + 7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    const weekday = d.toLocaleDateString('en-GB', { weekday: 'short' });
+    const day = d.getDate();
+    const month = d.toLocaleDateString('en-GB', { month: 'short' });
+    let prefix = '';
+    if (i === 1) prefix = 'Tomorrow, ';
+    else prefix = `${weekday}, `;
+    dates.push(`${prefix}${day} ${month}`);
+  }
+  return dates;
+};
+
 export default function BookingModal() {
   const { 
     user,
@@ -46,11 +86,20 @@ export default function BookingModal() {
   const [step, setStep] = useState(1); // 1: Items & Mode, 2: Schedule & Care, 3: Address & Security, 4: Confirmation
   const [quickBagMode, setQuickBagMode] = useState(false);
 
-  // Scheduling State
-  const [pickupDate, setPickupDate] = useState('Today, Aug 16');
+  // Dynamic Live Scheduling State (No Hardcoded Dates)
+  const pickupDatesList = useMemo(() => generatePickupDates(), []);
+  const [pickupDate, setPickupDate] = useState(pickupDatesList[0]);
+  const deliveryDatesList = useMemo(() => generateDeliveryDates(pickupDate), [pickupDate]);
+  const [deliveryDate, setDeliveryDate] = useState(deliveryDatesList[0]);
   const [pickupSlot, setPickupSlot] = useState('11:00 AM - 12:00 PM');
-  const [deliveryDate, setDeliveryDate] = useState('Tomorrow, Aug 17');
   const [deliverySlot, setDeliverySlot] = useState('06:00 PM - 07:00 PM');
+
+  // Ensure delivery date is adjusted when pickup date changes
+  useEffect(() => {
+    if (!deliveryDatesList.includes(deliveryDate)) {
+      setDeliveryDate(deliveryDatesList[0]);
+    }
+  }, [deliveryDatesList, deliveryDate]);
   
   // Care Preferences
   const [preferences, setPreferences] = useState({
@@ -62,15 +111,15 @@ export default function BookingModal() {
   });
   const [specialNotes, setSpecialNotes] = useState('');
 
-  // Contact & Address
+  // Contact & Address - Pure Real User Data (NO DEMO DATA)
   const [formData, setFormData] = useState({
-    fullName: user?.displayName || user?.name || 'Alexandre Laurent',
-    email: user?.email || 'alex.laurent@example.com',
-    phone: user?.phone || '+44 7700 900482',
-    address: 'Flat 14B, Royal Wharf Riverside',
-    postcode: 'E16 2GY',
-    city: 'London',
-    paymentMethod: 'card'
+    fullName: user?.displayName || user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    address: user?.address || '',
+    postcode: user?.postcode || '',
+    city: user?.city || 'London',
+    paymentMethod: 'card_on_delivery'
   });
 
   // Sync user info into form if user logs in
@@ -80,12 +129,15 @@ export default function BookingModal() {
         ...prev,
         fullName: user.displayName || user.name || prev.fullName,
         email: user.email || prev.email,
-        phone: user.phone || prev.phone
+        phone: user.phone || prev.phone,
+        address: user.address || prev.address,
+        postcode: user.postcode || prev.postcode,
+        city: user.city || prev.city
       }));
     }
   }, [user]);
 
-  const [generatedOrderId, setGeneratedOrderId] = useState('DC26000048');
+  const [generatedOrderId, setGeneratedOrderId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
@@ -104,6 +156,30 @@ export default function BookingModal() {
     e.preventDefault();
     if (isSubmitting) return;
 
+    // Validate inputs
+    const cleanName = (formData.fullName || '').trim();
+    const cleanEmail = (formData.email || '').trim();
+    const cleanPhone = (formData.phone || '').trim();
+    const cleanAddress = (formData.address || '').trim();
+    const cleanPostcode = (formData.postcode || '').trim().toUpperCase();
+
+    if (!cleanName || !cleanEmail || !cleanPhone || !cleanAddress || !cleanPostcode) {
+      setSubmitError("Please fill in all required contact and collection address fields.");
+      return;
+    }
+
+    // London Postcode validation check
+    const londonPostcodeRegex = /^(E|EC|N|NW|SE|SW|W|WC|BR|CR|DA|EN|HA|IG|KT|RM|SM|TW|UB)[0-9]/i;
+    if (!londonPostcodeRegex.test(cleanPostcode)) {
+      setSubmitError("Please enter a valid London postal code (e.g. E1 6AN, SW1A 1AA, SE1 2AA) for electric van collection.");
+      return;
+    }
+
+    if (cleanPhone.length < 9) {
+      setSubmitError("Please enter a valid mobile number for driver arrival SMS notifications.");
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
 
@@ -111,7 +187,14 @@ export default function BookingModal() {
       showToast("Connecting to live database & booking your pickup...", "info");
 
       const result = await createWebsiteOrder({
-        formData,
+        formData: {
+          ...formData,
+          fullName: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          address: cleanAddress,
+          postcode: cleanPostcode
+        },
         items: cartItems,
         quickBagMode,
         pickupDate,
@@ -129,12 +212,12 @@ export default function BookingModal() {
       if (typeof clearCart === 'function') {
         clearCart();
       }
-      showToast(`🎉 Order #${result.orderId} placed! Stored in live database.`, "success");
+      showToast(`Order #${result.orderId} placed! Stored in live database.`, "success");
     } catch (err) {
       console.error("Booking error:", err);
       const errMsg = err.message || "Failed to save order to database";
       setSubmitError(errMsg);
-      showToast(`⚠️ Order error: ${errMsg}`, "error");
+      showToast(`Order error: ${errMsg}`, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -455,9 +538,9 @@ export default function BookingModal() {
                   onChange={e => setPickupDate(e.target.value)}
                   style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.86rem', fontWeight: 600, marginBottom: '0.5rem', backgroundColor: '#ffffff' }}
                 >
-                  <option>Today, Aug 16</option>
-                  <option>Tomorrow, Aug 17</option>
-                  <option>Monday, Aug 18</option>
+                  {pickupDatesList.map((d, idx) => (
+                    <option key={idx} value={d}>{d}</option>
+                  ))}
                 </select>
 
                 <select
@@ -483,9 +566,9 @@ export default function BookingModal() {
                   onChange={e => setDeliveryDate(e.target.value)}
                   style={{ width: '100%', padding: '0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.86rem', fontWeight: 600, marginBottom: '0.5rem', backgroundColor: '#ffffff' }}
                 >
-                  <option>Tomorrow, Aug 17</option>
-                  <option>Monday, Aug 18</option>
-                  <option>Tuesday, Aug 19</option>
+                  {deliveryDatesList.map((d, idx) => (
+                    <option key={idx} value={d}>{d}</option>
+                  ))}
                 </select>
 
                 <select
@@ -625,85 +708,165 @@ export default function BookingModal() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '1.25rem' }} className="modal-form-grid">
               
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Full Name</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Full Name *</label>
                 <input
                   type="text"
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleInputChange}
+                  placeholder="e.g. David Miller"
                   required
                   style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Mobile Phone (for live driver SMS)</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Email Address *</label>
                 <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
+                  type="email"
+                  name="email"
+                  value={formData.email}
                   onChange={handleInputChange}
+                  placeholder="e.g. david.miller@gmail.com"
                   required
                   style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                 />
               </div>
 
               <div style={{ gridColumn: 'span 2' }}>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Street Address / Flat Number</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Mobile Phone (for live driver arrival SMS) *</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  placeholder="e.g. +44 7911 123456"
+                  required
+                  style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                />
+              </div>
+
+              <div style={{ gridColumn: 'span 2' }}>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Street Address / Flat Number *</label>
                 <input
                   type="text"
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
+                  placeholder="e.g. Flat 4, 25 High Street"
                   required
                   style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Postcode</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>London Postcode *</label>
                 <input
                   type="text"
                   name="postcode"
                   value={formData.postcode}
                   onChange={handleInputChange}
+                  placeholder="e.g. E1 6AN or SW1A 1AA"
                   required
                   style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>City</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>City *</label>
                 <input
                   type="text"
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
+                  placeholder="London"
                   required
                   style={{ width: '100%', padding: '0.7rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                 />
               </div>
             </div>
 
-            {/* Payment Security (£0 Hold) */}
+            {/* Payment & Security Section */}
             <div style={{
-              backgroundColor: '#eff6ff',
+              backgroundColor: '#f8fafc',
               borderRadius: '14px',
-              padding: '1rem 1.25rem',
-              border: '1px solid #bfdbfe',
+              padding: '1.1rem 1.25rem',
+              border: '1px solid #e2e8f0',
               marginBottom: '1.75rem'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.86rem', fontWeight: 800, color: '#1245B5' }}>
-                  <CreditCard size={16} />
-                  <span>Card Authorization (Pay £0 Now)</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>
+                  <CreditCard size={16} color="#1245B5" />
+                  <span>Payment Method & Authorization</span>
                 </div>
-                <span style={{ fontSize: '0.74rem', color: '#1C61E4', fontWeight: 800 }}>
-                  256-Bit SSL Encrypted
+                <span style={{ fontSize: '0.74rem', color: '#059669', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <ShieldCheck size={14} color="#059669" />
+                  <span>256-Bit SSL Encrypted</span>
                 </span>
               </div>
-              <p style={{ fontSize: '0.78rem', color: '#1E3A8A', lineHeight: 1.4, margin: 0 }}>
-                We authorize your card with a temporary £0 hold. Final billing happens only after your clothes are cleaned and weighed at our facility.
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '0.75rem' }}>
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: '8px',
+                  backgroundColor: formData.paymentMethod === 'card_on_delivery' ? '#EFF6FF' : '#ffffff',
+                  border: formData.paymentMethod === 'card_on_delivery' ? '1.5px solid #1245B5' : '1px solid #cbd5e1',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="card_on_delivery"
+                    checked={formData.paymentMethod === 'card_on_delivery'}
+                    onChange={handleInputChange}
+                    style={{ accentColor: '#1245B5' }}
+                  />
+                  <div>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a' }}>
+                      Pay On Delivery / Collection (Zero Risk)
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                      Driver brings mobile chip & PIN terminal. Pay contactless via Card, Apple Pay or Google Pay.
+                    </div>
+                  </div>
+                </label>
+
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.65rem',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: '8px',
+                  backgroundColor: formData.paymentMethod === 'card_authorization' ? '#EFF6FF' : '#ffffff',
+                  border: formData.paymentMethod === 'card_authorization' ? '1.5px solid #1245B5' : '1px solid #cbd5e1',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease'
+                }}>
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="card_authorization"
+                    checked={formData.paymentMethod === 'card_authorization'}
+                    onChange={handleInputChange}
+                    style={{ accentColor: '#1245B5' }}
+                  />
+                  <div>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#0f172a' }}>
+                      Online Card Authorization (£0 Pre-Auth Hold)
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
+                      Pay £0 now. Final invoice is settled only after clothes are inspected and weighed at facility.
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              <p style={{ fontSize: '0.75rem', color: '#64748b', lineHeight: 1.4, margin: 0 }}>
+                You will not be charged before your items are collected. Final receipt and itemized breakdown are emailed immediately after facility check-in.
               </p>
             </div>
 

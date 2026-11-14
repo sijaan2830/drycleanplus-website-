@@ -17,13 +17,13 @@ import {
   Loader2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { demoOrderData } from '../data/servicesData';
 import { getOrderById } from '../services/firebase';
 
 export default function OrderTrackerModal() {
   const { isTrackerModalOpen, setIsTrackerModalOpen, activeTrackingOrderId, showToast } = useCart();
-  const [searchOrderId, setSearchOrderId] = useState('DC26000040');
-  const [order, setOrder] = useState(demoOrderData);
+  const [searchOrderId, setSearchOrderId] = useState(activeTrackingOrderId || '');
+  const [order, setOrder] = useState(null);
+  const [orderNotFound, setOrderNotFound] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
 
   // Automatically load selected order when opened with specific order ID
@@ -40,6 +40,7 @@ export default function OrderTrackerModal() {
     const id = (orderIdToFetch || searchOrderId).trim();
     if (!id) return;
     setIsSearching(true);
+    setOrderNotFound(false);
 
     try {
       const liveDoc = await getOrderById(id);
@@ -73,7 +74,7 @@ export default function OrderTrackerModal() {
           address: `${addr.line1 || ''}, ${addr.city || ''} ${addr.postalCode || ''}`.trim() || 'London Delivery Address',
           pickupTime: `${bd.collectionDate || ''} (${bd.collectionTime || ''})`,
           deliveryTime: `${bd.deliveryDate || ''} (${bd.deliveryTime || ''})`,
-          driverName: liveDoc.driverName || 'Daniel K. (Electric Van #04)',
+          driverName: liveDoc.driverName || 'Electric Fleet Specialist',
           driverPhone: liveDoc.driverPhone || '+44 7700 900199',
           driverRating: 4.96,
           status: liveDoc.status || 'pending',
@@ -92,12 +93,17 @@ export default function OrderTrackerModal() {
           ]
         };
         setOrder(liveOrder);
-        showToast(`✅ Live order #${liveDoc.orderId} retrieved from Firebase!`, "success");
+        setOrderNotFound(false);
+        showToast(`Live order #${liveDoc.orderId} retrieved!`, "success");
       } else {
-        showToast(`Order #${id.toUpperCase()} not found in database. Showing demo template.`, "info");
+        setOrder(null);
+        setOrderNotFound(true);
+        showToast(`Order #${id.toUpperCase()} not found in database.`, "error");
       }
     } catch (err) {
       console.error("Order lookup error:", err);
+      setOrder(null);
+      setOrderNotFound(true);
       showToast("Error retrieving live order from database", "error");
     } finally {
       setIsSearching(false);
@@ -214,165 +220,200 @@ export default function OrderTrackerModal() {
           </div>
         </div>
 
-        {/* 2-Column Live Tracking Layout */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1.1fr 0.9fr',
-          gap: '1.75rem',
-          alignItems: 'start'
-        }} className="tracker-grid">
-          
-          {/* Left Column: Real-time Stepper & Stages */}
-          <div>
+        {/* If no live order loaded yet or order not found */}
+        {!order ? (
+          <div style={{
+            textAlign: 'center',
+            padding: '3.5rem 1.5rem',
+            backgroundColor: '#f8fafc',
+            borderRadius: '18px',
+            border: orderNotFound ? '1.5px solid #fecaca' : '1.5px dashed #cbd5e1',
+            margin: '1rem 0'
+          }}>
             <div style={{
-              backgroundColor: '#1245B5',
-              background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
-              color: '#ffffff',
-              borderRadius: '16px',
-              padding: '1.25rem 1.5rem',
-              marginBottom: '1.5rem',
-              boxShadow: '0 8px 24px rgba(28, 97, 228, 0.25)'
+              width: '60px',
+              height: '60px',
+              borderRadius: '50%',
+              backgroundColor: orderNotFound ? '#fef2f2' : '#eff6ff',
+              color: orderNotFound ? '#dc2626' : '#1245B5',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 1.25rem auto'
             }}>
-              <div style={{ fontSize: '0.76rem', color: '#7DDCFF', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>
-                CURRENT STAGE • 100% PERC-FREE ECO CLEANING
-              </div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 900, marginBottom: '0.25rem' }}>
-                Organic WetCare® Cycle Active
-              </div>
-              <div style={{ fontSize: '0.84rem', color: '#D6E8FF' }}>
-                Estimated completion in 45 mins • Next stage: Artisan hand finishing
-              </div>
+              {orderNotFound ? <X size={28} /> : <Truck size={28} />}
             </div>
-
-            {/* Stepper Steps */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingLeft: '0.5rem' }}>
-              {[
-                { title: "Order Confirmed & Picked Up", time: "10:45 AM, Today", done: true },
-                { title: "Fabric Inspection & RFID Tagging", time: "11:30 AM, Today", done: true },
-                { title: "Organic WetCare® Eco-Cleaning", time: "In Progress (3:15 PM)", active: true },
-                { title: "Artisan Steam Pressing & QC Check", time: "Pending", done: false },
-                { title: "Dispatched for 24h Delivery", time: "Tomorrow 10:00 AM", done: false }
-              ].map((stepItem, idx) => (
-                <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
-                  <div style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '50%',
-                    backgroundColor: stepItem.done ? '#16a34a' : stepItem.active ? '#1C61E4' : '#e2e8f0',
-                    color: stepItem.done || stepItem.active ? '#ffffff' : '#94a3b8',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    fontSize: '0.78rem',
-                    fontWeight: 800
-                  }}>
-                    {stepItem.done ? <CheckCircle2 size={15} /> : idx + 1}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 800, color: stepItem.active ? '#1C61E4' : stepItem.done ? '#0f172a' : '#94a3b8' }}>
-                      {stepItem.title}
-                    </div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                      {stepItem.time}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', marginBottom: '0.45rem', fontFamily: 'var(--font-heading)' }}>
+              {orderNotFound ? `Order #${searchOrderId} Not Found` : 'Track Your DryClean Plus Order'}
+            </h4>
+            <p style={{ fontSize: '0.88rem', color: '#64748b', maxWidth: '440px', margin: '0 auto 1.5rem auto', lineHeight: 1.5 }}>
+              {orderNotFound 
+                ? 'We could not find an active booking with this ID in the database. Please verify the order reference from your confirmation email (e.g. DC26000048).'
+                : 'Enter your Order ID in the search bar above (e.g. DC26000048) to follow real-time electric collection van telemetry and garment care progress.'}
+            </p>
           </div>
-
-          {/* Right Column: Driver Telemetry & Map Card */}
-          <div>
-            {/* Live Driver Card */}
-            <div style={{
-              backgroundColor: '#f8fafc',
-              borderRadius: '16px',
-              padding: '1.25rem',
-              border: '1.5px solid #e2e8f0',
-              marginBottom: '1.25rem'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <div style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    backgroundColor: '#1C61E4',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 900,
-                    fontSize: '0.95rem'
-                  }}>
-                    SB
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>Sam Barkley</div>
-                    <div style={{ fontSize: '0.76rem', color: '#64748b' }}>Electric Van #EV-409 • 4.98 ★ (1,420 trips)</div>
-                  </div>
+        ) : (
+          /* 2-Column Live Tracking Layout */
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1.1fr 0.9fr',
+            gap: '1.75rem',
+            alignItems: 'start'
+          }} className="tracker-grid">
+            
+            {/* Left Column: Real-time Stepper & Stages */}
+            <div>
+              <div style={{
+                backgroundColor: '#1245B5',
+                background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
+                color: '#ffffff',
+                borderRadius: '16px',
+                padding: '1.25rem 1.5rem',
+                marginBottom: '1.5rem',
+                boxShadow: '0 8px 24px rgba(28, 97, 228, 0.25)'
+              }}>
+                <div style={{ fontSize: '0.76rem', color: '#7DDCFF', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.35rem' }}>
+                  CURRENT STATUS • {order.status?.toUpperCase() || 'IN PROGRESS'}
                 </div>
-
-                <span style={{
-                  backgroundColor: '#ecfdf5',
-                  color: '#059669',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  padding: '0.2rem 0.55rem',
-                  borderRadius: 'var(--radius-full)'
-                }}>
-                  Electric Fleet
-                </span>
+                <div style={{ fontSize: '1.2rem', fontWeight: 900, marginBottom: '0.25rem' }}>
+                  {order.timeline?.[order.statusStep]?.step || 'Order Processing'}
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#D6E8FF' }}>
+                  {order.timeline?.[order.statusStep]?.desc || 'Your garments are receiving 100% perc-free eco-care.'}
+                </div>
               </div>
 
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '0.65rem' }}>
-                <button
-                  onClick={() => showToast("📞 Connecting call to Electric Van Driver Sam Barkley...")}
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#ffffff',
-                    color: '#073B1B',
-                    border: '1px solid #cbd5e1',
-                    padding: '0.55rem',
-                    borderRadius: '8px',
-                    fontWeight: 800,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.35rem'
-                  }}
-                >
-                  <Phone size={13} />
-                  <span>Call Driver</span>
-                </button>
-
-                <button
-                  onClick={() => showToast("💬 SMS sent to driver with instructions.")}
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#ffffff',
-                    color: '#073B1B',
-                    border: '1px solid #cbd5e1',
-                    padding: '0.55rem',
-                    borderRadius: '8px',
-                    fontWeight: 800,
-                    fontSize: '0.82rem',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.35rem'
-                  }}
-                >
-                  <MessageSquare size={13} />
-                  <span>Send SMS</span>
-                </button>
+              {/* Stepper Steps */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingLeft: '0.5rem' }}>
+                {(order.timeline || []).map((stepItem, idx) => (
+                  <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+                    <div style={{
+                      width: '26px',
+                      height: '26px',
+                      borderRadius: '50%',
+                      backgroundColor: stepItem.completed ? '#16a34a' : stepItem.current ? '#1C61E4' : '#e2e8f0',
+                      color: stepItem.completed || stepItem.current ? '#ffffff' : '#94a3b8',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      fontSize: '0.78rem',
+                      fontWeight: 800
+                    }}>
+                      {stepItem.completed ? <CheckCircle2 size={15} /> : idx + 1}
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 800, color: stepItem.current ? '#1C61E4' : stepItem.completed ? '#0f172a' : '#94a3b8' }}>
+                        {stepItem.step}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                        {stepItem.desc} • {stepItem.time}
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
+
+            {/* Right Column: Driver Telemetry & Map Card */}
+            <div>
+              {/* Live Driver Card */}
+              <div style={{
+                backgroundColor: '#f8fafc',
+                borderRadius: '16px',
+                padding: '1.25rem',
+                border: '1.5px solid #e2e8f0',
+                marginBottom: '1.25rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <div style={{
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '50%',
+                      backgroundColor: '#1C61E4',
+                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 900,
+                      fontSize: '0.95rem'
+                    }}>
+                      {order.driverName ? order.driverName.slice(0, 2).toUpperCase() : 'DV'}
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a' }}>
+                        {order.driverName || 'Electric Fleet Driver'}
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                        {order.driverPhone ? `Direct: ${order.driverPhone}` : 'Electric Van Telemetry Active • 4.98 ★'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <span style={{
+                    backgroundColor: '#ecfdf5',
+                    color: '#059669',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: 'var(--radius-full)'
+                  }}>
+                    Electric Fleet
+                  </span>
+                </div>
+
+                <div style={{ fontSize: '0.78rem', color: '#475569', marginBottom: '0.75rem' }}>
+                  <strong>Destination:</strong> {order.address}
+                </div>
+
+                {/* Action Buttons */}
+                <div style={{ display: 'flex', gap: '0.65rem' }}>
+                  <button
+                    onClick={() => showToast(`Connecting call to driver ${order.driverName || ''}...`)}
+                    style={{
+                      flex: 1,
+                      backgroundColor: '#ffffff',
+                      color: '#073B1B',
+                      border: '1px solid #cbd5e1',
+                      padding: '0.55rem',
+                      borderRadius: '8px',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <Phone size={13} />
+                    <span>Call Driver</span>
+                  </button>
+
+                  <button
+                    onClick={() => showToast("SMS sent to driver with instructions.")}
+                    style={{
+                      flex: 1,
+                      backgroundColor: '#ffffff',
+                      color: '#073B1B',
+                      border: '1px solid #cbd5e1',
+                      padding: '0.55rem',
+                      borderRadius: '8px',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <MessageSquare size={13} />
+                    <span>Send SMS</span>
+                  </button>
+                </div>
+              </div>
 
             {/* Real Interactive Live GPS Map Container */}
             <div style={{
@@ -549,6 +590,7 @@ export default function OrderTrackerModal() {
           </div>
 
         </div>
+        )}
 
       </div>
 

@@ -1141,26 +1141,105 @@ export default function DashboardPage() {
                 })}
               </div>
             ) : (
-              /* Empty State Card when user has 0 orders */
+              /* High-Converting Professional Empty State */
               <div style={{
-                fontSize: '0.98rem',
-                color: '#334155',
-                padding: '1.5rem 0',
-                lineHeight: 1.6
+                backgroundColor: '#F8FAFC',
+                borderRadius: '20px',
+                border: '1.5px solid #E2E8F0',
+                padding: '2.5rem 2rem',
+                textAlign: 'center',
+                margin: '0.5rem 0 1.5rem 0'
               }}>
-                <span>You don't have any active orders. </span>
-                <a
-                  href="#"
-                  onClick={(e) => { e.preventDefault(); openBookingWizard(); }}
-                  style={{
-                    color: '#0284c7',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    borderBottom: '1.5px solid #0284c7'
-                  }}
-                >
-                  Book now
-                </a>
+                <div style={{
+                  width: '64px',
+                  height: '64px',
+                  borderRadius: '18px',
+                  backgroundColor: '#EFF6FF',
+                  border: '1px solid #BFDBFE',
+                  color: '#1245B5',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 1.15rem auto',
+                  boxShadow: '0 4px 12px rgba(18, 69, 181, 0.08)'
+                }}>
+                  <Package size={30} />
+                </div>
+
+                <h3 style={{
+                  fontSize: '1.35rem',
+                  fontWeight: 900,
+                  color: '#0F172A',
+                  marginBottom: '0.45rem',
+                  fontFamily: "'Outfit', sans-serif"
+                }}>
+                  No active orders yet
+                </h3>
+
+                <p style={{
+                  fontSize: '0.9rem',
+                  color: '#64748B',
+                  maxWidth: '480px',
+                  margin: '0 auto 1.5rem auto',
+                  lineHeight: 1.55
+                }}>
+                  Schedule your next eco-friendly collection in seconds. Our 100% electric van will collect from your doorstep and return your freshly cleaned garments within 24 hours.
+                </p>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                  <button
+                    onClick={() => setActiveTab('services')}
+                    style={{
+                      backgroundColor: '#1245B5',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0.72rem 1.45rem',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      transition: 'all 0.18s ease',
+                      boxShadow: '0 4px 14px rgba(18, 69, 181, 0.25)'
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#1e40af'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1245B5'}
+                  >
+                    <Shirt size={16} />
+                    <span>Browse Services & Price List</span>
+                  </button>
+
+                  <button
+                    onClick={() => openBookingWizard({ name: 'Quick Bag Drop', price: 0, category: 'Quick Bag Drop' })}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#0F172A',
+                      border: '1.5px solid #CBD5E1',
+                      padding: '0.72rem 1.35rem',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '0.88rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      transition: 'all 0.18s ease'
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.backgroundColor = '#F1F5F9';
+                      e.currentTarget.style.borderColor = '#94A3B8';
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.backgroundColor = '#ffffff';
+                      e.currentTarget.style.borderColor = '#CBD5E1';
+                    }}
+                  >
+                    <Zap size={16} color="#F59E0B" />
+                    <span>1-Tap Quick Bag Booking</span>
+                  </button>
+                </div>
               </div>
             )}
               </div>

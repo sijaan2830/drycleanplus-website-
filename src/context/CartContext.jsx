@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { demoOrderData } from '../data/servicesData';
 import { 
   auth, 
   loginWithGoogle, 
@@ -40,7 +39,7 @@ export const CartProvider = ({ children }) => {
   const [isB2BModalOpen, setIsB2BModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [isPlusMember, setIsPlusMember] = useState(false);
-  const [activeTrackingData, setActiveTrackingData] = useState(demoOrderData);
+  const [activeTrackingData, setActiveTrackingData] = useState(null);
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(null);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Loading organic detergent ...");
@@ -350,9 +349,9 @@ export const CartProvider = ({ children }) => {
   };
 
   // Open Live Tracker
-  const openTracker = (orderId = "DC-8492") => {
+  const openTracker = (orderId = null) => {
     setActiveTrackingOrderId(orderId);
-    setActiveTrackingData(demoOrderData);
+    setActiveTrackingData(null);
     setIsTrackerModalOpen(true);
   };
 
