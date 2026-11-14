@@ -34,162 +34,205 @@ import DrycleanPlusLogo from './DrycleanPlusLogo';
 import PrepaidPackCard from './PrepaidPackCard';
 
 /**
- * High-Precision 3D Isometric Luxury Gift Box
- * Featuring multi-facet shaded geometry, gold satin ribbons, voluminous 3D bow,
- * floating £15 / 15% reward tokens, and magical sparkle stars.
+ * Realistic 3D Glossy Gift Box
+ * Engineered with multi-layer specular highlights, realistic rounded bevels,
+ * volumetric satin ribbons, deep-loop puffy bow with cloth creases,
+ * ambient occlusion contact shadows, and floating reward coins.
  */
-function GiftBox3D({ size = 135 }) {
+function RealisticGiftBox3D({ size = 125 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 160 160" fill="none" style={{ overflow: 'visible' }}>
+    <svg width={size} height={size} viewBox="0 0 150 150" fill="none" style={{ overflow: 'visible' }}>
       <defs>
-        {/* Soft ground ambient shadow */}
-        <filter id="giftShadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+        {/* Contact Floor Shadow */}
+        <filter id="realFloorShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5" />
         </filter>
-        <filter id="dropGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#020E2C" floodOpacity="0.35" />
+        <filter id="realContactShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" />
+        </filter>
+        <filter id="bowShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#020C28" floodOpacity="0.25" />
         </filter>
 
-        {/* Box Lid & Body Gradients (Royal Navy & Sapphire) */}
-        <linearGradient id="boxLidTop" x1="26" y1="38" x2="134" y2="92" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4A94FF" />
-          <stop offset="50%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#1D4ED8" />
-        </linearGradient>
-
-        <linearGradient id="boxLidLeft" x1="26" y1="65" x2="80" y2="101" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#1E40AF" />
-        </linearGradient>
-
-        <linearGradient id="boxLidRight" x1="80" y1="92" x2="134" y2="74" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1E40AF" />
-          <stop offset="100%" stopColor="#0F2D6B" />
-        </linearGradient>
-
-        <linearGradient id="boxBodyLeft" x1="32" y1="74" x2="80" y2="136" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1E40AF" />
-          <stop offset="100%" stopColor="#0B1E48" />
-        </linearGradient>
-
-        <linearGradient id="boxBodyRight" x1="80" y1="98" x2="128" y2="136" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#172554" />
-          <stop offset="100%" stopColor="#05102A" />
-        </linearGradient>
-
-        {/* Satin Gold Ribbon Gradients */}
-        <linearGradient id="goldRibbonTop1" x1="50" y1="46" x2="110" y2="81" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="35%" stopColor="#FFC73A" />
-          <stop offset="70%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-
-        <linearGradient id="goldRibbonTop2" x1="110" y1="46" x2="50" y2="81" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="35%" stopColor="#FFC73A" />
-          <stop offset="70%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-
-        <linearGradient id="goldRibbonLeft" x1="52" y1="84" x2="60" y2="126" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFD875" />
-          <stop offset="60%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#B45309" />
-        </linearGradient>
-
-        <linearGradient id="goldRibbonRight" x1="100" y1="84" x2="108" y2="126" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#F59E0B" />
-          <stop offset="60%" stopColor="#D97706" />
-          <stop offset="100%" stopColor="#78350F" />
-        </linearGradient>
-
-        {/* 3D Bow Gradients */}
-        <linearGradient id="bowLoopLeft" x1="40" y1="20" x2="80" y2="55" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="30%" stopColor="#FFD25E" />
-          <stop offset="75%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#B45309" />
-        </linearGradient>
-
-        <linearGradient id="bowLoopRight" x1="120" y1="20" x2="80" y2="55" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFBEB" />
-          <stop offset="30%" stopColor="#FFC73A" />
-          <stop offset="75%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#92400E" />
-        </linearGradient>
-
-        <radialGradient id="knotGoldGrad" cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stopColor="#FFFDF5" />
-          <stop offset="40%" stopColor="#FFD25E" />
-          <stop offset="85%" stopColor="#D97706" />
-          <stop offset="100%" stopColor="#92400E" />
+        {/* Box Lid Face Gradients (Realistic Radial Highlight on top-left) */}
+        <radialGradient id="boxLidTopReal" cx="42%" cy="45%" r="65%">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="35%" stopColor="#0284C7" />
+          <stop offset="75%" stopColor="#0369A1" />
+          <stop offset="100%" stopColor="#075985" />
         </radialGradient>
 
-        <linearGradient id="rewardCoinGrad" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="boxLidRimLeftReal" x1="24" y1="62" x2="75" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0284C7" />
+          <stop offset="60%" stopColor="#0369A1" />
+          <stop offset="100%" stopColor="#075985" />
+        </linearGradient>
+
+        <linearGradient id="boxLidRimRightReal" x1="75" y1="96" x2="126" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0369A1" />
+          <stop offset="60%" stopColor="#075985" />
+          <stop offset="100%" stopColor="#0C4A6E" />
+        </linearGradient>
+
+        {/* Box Body Wall Gradients */}
+        <linearGradient id="boxBodyLeftReal" x1="28" y1="72" x2="75" y2="132" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0369A1" />
+          <stop offset="45%" stopColor="#075985" />
+          <stop offset="100%" stopColor="#082F49" />
+        </linearGradient>
+
+        <linearGradient id="boxBodyRightReal" x1="75" y1="96" x2="122" y2="132" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#075985" />
+          <stop offset="60%" stopColor="#0C4A6E" />
+          <stop offset="100%" stopColor="#041F36" />
+        </linearGradient>
+
+        {/* Satin Gold Ribbon Gradients (Multi-Stop Specular Sheen) */}
+        <linearGradient id="ribbonGoldTop1" x1="48" y1="44" x2="102" y2="78" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FEF08A" />
-          <stop offset="50%" stopColor="#FFC73A" />
-          <stop offset="100%" stopColor="#D97706" />
+          <stop offset="25%" stopColor="#FDE047" />
+          <stop offset="50%" stopColor="#FFFBEB" />
+          <stop offset="75%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+
+        <linearGradient id="ribbonGoldTop2" x1="102" y1="44" x2="48" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="25%" stopColor="#FDE047" />
+          <stop offset="50%" stopColor="#FFFBEB" />
+          <stop offset="75%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+
+        <linearGradient id="ribbonBodyLeftReal" x1="48" y1="82" x2="57" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="40%" stopColor="#FFFBEB" />
+          <stop offset="70%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#A16207" />
+        </linearGradient>
+
+        <linearGradient id="ribbonBodyRightReal" x1="93" y1="82" x2="102" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#EAB308" />
+          <stop offset="50%" stopColor="#CA8A04" />
+          <stop offset="100%" stopColor="#854D0E" />
+        </linearGradient>
+
+        {/* Volumetric Bow Gradients */}
+        <linearGradient id="bowLoopLeftReal" x1="36" y1="18" x2="75" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="30%" stopColor="#FDE047" />
+          <stop offset="70%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#A16207" />
+        </linearGradient>
+
+        <linearGradient id="bowLoopRightReal" x1="114" y1="18" x2="75" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFBEB" />
+          <stop offset="30%" stopColor="#FDE047" />
+          <stop offset="70%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#854D0E" />
+        </linearGradient>
+
+        <radialGradient id="knotGoldReal" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stopColor="#FFFDF0" />
+          <stop offset="40%" stopColor="#FDE047" />
+          <stop offset="80%" stopColor="#CA8A04" />
+          <stop offset="100%" stopColor="#854D0E" />
+        </radialGradient>
+
+        <linearGradient id="coinGoldReal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FEF9C3" />
+          <stop offset="35%" stopColor="#FDE047" />
+          <stop offset="80%" stopColor="#EAB308" />
+          <stop offset="100%" stopColor="#CA8A04" />
         </linearGradient>
       </defs>
 
-      {/* Ground Ambient Shadow */}
-      <ellipse cx="80" cy="144" rx="52" ry="11" fill="rgba(2, 10, 32, 0.45)" filter="url(#giftShadow)" />
+      {/* 1. REALISTIC CONTACT & AMBIENT FLOOR SHADOWS */}
+      <ellipse cx="75" cy="138" rx="48" ry="10" fill="#E11D48" opacity="0.14" filter="url(#realFloorShadow)" />
+      <ellipse cx="75" cy="136" rx="36" ry="6" fill="#020817" opacity="0.32" filter="url(#realContactShadow)" />
 
-      {/* Box Body Behind Overhanging Lid */}
-      <polygon points="32,74 80,98 80,136 32,112" fill="url(#boxBodyLeft)" />
-      <polygon points="80,98 128,74 128,112 80,136" fill="url(#boxBodyRight)" />
+      {/* 2. BOX BODY (Underneath Overhanging Lid) */}
+      {/* Left Wall */}
+      <path d="M 28 72 L 75 96 L 75 130 C 75 131.5, 74 132, 73 131.5 L 30 110 C 28.5 109, 28 108, 28 106 Z" fill="url(#boxBodyLeftReal)" />
+      {/* Right Wall */}
+      <path d="M 75 96 L 122 72 C 122 72, 122 106, 122 106 C 122 108, 121.5 109, 120 110 L 77 131.5 C 76 132, 75 131.5, 75 130 Z" fill="url(#boxBodyRightReal)" />
 
-      {/* Vertical Ribbons on Body */}
-      <polygon points="52,84 60,88 60,126 52,122" fill="url(#goldRibbonLeft)" />
-      <polygon points="100,88 108,84 108,122 100,126" fill="url(#goldRibbonRight)" />
+      {/* Vertical Body Ribbons */}
+      <polygon points="48,82 56,86 56,122 48,118" fill="url(#ribbonBodyLeftReal)" />
+      <polygon points="94,86 102,82 102,118 94,122" fill="url(#ribbonBodyRightReal)" />
 
-      {/* Overhanging 3D Lid */}
-      <polygon points="80,38 134,65 80,92 26,65" fill="url(#boxLidTop)" filter="url(#dropGlow)" />
-      <polygon points="26,65 80,92 80,101 26,74" fill="url(#boxLidLeft)" />
-      <polygon points="80,92 134,65 134,74 80,101" fill="url(#boxLidRight)" />
+      {/* Contact shadow cast by lid onto body */}
+      <polygon points="28,72 75,96 122,72 122,76 75,100 28,76" fill="#020617" opacity="0.35" />
 
-      {/* Diagonal Ribbons on Lid Top */}
-      <polygon points="50,50 58,46 110,77 102,81" fill="url(#goldRibbonTop1)" />
-      <polygon points="110,50 102,46 50,77 58,81" fill="url(#goldRibbonTop2)" />
+      {/* 3. 3D OVERHANGING LID WITH ROUNDED BEVEL EDGES */}
+      {/* Left Lid Rim */}
+      <path d="M 24 62 L 75 88 L 75 97 L 24 71 Z" fill="url(#boxLidRimLeftReal)" />
+      {/* Right Lid Rim */}
+      <path d="M 75 88 L 126 62 L 126 71 L 75 97 Z" fill="url(#boxLidRimRightReal)" />
 
-      {/* Ribbon Continuing over the Lid Rim */}
-      <polygon points="50,77 58,81 58,90 50,86" fill="url(#goldRibbonLeft)" />
-      <polygon points="102,81 110,77 110,86 102,90" fill="url(#goldRibbonRight)" />
+      {/* Lid Rim Ribbons */}
+      <polygon points="46,73 54,77 54,87 46,83" fill="url(#ribbonBodyLeftReal)" />
+      <polygon points="96,77 104,73 104,83 96,87" fill="url(#ribbonBodyRightReal)" />
 
-      {/* Flowing Ribbon Tails */}
-      <path d="M 76 54 C 60 64, 46 68, 38 84 C 44 82, 56 74, 72 58 Z" fill="url(#goldRibbonLeft)" opacity="0.95" />
-      <path d="M 84 54 C 100 64, 114 68, 122 84 C 116 82, 104 74, 88 58 Z" fill="url(#goldRibbonRight)" opacity="0.95" />
+      {/* Top Lid Face with Curved Smooth Corners */}
+      <path d="M 73 34 C 74.2 33.3, 75.8 33.3, 77 34 L 124 59.5 C 125.5 60.3, 125.5 62.2, 124 63 L 77 88.5 C 75.8 89.2, 74.2 89.2, 73 88.5 L 26 63 C 24.5 62.2, 24.5 60.3, 26 59.5 Z" fill="url(#boxLidTopReal)" />
 
-      {/* 3D Bow Left Loop */}
-      <path d="M 80 48 C 50 16, 32 30, 58 54 C 70 60, 78 52, 80 48 Z" fill="url(#bowLoopLeft)" />
-      <path d="M 68 46 C 54 34, 46 38, 56 48 C 62 52, 68 48, 68 46 Z" fill="#92400E" opacity="0.55" />
+      {/* Specular Highlight along Lid Edge */}
+      <path d="M 26 59.5 L 75 85 L 124 59.5" stroke="#BAE6FD" strokeWidth="1.2" strokeLinecap="round" opacity="0.65" />
 
-      {/* 3D Bow Right Loop */}
-      <path d="M 80 48 C 110 16, 128 30, 102 54 C 90 60, 82 52, 80 48 Z" fill="url(#bowLoopRight)" />
-      <path d="M 92 46 C 106 34, 114 38, 104 48 C 98 52, 92 48, 92 46 Z" fill="#92400E" opacity="0.55" />
+      {/* Diagonal Ribbons on Top Lid */}
+      <polygon points="46,47 54,43 104,74 96,78" fill="url(#ribbonGoldTop1)" />
+      <polygon points="104,47 96,43 46,74 54,78" fill="url(#ribbonGoldTop2)" />
 
-      {/* Center Plump Knot with Highlight */}
-      <ellipse cx="80" cy="50" rx="9" ry="7" fill="url(#knotGoldGrad)" />
-      <path d="M 75 48 Q 80 44 85 48" stroke="#FFFBEB" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+      {/* Ribbon Crossing Drop Shadow on Lid */}
+      <polygon points="68,58 75,54 82,58 75,62" fill="#854D0E" opacity="0.3" />
 
-      {/* Floating £15 Reward Coin */}
-      <g transform="translate(122, 28) rotate(14)">
-        <circle cx="0" cy="0" r="14" fill="url(#rewardCoinGrad)" stroke="#FEF08A" strokeWidth="1.5" />
-        <circle cx="0" cy="0" r="11" fill="none" stroke="#D97706" strokeWidth="1" strokeDasharray="2.5 1.5" />
+      {/* 4. REALISTIC VOLUMETRIC FABRIC BOW */}
+      {/* Left Bow Loop */}
+      <g filter="url(#bowShadow)">
+        <path d="M 75 46 C 46 16, 28 28, 54 52 C 65 58, 73 50, 75 46 Z" fill="url(#bowLoopLeftReal)" />
+        {/* Inner loop deep shadow cavity */}
+        <path d="M 64 44 C 50 32, 42 36, 52 46 C 58 50, 64 46, 64 44 Z" fill="#78350F" opacity="0.75" />
+      </g>
+
+      {/* Right Bow Loop */}
+      <g filter="url(#bowShadow)">
+        <path d="M 75 46 C 104 16, 122 28, 96 52 C 85 58, 77 50, 75 46 Z" fill="url(#bowLoopRightReal)" />
+        {/* Inner loop deep shadow cavity */}
+        <path d="M 86 44 C 100 32, 108 36, 98 46 C 92 50, 86 46, 86 44 Z" fill="#78350F" opacity="0.75" />
+      </g>
+
+      {/* Natural Flowing Ribbon Tails with Inverted V-Notch Ends */}
+      <path d="M 72 52 C 58 62, 44 66, 36 82 C 40 80, 50 72, 68 56 Z" fill="url(#ribbonBodyLeftReal)" opacity="0.95" />
+      <path d="M 78 52 C 92 62, 106 66, 114 82 C 110 80, 100 72, 82 56 Z" fill="url(#ribbonBodyRightReal)" opacity="0.95" />
+
+      {/* Center Plump Bow Knot with Highlight */}
+      <g filter="url(#bowShadow)">
+        <ellipse cx="75" cy="48" rx="8.5" ry="6.5" fill="url(#knotGoldReal)" />
+        {/* Knot specular glint */}
+        <path d="M 70 46 Q 75 42 80 46" stroke="#FFFBEB" strokeWidth="1.8" strokeLinecap="round" opacity="0.9" />
+      </g>
+
+      {/* 5. FLOATING GLOSSY REWARD ELEMENTS */}
+      {/* Floating 3D £15 Golden Coin */}
+      <g transform="translate(116, 26) rotate(14)">
+        <circle cx="0" cy="0" r="14" fill="url(#coinGoldReal)" stroke="#FEF08A" strokeWidth="1.5" filter="url(#bowShadow)" />
+        <circle cx="0" cy="0" r="11" fill="none" stroke="#CA8A04" strokeWidth="1" strokeDasharray="2.5 1.5" />
         <text x="0" y="4.5" fill="#78350F" fontSize="10.5" fontWeight="900" textAnchor="middle" fontFamily="'Outfit', sans-serif">£15</text>
+        {/* Specular shine on coin */}
+        <path d="M -7 -7 Q -2 -11 4 -8" stroke="#FFFBEB" strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
       </g>
 
       {/* Floating 15% Off Badge */}
-      <g transform="translate(26, 40) rotate(-14)">
-        <rect x="-15" y="-9" width="30" height="18" rx="6" fill="#FFC73A" stroke="#FEF08A" strokeWidth="1.2" />
+      <g transform="translate(26, 38) rotate(-14)">
+        <rect x="-15" y="-9" width="30" height="18" rx="6" fill="#FDE047" stroke="#FEF08A" strokeWidth="1.2" filter="url(#bowShadow)" />
         <text x="0" y="4" fill="#071A45" fontSize="9" fontWeight="900" textAnchor="middle" fontFamily="'Outfit', sans-serif">15%</text>
       </g>
 
-      {/* Floating Sparkle Stars */}
-      <path d="M 80 12 Q 80 18 86 18 Q 80 18 80 24 Q 80 18 74 18 Q 80 18 80 12 Z" fill="#FFDF78" />
-      <path d="M 148 58 Q 148 62 152 62 Q 148 62 148 66 Q 148 62 144 62 Q 148 62 148 58 Z" fill="#FDE68A" />
-      <path d="M 14 86 Q 14 90 18 90 Q 14 90 14 94 Q 14 90 10 90 Q 14 90 14 86 Z" fill="#93C5FD" />
+      {/* Glowing Star Sparkles */}
+      <path d="M 75 10 Q 75 16 81 16 Q 75 16 75 22 Q 75 16 69 16 Q 75 16 75 10 Z" fill="#FDE047" />
+      <path d="M 138 52 Q 138 56 142 56 Q 138 56 138 60 Q 138 56 134 56 Q 138 56 138 52 Z" fill="#FDE047" />
+      <path d="M 12 78 Q 12 82 16 82 Q 12 82 12 86 Q 12 82 8 82 Q 12 82 12 78 Z" fill="#38BDF8" />
     </svg>
   );
 }
@@ -1394,51 +1437,31 @@ export default function DashboardPage() {
           {/* RIGHT COLUMN: Interactive Widgets Stack (Screenshot 2, 3, 4) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
             
-            {/* WIDGET 1: Refer a friend (Ultra-High Professional Card with 3D Gift Box) */}
+            {/* WIDGET 1: Refer a friend (Restored #FFF1F2 Card with Realistic 3D Gift Box) */}
             <div style={{
-              background: 'linear-gradient(135deg, #071A45 0%, #0C2866 50%, #123C91 100%)',
-              borderRadius: '24px',
-              padding: '1.75rem 1.85rem',
+              backgroundColor: '#FFF1F2',
+              borderRadius: '20px',
+              padding: '1.65rem 1.75rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '1.25rem',
               position: 'relative',
               overflow: 'hidden',
-              boxShadow: '0 12px 32px rgba(7, 26, 69, 0.22), 0 0 0 1px rgba(255, 199, 58, 0.22)',
-              border: '1px solid rgba(255, 255, 255, 0.14)'
+              border: '1.5px solid #FFE4E6',
+              boxShadow: '0 4px 16px rgba(225, 29, 72, 0.04)'
             }}>
-              {/* Soft Ambient Background Lighting Orbs */}
-              <div style={{
-                position: 'absolute',
-                right: '-25px',
-                top: '-25px',
-                width: '180px',
-                height: '180px',
-                background: 'radial-gradient(circle, rgba(255, 199, 58, 0.22) 0%, transparent 70%)',
-                pointerEvents: 'none'
-              }} />
-              <div style={{
-                position: 'absolute',
-                left: '-30px',
-                bottom: '-30px',
-                width: '150px',
-                height: '150px',
-                background: 'radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
-                pointerEvents: 'none'
-              }} />
-
               {/* Left Column: Text & Actions */}
-              <div style={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 2 }}>
-                {/* Exclusive VIP Reward Pill Badge */}
+              <div style={{ maxWidth: '255px', position: 'relative', zIndex: 2 }}>
+                {/* Exclusive Reward Pill Badge */}
                 <div style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: 'rgba(255, 199, 58, 0.15)',
-                  border: '1px solid rgba(255, 199, 58, 0.45)',
-                  color: '#FFC73A',
-                  padding: '3px 10px',
+                  gap: '5px',
+                  backgroundColor: '#FFE4E6',
+                  border: '1px solid #FECDD3',
+                  color: '#E11D48',
+                  padding: '3px 9px',
                   borderRadius: '9999px',
                   fontSize: '0.72rem',
                   fontWeight: 800,
@@ -1446,62 +1469,55 @@ export default function DashboardPage() {
                   textTransform: 'uppercase',
                   marginBottom: '0.65rem'
                 }}>
-                  <Sparkles size={11} color="#FFC73A" />
+                  <Sparkles size={11} color="#E11D48" />
                   <span>Give 15%, Get £15</span>
                 </div>
 
                 <h3 style={{
-                  fontSize: '1.38rem',
+                  fontSize: '1.3rem',
                   fontWeight: 900,
-                  color: '#ffffff',
-                  marginBottom: '0.35rem',
-                  fontFamily: "'Outfit', sans-serif",
-                  letterSpacing: '-0.02em'
+                  color: '#1E3A8A',
+                  marginBottom: '0.4rem',
+                  fontFamily: "'Outfit', sans-serif"
                 }}>
                   Refer a friend
                 </h3>
 
                 <p style={{
                   fontSize: '0.86rem',
-                  color: '#CBD5E1',
+                  color: '#334155',
                   lineHeight: 1.48,
                   margin: '0 0 1rem 0'
                 }}>
-                  Your friend gets <strong style={{ color: '#FFC73A' }}>15% off</strong> with <strong style={{ color: '#ffffff', letterSpacing: '0.03em' }}>{referralCode}</strong> — you earn <strong style={{ color: '#38BDF8' }}>£15.00</strong> on their first order!
+                  Your friend gets <strong style={{ color: '#0F172A' }}>15% off</strong> with <strong style={{ color: '#1E3A8A', backgroundColor: '#ffffff', padding: '2px 7px', borderRadius: '6px', border: '1px solid #FECDD3', letterSpacing: '0.04em' }}>{referralCode}</strong> — you earn <strong style={{ color: '#E11D48' }}>£15.00</strong> on their first order!
                 </p>
 
                 {/* Interactive Referral Code Box & Action Button */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                   <button
                     onClick={() => {
                       handleCopyReferral();
                       setIsInviteModalOpen(true);
                     }}
                     style={{
-                      background: 'linear-gradient(135deg, #FFC73A 0%, #F59E0B 100%)',
-                      color: '#071A45',
+                      backgroundColor: '#1E3A8A',
+                      color: '#ffffff',
                       border: 'none',
                       padding: '0.62rem 1.25rem',
-                      borderRadius: '10px',
+                      borderRadius: '8px',
                       fontWeight: 800,
                       fontSize: '0.86rem',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.45rem',
-                      boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)',
-                      transition: 'all 0.18s ease'
+                      transition: 'all 0.15s ease',
+                      boxShadow: '0 4px 14px rgba(30, 58, 138, 0.22)'
                     }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                      e.currentTarget.style.boxShadow = '0 6px 18px rgba(245, 158, 11, 0.45)';
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.transform = 'none';
-                      e.currentTarget.style.boxShadow = '0 4px 14px rgba(245, 158, 11, 0.35)';
-                    }}
+                    onMouseEnter={e => e.currentTarget.style.backgroundColor = '#1e40af'}
+                    onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1E3A8A'}
                   >
-                    <Share2 size={15} color="#071A45" />
+                    <Share2 size={14} color="#ffffff" />
                     <span>Invite friends</span>
                   </button>
 
@@ -1512,57 +1528,57 @@ export default function DashboardPage() {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '7px',
-                      backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                      border: '1.5px dashed rgba(255, 199, 58, 0.45)',
-                      padding: '0.52rem 0.85rem',
-                      borderRadius: '10px',
+                      gap: '6px',
+                      backgroundColor: '#ffffff',
+                      border: '1.5px dashed #FDA4AF',
+                      padding: '0.52rem 0.8rem',
+                      borderRadius: '8px',
                       cursor: 'pointer',
-                      transition: 'all 0.18s ease'
+                      transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={e => {
-                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.14)';
-                      e.currentTarget.style.borderColor = '#FFC73A';
+                      e.currentTarget.style.borderColor = '#E11D48';
+                      e.currentTarget.style.backgroundColor = '#FFF5F5';
                     }}
                     onMouseLeave={e => {
-                      e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
-                      e.currentTarget.style.borderColor = 'rgba(255, 199, 58, 0.45)';
+                      e.currentTarget.style.borderColor = '#FDA4AF';
+                      e.currentTarget.style.backgroundColor = '#ffffff';
                     }}
                   >
-                    <span style={{ color: '#94A3B8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>
+                    <span style={{ color: '#64748B', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>
                       Code:
                     </span>
-                    <span style={{ color: '#FFC73A', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.88rem', letterSpacing: '0.05em' }}>
+                    <span style={{ color: '#1E3A8A', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.86rem', letterSpacing: '0.04em' }}>
                       {referralCode}
                     </span>
                     {copiedReferral ? (
-                      <Check size={14} color="#10B981" />
+                      <Check size={13} color="#10B981" />
                     ) : (
-                      <Copy size={13} color="#CBD5E1" />
+                      <Copy size={13} color="#94A3B8" />
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: 3D Luxury Gift Box with Floating Rewards */}
+              {/* Right Column: Realistic 3D Gift Box */}
               <div
                 style={{
-                  width: '135px',
-                  height: '135px',
+                  width: '125px',
+                  height: '125px',
                   flexShrink: 0,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   position: 'relative',
                   zIndex: 2,
-                  transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  transition: 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)',
                   cursor: 'pointer'
                 }}
-                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px) scale(1.04)'}
+                onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px) scale(1.05)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'none'}
                 onClick={handleCopyReferral}
               >
-                <GiftBox3D />
+                <RealisticGiftBox3D size={125} />
               </div>
             </div>
 
