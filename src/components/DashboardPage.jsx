@@ -60,12 +60,14 @@ export default function DashboardPage() {
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [appliedPromo, setAppliedPromo] = useState(false);
 
-  // Dynamic Pack Theme Helper based on pack name/id
+  // Dynamic Pack Theme Helper based on pack name/id (100% matched with Flutter app assets)
   const getPackStyle = (packName = '') => {
     const n = (packName || '').toLowerCase();
     if (n.includes('trouser')) {
       return {
         gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+        iconImg: '/icons/dry cleaning.png',
+        assetImg: '/images/app_assets/price_dryclean.png',
         icon: <Layers size={20} color="#ffffff" />,
         saveColor: '#5b21b6',
         saveBg: '#f5f3ff'
@@ -74,6 +76,8 @@ export default function DashboardPage() {
     if (n.includes('suit')) {
       return {
         gradient: 'linear-gradient(135deg, #0A5A5E 0%, #0E7C7B 100%)',
+        iconImg: '/icons/dry cleaning.png',
+        assetImg: '/images/app_assets/price_dryclean.png',
         icon: <Briefcase size={20} color="#ffffff" />,
         saveColor: '#065f46',
         saveBg: '#ecfdf5'
@@ -82,6 +86,8 @@ export default function DashboardPage() {
     if (n.includes('duvet') || n.includes('bed')) {
       return {
         gradient: 'linear-gradient(135deg, #7A1FA2 0%, #A62C99 100%)',
+        iconImg: '/icons/Duvets & Bedding.png',
+        assetImg: '/images/app_assets/price_duvet.png',
         icon: <Sparkles size={20} color="#ffffff" />,
         saveColor: '#86198f',
         saveBg: '#fae8ff'
@@ -90,6 +96,8 @@ export default function DashboardPage() {
     if (n.includes('shirt')) {
       return {
         gradient: 'linear-gradient(135deg, #B33A0B 0%, #D1470D 100%)',
+        iconImg: '/icons/Laundry & Ironing.png',
+        assetImg: '/images/app_assets/price_laundry.png',
         icon: <Shirt size={20} color="#ffffff" />,
         saveColor: '#92400e',
         saveBg: '#fef3c7'
@@ -98,6 +106,8 @@ export default function DashboardPage() {
     if (n.includes('wash') || n.includes('iron')) {
       return {
         gradient: 'linear-gradient(135deg, #0A1F52 0%, #14409A 100%)',
+        iconImg: '/images/app_assets/price_wash.png',
+        assetImg: '/images/app_assets/price_wash.png',
         icon: <Package size={20} color="#ffffff" />,
         saveColor: '#065f46',
         saveBg: '#ecfdf5'
@@ -105,6 +115,8 @@ export default function DashboardPage() {
     }
     return {
       gradient: 'linear-gradient(135deg, #3B2DB5 0%, #5B3FE0 100%)',
+      iconImg: '/icons/dry cleaning.png',
+      assetImg: '/images/app_assets/price_dryclean.png',
       icon: <Layers size={20} color="#ffffff" />,
       saveColor: '#5b21b6',
       saveBg: '#f5f3ff'
@@ -129,6 +141,7 @@ export default function DashboardPage() {
     return index === bestIndex;
   };
 
+  // Category Theme Mapper (Exact 100% Match with Flutter App assets & colors)
   const getCategoryTheme = (name = '') => {
     const lower = (name || '').toLowerCase();
     if (lower.includes('dry clean')) {
@@ -137,7 +150,10 @@ export default function DashboardPage() {
         iconBg: '#FFF1F2',
         iconColor: '#E11D48',
         accentColor: '#FF7B86',
-        tag: 'From £1.45 · Per item'
+        tag: 'From £1.45 · Per item',
+        iconImg: '/icons/dry cleaning.png',
+        assetImg: '/images/app_assets/price_dryclean.png',
+        flag: 'POPULAR'
       };
     } else if (lower.includes('duvet') || lower.includes('bedding')) {
       return {
@@ -145,7 +161,10 @@ export default function DashboardPage() {
         iconBg: '#FEF9C3',
         iconColor: '#CA8A04',
         accentColor: '#FFCB4F',
-        tag: 'From £19.95 · Hygienic deep clean'
+        tag: 'From £19.95 · Hygienic deep clean',
+        iconImg: '/icons/Duvets & Bedding.png',
+        assetImg: '/images/app_assets/price_duvet.png',
+        flag: 'NEW'
       };
     } else if (lower.includes('household')) {
       return {
@@ -153,7 +172,9 @@ export default function DashboardPage() {
         iconBg: '#ECFDF5',
         iconColor: '#059669',
         accentColor: '#A6EB60',
-        tag: 'From £2.95 · Home care'
+        tag: 'From £2.95 · Home care',
+        iconImg: '/icons/Household Items.png',
+        assetImg: '/images/app_assets/price_household.png'
       };
     } else if (lower.includes('laundry') || lower.includes('ironing')) {
       return {
@@ -161,7 +182,9 @@ export default function DashboardPage() {
         iconBg: '#EFF6FF',
         iconColor: '#2563EB',
         accentColor: '#7BCBFB',
-        tag: 'From £1.95 · Everyday wash & press'
+        tag: 'From £1.95 · Everyday wash & press',
+        iconImg: '/icons/Laundry & Ironing.png',
+        assetImg: '/images/app_assets/price_laundry.png'
       };
     } else if (lower.includes('wash')) {
       return {
@@ -169,7 +192,10 @@ export default function DashboardPage() {
         iconBg: '#F3E8FF',
         iconColor: '#7C3AED',
         accentColor: '#B9A8FF',
-        tag: 'From £18.50 · Service wash by weight'
+        tag: 'From £18.50 · Service wash by weight',
+        iconImg: '/images/app_assets/price_wash.png',
+        assetImg: '/images/app_assets/price_wash.png',
+        flag: 'NEW'
       };
     }
     return {
@@ -177,149 +203,31 @@ export default function DashboardPage() {
       iconBg: '#EFF6FF',
       iconColor: '#1C61E4',
       accentColor: '#1C61E4',
-      tag: 'Official facility price'
+      tag: 'Official facility price',
+      iconImg: '/icons/dry cleaning.png',
+      assetImg: '/images/app_assets/price_dryclean.png'
     };
   };
 
-  const renderItemGarmentIcon = (itemName = '', categoryName = '', size = 20) => {
-    const n = (itemName || '').toLowerCase();
-    const c = (categoryName || '').toLowerCase();
+  // Garment & Category Icon Renderer matching authentic Flutter mobile app icons
+  const renderItemGarmentIcon = (itemName = '', categoryName = '', size = 26) => {
+    const catTheme = getCategoryTheme(categoryName || itemName);
+    const iconSrc = catTheme.iconImg || catTheme.assetImg;
 
-    // 1. Trousers / Jeans / Shorts
-    if (n.includes('trouser') || n.includes('jean') || n.includes('pant')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 3h12v3l-2 15h-3l-1-10-1 10H8L6 6V3z" />
-          <path d="M6 6h12" />
-        </svg>
-      );
-    }
-    if (n.includes('short')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 4h12v3l-1 9h-3.5l-1.5-6-1.5 6H7L6 7V4z" />
-        </svg>
-      );
-    }
-
-    // 2. Suit / Coat / Jacket / Blazer
-    if (n.includes('suit')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 4l5 3 3-4 3 4 5-3v16H4V4z" />
-          <path d="M12 3v9" />
-          <path d="M9 7l3 5 3-5" />
-          <path d="M10 16h4" />
-        </svg>
-      );
-    }
-    if (n.includes('coat') || n.includes('jacket')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 5l4 2 4-4 4 4 4-2v15H4V5z" />
-          <path d="M12 3v17" />
-          <path d="M8 7l4 5 4-5" />
-        </svg>
-      );
-    }
-
-    // 3. Dress / Skirt
-    if (n.includes('dress')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 3h6l2 5-3 3 4 10H6l4-10-3-3 2-5z" />
-          <path d="M10 7h4" />
-        </svg>
-      );
-    }
-    if (n.includes('skirt')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M8 4h8l4 16H4L8 4z" />
-          <path d="M8 8h8" />
-          <path d="M6 14h12" />
-        </svg>
-      );
-    }
-
-    // 4. Tie / Scarf
-    if (n.includes('tie')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 3h4l-1 4 2 8-3 6-3-6 2-8-1-4z" />
-        </svg>
-      );
-    }
-    if (n.includes('scarf')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 8c0-3 3-5 7-5s7 2 7 5-3 5-7 5H7" />
-          <path d="M7 13v8h4v-8" />
-          <path d="M14 13v5h4v-5" />
-        </svg>
-      );
-    }
-
-    // 5. Shirt / T-Shirt / Blouse
-    if (n.includes('shirt') || n.includes('blouse') || n.includes('polo')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
-        </svg>
-      );
-    }
-
-    // 6. Duvets, Bedding, HF, Sheets, Pillowcase
-    if (n.includes('duvet') || n.includes('hf') || n.includes('feather') || n.includes('bed') || n.includes('pillow')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2 4v16" />
-          <path d="M2 8h18a2 2 0 0 1 2 2v10" />
-          <path d="M2 17h20" />
-          <path d="M6 8v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
-        </svg>
-      );
-    }
-
-    // 7. Curtains, Blinds, Tablecloth, Napkins, Rug, Throw
-    if (n.includes('curtain') || n.includes('blind') || n.includes('voile')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <path d="M3 9h18" />
-          <path d="M3 15h18" />
-          <path d="M9 9v12" />
-          <path d="M15 9v12" />
-        </svg>
-      );
-    }
-    if (n.includes('rug') || n.includes('throw') || n.includes('tablecloth') || n.includes('towel') || n.includes('napkin')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="M7 5v14" />
-          <path d="M17 5v14" />
-          <path d="M3 10h18" />
-        </svg>
-      );
-    }
-
-    // 8. Wash / Bag wash / Service wash
-    if (n.includes('wash') || n.includes('bag') || n.includes('kg') || c.includes('wash')) {
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 3h12l2 6H4l2-6z" />
-          <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
-          <circle cx="12" cy="15" r="3" />
-        </svg>
-      );
-    }
-
-    // Default fallback
     return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
-      </svg>
+      <img
+        src={iconSrc}
+        alt={itemName || categoryName}
+        style={{
+          width: `${size}px`,
+          height: `${size}px`,
+          objectFit: 'contain'
+        }}
+        onError={(e) => {
+          e.target.onerror = null;
+          e.target.src = catTheme.assetImg;
+        }}
+      />
     );
   };
 
@@ -918,17 +826,30 @@ export default function DashboardPage() {
                           {/* Pack Header matching mobile app */}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.15rem' }}>
                             <div style={{
-                              width: '40px',
-                              height: '40px',
-                              borderRadius: '11px',
+                              width: '44px',
+                              height: '44px',
+                              borderRadius: '12px',
                               background: style.gradient,
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              boxShadow: '0 4px 10px rgba(0,0,0,0.12)',
-                              flexShrink: 0
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                              flexShrink: 0,
+                              padding: '6px'
                             }}>
-                              {style.icon}
+                              {style.iconImg ? (
+                                <img
+                                  src={style.iconImg}
+                                  alt={pack.name}
+                                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                  onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = style.assetImg;
+                                  }}
+                                />
+                              ) : (
+                                style.icon
+                              )}
                             </div>
                             <div>
                               <h3 style={{ fontSize: '1.18rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
@@ -1031,23 +952,51 @@ export default function DashboardPage() {
                           }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
                               <div style={{
-                                width: '42px',
-                                height: '42px',
-                                borderRadius: '12px',
+                                width: '52px',
+                                height: '52px',
+                                borderRadius: '15px',
                                 background: catTheme.gradient,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
-                                color: '#ffffff',
-                                flexShrink: 0
+                                boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                                flexShrink: 0,
+                                padding: '6px'
                               }}>
-                                {renderItemGarmentIcon(svc.name || svc.title, svc.name || svc.title, 22)}
+                                <img
+                                  src={catTheme.assetImg || catTheme.iconImg}
+                                  alt={svc.name || svc.title}
+                                  style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'contain',
+                                    filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.16))'
+                                  }}
+                                  onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = catTheme.iconImg;
+                                  }}
+                                />
                               </div>
                               <div>
-                                <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
-                                  {svc.name || svc.title}
-                                </h3>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', margin: 0, fontFamily: "'Outfit', sans-serif" }}>
+                                    {svc.name || svc.title}
+                                  </h3>
+                                  {catTheme.flag && (
+                                    <span style={{
+                                      backgroundColor: '#071A45',
+                                      color: '#FFD25E',
+                                      fontSize: '0.68rem',
+                                      fontWeight: 800,
+                                      padding: '2px 8px',
+                                      borderRadius: '999px',
+                                      letterSpacing: '0.04em'
+                                    }}>
+                                      {catTheme.flag}
+                                    </span>
+                                  )}
+                                </div>
                                 <p style={{ fontSize: '0.84rem', color: '#64748b', margin: '0.15rem 0 0 0' }}>
                                   {svc.description}
                                 </p>
@@ -1101,19 +1050,32 @@ export default function DashboardPage() {
                                 >
                                   {/* Left: Garment Icon + Name & Price */}
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: 0 }}>
-                                    {/* Garment Icon Squircle */}
+                                    {/* Garment Icon Squircle matching Mobile App */}
                                     <div style={{
-                                      width: '42px',
-                                      height: '42px',
-                                      borderRadius: '12px',
+                                      width: '46px',
+                                      height: '46px',
+                                      borderRadius: '13px',
                                       backgroundColor: catTheme.iconBg,
-                                      color: catTheme.iconColor,
                                       display: 'flex',
                                       alignItems: 'center',
                                       justifyContent: 'center',
-                                      flexShrink: 0
+                                      flexShrink: 0,
+                                      padding: '7px',
+                                      boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.04)'
                                     }}>
-                                      {renderItemGarmentIcon(itm.name, svc.name || svc.title, 20)}
+                                      <img
+                                        src={itm.icon || itm.iconPath || catTheme.iconImg || catTheme.assetImg}
+                                        alt={itm.name}
+                                        style={{
+                                          width: '100%',
+                                          height: '100%',
+                                          objectFit: 'contain'
+                                        }}
+                                        onError={(e) => {
+                                          e.target.onerror = null;
+                                          e.target.src = catTheme.assetImg;
+                                        }}
+                                      />
                                     </div>
 
                                     {/* Name and Price */}
@@ -1546,9 +1508,22 @@ export default function DashboardPage() {
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
-                          boxShadow: '0 4px 10px rgba(0,0,0,0.15)'
+                          boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
+                          padding: '6px'
                         }}>
-                          {style.icon}
+                          {style.iconImg ? (
+                            <img
+                              src={style.iconImg}
+                              alt={pack.name}
+                              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = style.assetImg;
+                              }}
+                            />
+                          ) : (
+                            style.icon
+                          )}
                         </div>
 
                         <div>
