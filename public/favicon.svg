@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <!-- Organic Pebble Shape Filter / Gradient -->
+    <linearGradient id="dcGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#065f46" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Organic Pebble/Blob Shape: 30% 70% 70% 30% / 30% 30% 70% 70% -->
+  <path 
+    d="M 30,5 C 70,5 95,30 95,70 C 95,95 70,95 30,95 C 5,95 5,70 5,30 C 5,5 30,5 30,5 Z" 
+    fill="url(#dcGreenGrad)" 
+    stroke="#4ade80" 
+    stroke-width="2.5"
+    stroke-opacity="0.4"
+  />
+
+  <!-- White "DC" + Red "+" Typography -->
+  <g transform="translate(50, 58)" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900">
+    <text x="-6" y="0" font-size="34" fill="#FFFFFF" letter-spacing="-2px">DC</text>
+    <text x="24" y="-2" font-size="28" fill="#EF4444">+</text>
+  </g>
+</svg>
