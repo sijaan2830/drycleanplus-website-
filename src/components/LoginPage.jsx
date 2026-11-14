@@ -38,6 +38,26 @@ export default function LoginPage() {
   const [activeCountry, setActiveCountry] = useState('United Kingdom');
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
 
+  // Helper to format friendly error messages
+  const getFriendlyAuthError = (err) => {
+    if (err.code === 'auth/unauthorized-domain') {
+      return `Domain Authorization Required: আপনার ডোমেইন (${window.location.hostname}) Firebase Console-এ অথোরাইজ করা নেই। Firebase Console > Authentication > Settings > Authorized domains-এ "${window.location.hostname}" অ্যাড করুন।`;
+    }
+    if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+      return 'Incorrect email or password. Please try again or click "Forgot password?".';
+    }
+    if (err.code === 'auth/user-not-found') {
+      return 'No account found with this email. Switch to "Create Account" above!';
+    }
+    if (err.code === 'auth/email-already-in-use') {
+      return 'An account with this email already exists. Switch to "Sign In" above.';
+    }
+    if (err.code === 'auth/weak-password') {
+      return 'Password should be at least 6 characters.';
+    }
+    return err.message || 'Authentication encountered an error. Please try again.';
+  };
+
   // Real Google Sign-In
   const handleGoogleLogin = async () => {
     try {
@@ -48,7 +68,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error("Google login error:", err);
       if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-        const message = err.message || 'Google Sign-In failed. Please try again.';
+        const message = getFriendlyAuthError(err);
         setAuthError(message);
         showToast(message, 'error');
       }
@@ -67,7 +87,7 @@ export default function LoginPage() {
     } catch (err) {
       console.error("Apple login error:", err);
       if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-        const message = err.message || 'Apple Sign-In failed. Please try again.';
+        const message = getFriendlyAuthError(err);
         setAuthError(message);
         showToast(message, 'error');
       }
@@ -105,16 +125,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       console.error("Email auth error:", err);
-      let msg = err.message || 'Authentication failed';
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        msg = 'Incorrect email or password. Please try again or click "Forgot password?".';
-      } else if (err.code === 'auth/user-not-found') {
-        msg = 'No account found with this email. Switch to "Create Account" above!';
-      } else if (err.code === 'auth/email-already-in-use') {
-        msg = 'An account with this email already exists. Switch to "Sign In" above.';
-      } else if (err.code === 'auth/weak-password') {
-        msg = 'Password should be at least 6 characters.';
-      }
+      const msg = getFriendlyAuthError(err);
       setAuthError(msg);
       showToast(msg, 'error');
     } finally {
