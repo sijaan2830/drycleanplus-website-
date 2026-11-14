@@ -200,7 +200,7 @@ export default function NoticeBanner() {
             }}
           >
             {/* Left: Indicator & Content */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: '280px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1, minWidth: 0, flexWrap: 'wrap' }}>
               
               {/* Glowing Pulse Dot + Badge */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
@@ -272,8 +272,8 @@ export default function NoticeBanner() {
               )}
 
               {/* Message Headline & Pop-up Opener */}
-              <div style={{ fontSize: '0.84rem', color: theme.text, lineHeight: 1.4, flex: 1 }}>
-                <strong style={{ fontWeight: 800, marginRight: '6px' }}>{notice.title}:</strong>
+              <div className="notice-banner-text-box" style={{ fontSize: '0.84rem', color: theme.text, lineHeight: 1.4, flex: 1, minWidth: '180px' }}>
+                <strong className="notice-banner-title" style={{ fontWeight: 800, marginRight: '6px' }}>{notice.title}:</strong>
                 <span>
                   {notice.message && notice.message.length > 90 
                     ? `${notice.message.slice(0, 90)}...` 
@@ -292,7 +292,8 @@ export default function NoticeBanner() {
                     textDecoration: 'underline',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '2px'
+                    gap: '2px',
+                    padding: '2px 0'
                   }}
                 >
                   <span>View Details</span>
@@ -353,53 +354,45 @@ export default function NoticeBanner() {
       {/* ─── 2. WELCOME NOTICE POP-UP MODAL (HIGH VISIBILITY) ─────────────── */}
       {isPopupOpen && (
         <div 
-          className="modal-overlay" 
+          className="notice-popup-overlay" 
           onClick={handleClosePopup}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.65)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.25rem',
-            zIndex: 9999,
-            animation: 'fadeIn 0.25s ease'
-          }}
         >
           <div 
             className="notice-popup-card"
             onClick={e => e.stopPropagation()}
             style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '24px',
-              maxWidth: '560px',
-              width: '100%',
-              padding: '2rem 2.25rem',
-              boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.35)',
-              position: 'relative',
-              borderTop: `6px solid ${theme.accent}`,
-              animation: 'scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+              borderTop: `6px solid ${theme.accent}`
             }}
           >
+            {/* Mobile Bottom-sheet Pull Indicator */}
+            <div className="notice-mobile-drag-handle" style={{
+              display: 'none',
+              width: '42px',
+              height: '5px',
+              backgroundColor: '#cbd5e1',
+              borderRadius: '9999px',
+              margin: '0 auto 12px auto'
+            }} />
+
             {/* Top Close Button */}
             <button
               onClick={handleClosePopup}
               style={{
                 position: 'absolute',
-                top: '1.25rem',
-                right: '1.25rem',
+                top: '1rem',
+                right: '1rem',
                 background: '#f1f5f9',
                 border: 'none',
                 color: '#64748b',
                 cursor: 'pointer',
-                padding: '6px',
+                width: '36px',
+                height: '36px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                transition: 'all 0.15s ease'
+                transition: 'all 0.15s ease',
+                zIndex: 10
               }}
               onMouseEnter={e => {
                 e.currentTarget.style.backgroundColor = '#e2e8f0';
@@ -415,14 +408,14 @@ export default function NoticeBanner() {
             </button>
 
             {/* Header: DrycleanPlus Logo with Plus Icon */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
-              <div style={{ transform: 'scale(1.05)', transformOrigin: 'left center' }}>
-                <DrycleanPlusLogo size="md" />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', paddingRight: '2.5rem' }}>
+              <div style={{ transformOrigin: 'left center' }}>
+                <DrycleanPlusLogo size="sm" />
               </div>
             </div>
 
             {/* Status Type Badge with Glowing Pulse */}
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '0.85rem' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '0.75rem' }}>
               <span style={{
                 width: '8px',
                 height: '8px',
@@ -441,7 +434,7 @@ export default function NoticeBanner() {
                 border: `1px solid ${theme.badgeBorder}`,
                 borderRadius: '9999px',
                 padding: '0.2rem 0.75rem',
-                fontSize: '0.76rem',
+                fontSize: '0.74rem',
                 fontWeight: 800,
                 letterSpacing: '0.04em'
               }}>
@@ -452,10 +445,10 @@ export default function NoticeBanner() {
 
             {/* Big Notice Title */}
             <h3 style={{
-              fontSize: '1.4rem',
+              fontSize: 'clamp(1.15rem, 4.5vw, 1.4rem)',
               fontWeight: 900,
               color: '#0f172a',
-              margin: '0 0 0.85rem 0',
+              margin: '0 0 0.75rem 0',
               lineHeight: 1.3,
               fontFamily: "'Outfit', sans-serif"
             }}>
@@ -464,7 +457,7 @@ export default function NoticeBanner() {
 
             {/* Two Pills: Delay & Affected Area */}
             {(notice.estimatedDelay || notice.affectedArea) && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '1rem' }}>
                 {notice.estimatedDelay && (
                   <div style={{
                     display: 'inline-flex',
@@ -473,12 +466,12 @@ export default function NoticeBanner() {
                     backgroundColor: theme.bg,
                     color: theme.text,
                     border: `1px solid ${theme.border}`,
-                    borderRadius: '10px',
-                    padding: '0.4rem 0.85rem',
-                    fontSize: '0.82rem',
+                    borderRadius: '8px',
+                    padding: '0.35rem 0.75rem',
+                    fontSize: '0.78rem',
                     fontWeight: 800
                   }}>
-                    <Clock size={14} />
+                    <Clock size={13} />
                     <span>Estimated Delay: {notice.estimatedDelay}</span>
                   </div>
                 )}
@@ -490,12 +483,12 @@ export default function NoticeBanner() {
                     backgroundColor: '#f8fafc',
                     color: '#334155',
                     border: '1px solid #e2e8f0',
-                    borderRadius: '10px',
-                    padding: '0.4rem 0.85rem',
-                    fontSize: '0.82rem',
+                    borderRadius: '8px',
+                    padding: '0.35rem 0.75rem',
+                    fontSize: '0.78rem',
                     fontWeight: 700
                   }}>
-                    <MapPin size={14} color="#64748b" />
+                    <MapPin size={13} color="#64748b" />
                     <span>Affected: {notice.affectedArea}</span>
                   </div>
                 )}
@@ -507,11 +500,11 @@ export default function NoticeBanner() {
               backgroundColor: '#f8fafc',
               border: '1px solid #e2e8f0',
               borderRadius: '14px',
-              padding: '1.1rem 1.25rem',
-              marginBottom: '1.25rem'
+              padding: '0.95rem 1.15rem',
+              marginBottom: '1rem'
             }}>
               <p style={{
-                fontSize: '0.92rem',
+                fontSize: '0.88rem',
                 color: '#334155',
                 lineHeight: 1.6,
                 margin: 0,
@@ -526,15 +519,15 @@ export default function NoticeBanner() {
             <div style={{
               display: 'flex',
               alignItems: 'flex-start',
-              gap: '0.75rem',
+              gap: '0.65rem',
               backgroundColor: '#ecfdf5',
               border: '1px solid #a7f3d0',
               borderRadius: '12px',
-              padding: '0.85rem 1rem',
-              marginBottom: '1.5rem'
+              padding: '0.75rem 0.9rem',
+              marginBottom: '1.25rem'
             }}>
-              <Truck size={18} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
-              <p style={{ fontSize: '0.8rem', color: '#065f46', lineHeight: 1.45, margin: 0, fontWeight: 600 }}>
+              <Truck size={17} color="#059669" style={{ flexShrink: 0, marginTop: '2px' }} />
+              <p style={{ fontSize: '0.78rem', color: '#065f46', lineHeight: 1.45, margin: 0, fontWeight: 600 }}>
                 <strong>Zero Worry:</strong> All scheduled items remain in guaranteed master care. Your driver will SMS / call you prior to arrival at your doorstep.
               </p>
             </div>
@@ -548,10 +541,11 @@ export default function NoticeBanner() {
                   background: 'linear-gradient(135deg, #1C61E4 0%, #1245B5 100%)',
                   color: '#ffffff',
                   border: 'none',
-                  padding: '0.88rem 1.5rem',
-                  borderRadius: '12px',
+                  minHeight: '48px',
+                  padding: '0.85rem 1.25rem',
+                  borderRadius: '14px',
                   fontWeight: 800,
-                  fontSize: '0.96rem',
+                  fontSize: '0.94rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -565,13 +559,28 @@ export default function NoticeBanner() {
                 <CheckCircle2 size={18} />
               </button>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.25rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#64748b', cursor: 'pointer' }}>
+              <div style={{ 
+                display: 'flex', 
+                flexWrap: 'wrap', 
+                alignItems: 'center', 
+                justifyContent: 'space-between', 
+                gap: '0.65rem',
+                marginTop: '0.35rem' 
+              }}>
+                <label style={{ 
+                  display: 'inline-flex', 
+                  alignItems: 'center', 
+                  gap: '6px', 
+                  fontSize: '0.78rem', 
+                  color: '#64748b', 
+                  cursor: 'pointer',
+                  userSelect: 'none'
+                }}>
                   <input 
                     type="checkbox" 
                     checked={dontShowAgain} 
                     onChange={e => setDontShowAgain(e.target.checked)}
-                    style={{ accentColor: '#1C61E4', cursor: 'pointer' }}
+                    style={{ width: '15px', height: '15px', accentColor: '#1C61E4', cursor: 'pointer' }}
                   />
                   <span>Don't show this alert again today</span>
                 </label>
@@ -586,10 +595,11 @@ export default function NoticeBanner() {
                     background: 'none',
                     border: 'none',
                     color: '#1C61E4',
-                    fontWeight: 700,
+                    fontWeight: 800,
                     fontSize: '0.8rem',
                     cursor: 'pointer',
-                    textDecoration: 'underline'
+                    textDecoration: 'underline',
+                    padding: '4px 0'
                   }}
                 >
                   Track Existing Order
