@@ -17,7 +17,6 @@ import EcoCleaningSection from './components/EcoCleaningSection';
 import PerfectForSection from './components/PerfectForSection';
 import CoverageChecker from './components/CoverageChecker';
 import CommercialSection from './components/CommercialSection';
-import AppDownloadSection from './components/AppDownloadSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import FaqSection from './components/FaqSection';
 import AboutBannerSection from './components/AboutBannerSection';
@@ -117,7 +116,6 @@ function AppContent() {
             <EcoCleaningSection />
             <PerfectForSection />
             <CoverageChecker />
-            <AppDownloadSection />
             <CommercialSection />
             <FaqSection />
             <AboutBannerSection />

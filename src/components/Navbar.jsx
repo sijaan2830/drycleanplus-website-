@@ -99,8 +99,8 @@ export default function Navbar() {
             {/* Right: Download App & Support */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.15rem', fontSize: '0.78rem' }} className="top-banner-right">
               <a 
-                href="#app-download" 
-                onClick={(e) => { e.preventDefault(); handleSectionNav('#app-download'); }}
+                href="#faq" 
+                onClick={(e) => { e.preventDefault(); handleSectionNav('#faq'); }}
                 style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#ffffff', opacity: 0.95 }}
                 onMouseEnter={e => e.currentTarget.style.opacity = '1'}
                 onMouseLeave={e => e.currentTarget.style.opacity = '0.95'}

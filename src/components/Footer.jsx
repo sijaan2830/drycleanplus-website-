@@ -233,7 +233,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#app-download" style={{ color: '#94a3b8', textDecoration: 'none', transition: 'color 0.15s' }} onMouseEnter={e => e.target.style.color = '#ffffff'} onMouseLeave={e => e.target.style.color = '#94a3b8'}>
+                <a href="#faq" style={{ color: '#94a3b8', textDecoration: 'none', transition: 'color 0.15s' }} onMouseEnter={e => e.target.style.color = '#ffffff'} onMouseLeave={e => e.target.style.color = '#94a3b8'}>
                   Mobile App
                 </a>
               </li>
