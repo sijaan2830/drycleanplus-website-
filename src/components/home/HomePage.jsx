@@ -214,10 +214,34 @@ export default function HomePage() {
         <div className="hm-c hm-app">
           <div><h2 className="hm-lg">Get laundry done on the go</h2><p className="hm-muted">Book, track and reorder from the DryClean Plus app on iOS and Android.</p></div>
           <div className="hm-app-r">
-            <img className="hm-qr" src="/images/qr_app_store.svg" alt="QR code to download the DryClean Plus app" loading="lazy" />
+            <a 
+              href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              aria-label="Download the DryClean Plus app on the App Store"
+              style={{ display: 'inline-block', lineHeight: 0 }}
+            >
+              <img className="hm-qr" src="/images/qr_app_store.svg" alt="QR code to download the DryClean Plus app" loading="lazy" />
+            </a>
             <div className="hm-stores">
-              <a href="#" onClick={(e) => e.preventDefault()} aria-label="Download on the App Store"><FaApple size={24} /><span><small>Download on the</small>App Store</span></a>
-              <a href="#" onClick={(e) => e.preventDefault()} aria-label="Get it on Google Play"><FaGooglePlay size={20} /><span><small>GET IT ON</small>Google Play</span></a>
+              <a 
+                href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                aria-label="Download on the App Store"
+              >
+                <FaApple size={24} />
+                <span><small>Download on the</small>App Store</span>
+              </a>
+              <a 
+                href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                aria-label="Get it on Google Play"
+              >
+                <FaGooglePlay size={20} />
+                <span><small>GET IT ON</small>Google Play</span>
+              </a>
             </div>
           </div>
         </div>

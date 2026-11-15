@@ -19,8 +19,26 @@ const PROMOS = [
 export function StoreBadges({ dark = true }) {
   return (
     <div className="store-badges">
-      <a className="store-badge" href="#" onClick={(e) => e.preventDefault()} aria-label="Download on the App Store"><FaApple size={24} /><span><small>Download on the</small><span>App Store</span></span></a>
-      <a className="store-badge" href="#" onClick={(e) => e.preventDefault()} aria-label="Get it on Google Play"><FaGooglePlay size={20} /><span><small>GET IT ON</small><span>Google Play</span></span></a>
+      <a 
+        className="store-badge" 
+        href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        aria-label="Download on the App Store"
+      >
+        <FaApple size={24} />
+        <span><small>Download on the</small><span>App Store</span></span>
+      </a>
+      <a 
+        className="store-badge" 
+        href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        aria-label="Get it on Google Play"
+      >
+        <FaGooglePlay size={20} />
+        <span><small>GET IT ON</small><span>Google Play</span></span>
+      </a>
     </div>
   );
 }
@@ -96,7 +114,16 @@ export default function DashboardHome() {
 
         <div className="dh-app">
           <div className="tx"><b><i>DC</i>DryClean Plus is easier in the app.</b><p>Quick ordering. Live driver updates.</p><StoreBadges /></div>
-          <div className="qr"><img alt="Scan to download the DryClean Plus app" src="/images/qr_app_store.svg" /></div>
+          <a 
+            href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="qr" 
+            title="Download the DryClean Plus app"
+            style={{ display: 'block', textDecoration: 'none' }}
+          >
+            <img alt="Scan to download the DryClean Plus app" src="/images/qr_app_store.svg" />
+          </a>
         </div>
       </aside>
     </div></div>
