@@ -1,8 +1,25 @@
 import React from 'react';
 import DCIcon from './DCIcon';
 
-export const DrycleanPlusLogo = ({ size = 'md', isDark = false, className = '' }) => {
+export const DrycleanPlusLogo = ({ size = 'md', isDark = false, className = '', iconOnly = false }) => {
   const iconSize = size === 'lg' ? 44 : size === 'sm' ? 28 : 36;
+
+  if (iconOnly) {
+    return (
+      <div
+        className={className}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          userSelect: 'none',
+          textDecoration: 'none',
+          flexShrink: 0
+        }}
+      >
+        <DCIcon size={iconSize} isDark={isDark} />
+      </div>
+    );
+  }
 
   return (
     <div

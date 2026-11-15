@@ -279,7 +279,8 @@ export async function createWebsiteOrder({
   preferences,
   specialNotes,
   totalPrice,
-  userId = 'website_guest'
+  userId = 'website_guest',
+  extra = {}
 }) {
   // 1. Generate Order ID from atomic Firestore counter
   const orderId = await generateOrderId();
@@ -324,12 +325,26 @@ export async function createWebsiteOrder({
   // 5. Structure payload to match Flutter app & Admin Panel schema
   const finalAmount = quickBagMode ? 0 : (Number(totalPrice) || 0);
 
-  const addressObj = {
+  const addressObj = extra.address || {
     line1: formData.address || '',
     line2: '',
     city: formData.city || 'London',
     postalCode: formData.postcode || '',
     isDefault: true
+  };
+
+  // Booking-flow details shared with the driver / facility / admin apps
+  const flowDetails = {
+    customerType: extra.customerType || 'individual',
+    companyName: extra.companyName || '',
+    taxNumber: extra.taxNumber || '',
+    collectionHandoff: extra.collectionHandoff || '',
+    deliveryHandoff: extra.deliveryHandoff || '',
+    repeatOrder: extra.repeatOrder || '',
+    tipAmount: Number(extra.tipAmount) || 0,
+    promoCode: extra.promoCode || '',
+    discountAmount: Number(extra.discountAmount) || 0,
+    vipInterest: !!extra.vipInterest
   };
 
   const effectiveUserId = userId && userId !== 'guest' ? userId : 'website_guest';
@@ -344,6 +359,9 @@ export async function createWebsiteOrder({
     paymentMethod: formData.paymentMethod || 'card',
     paymentStatus: 'pay_on_delivery',
     source: 'website',
+    tipAmount: flowDetails.tipAmount,
+    promoCode: flowDetails.promoCode,
+    repeatOrder: flowDetails.repeatOrder,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     bookingData: {
@@ -364,12 +382,10 @@ export async function createWebsiteOrder({
       acceptedTerms: true,
       bookingReference: orderId,
       status: 'pending',
-      customerType: 'individual',
-      companyName: '',
+      ...flowDetails,
       paymentMethod: formData.paymentMethod || 'card',
       paymentStatus: 'pay_on_delivery',
       totalPrice: finalAmount,
-      discountAmount: 0,
       source: 'website'
     }
   };

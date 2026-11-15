@@ -220,29 +220,22 @@ export default function ReferralCard() {
   };
 
   return (
-    <section className="dc-ref" aria-label="Refer a friend">
-      <div className="dc-ref-top">
+    <section className="rf" aria-label="Refer a friend">
+      <div className="rf-top">
         <div>
-          <span className="dc-pill" style={{ background: '#fff', color: '#E11D48', border: '1px solid #FECDD3', display: 'inline-flex', alignItems: 'center', gap: 5 }}><Sparkles size={12} />Give 15%, Get £15</span>
+          <span className="rf-pill"><Sparkles size={12} />Give 15% · Get £15</span>
           <h3>Refer a friend</h3>
-          <p>Your friend gets <b style={{ color: '#0f172a' }}>15% off</b> with <b style={{ color: '#1E3A8A' }}>{code}</b> — you earn <b style={{ color: '#E11D48' }}>£15.00</b> on their first order!</p>
+          <p>Your friend gets <b>15% off</b> with <b className="g">{code}</b> — you earn <b>£15.00</b> credit on their first order.</p>
         </div>
-        <div className="dc-ref-art"><GiftBox3D size={128} /></div>
+        <div className="rf-art"><GiftBox3D size={132} /></div>
       </div>
-
-      <div className="dc-ref-steps">
-        {[[Share2, 'Share your code'], [ShoppingBag, 'Friend gets 15% off'], [Wallet, 'You earn £15']].map(([I, t], i) => (
-          <div key={t}><i><I size={15} color="#E11D48" /></i>{i + 1}. {t}</div>))}
-      </div>
-
-      <div className="dc-ref-code" role="button" tabIndex={0} onClick={copy} onKeyDown={(e) => e.key === 'Enter' && copy()} title="Tap to copy your referral code">
-        <div><small>YOUR REFERRAL CODE</small><b>{code}</b></div>
-        <span className="dc-btn" style={{ padding: '.5rem .9rem', background: copied ? '#059669' : undefined }}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Copied' : 'Copy'}</span>
-      </div>
-
-      <div className="dc-ref-actions">
-        <button className="dc-btn" style={{ background: 'linear-gradient(135deg,#1E3A8A,#1245B5)' }} onClick={share}><Share2 size={16} />Invite friends</button>
-        <a className="dc-btn" style={{ background: 'linear-gradient(135deg,#22c55e,#16a34a)', textDecoration: 'none', boxShadow: '0 6px 16px rgba(22,163,74,.3)' }} href={`https://wa.me/?text=${encodeURIComponent(`${msg} ${origin}`)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} />WhatsApp</a>
+      <div className="rf-actions">
+        <button className="rf-invite" onClick={share}><Share2 size={16} />Invite friends</button>
+        <div className="rf-code" role="button" tabIndex={0} onClick={copy} onKeyDown={(e) => e.key === 'Enter' && copy()} title="Tap to copy your referral code">
+          <div><small>YOUR CODE</small><b>{code}</b></div>
+          <span className={`rf-copy ${copied ? 'ok' : ''}`}>{copied ? <Check size={15} /> : <Copy size={15} />}</span>
+        </div>
+        <a className="rf-wa" href={`https://wa.me/?text=${encodeURIComponent(`${msg} ${origin}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><MessageCircle size={17} />WhatsApp</a>
       </div>
     </section>
   );

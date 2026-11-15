@@ -1,99 +1,66 @@
-import React, { useState } from 'react';
-import { Menu, X, Home, Package, MapPin, Tag, RotateCcw, Crown, Gift, Percent, HelpCircle, Phone, LogOut, Plus, ShoppingBag } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Home, Package, MapPin, Tag, RotateCcw, Crown, Gift, Percent, HelpCircle, Phone, LogOut, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
 
 const NAV = [
-  ['dashboard', 'Home', Home], ['my-orders', 'My orders', Package], ['track-order', 'Track order', MapPin],
+  ['dashboard', 'My orders', Home], ['my-orders', 'Order history', Package], ['track-order', 'Track order', MapPin],
   ['pricing', 'Prices & services', Tag], ['repeat-orders', 'Repeat orders', RotateCcw], ['prepaid-packs', 'Prepaid packs', Gift],
-  ['promotions', 'Promotions & vouchers', Percent], ['vip', 'VIP club', Crown], ['help', 'Help & FAQs', HelpCircle], ['support', 'Driver support', Phone],
+  ['promotions', 'Promotions & vouchers', Percent], ['vip', 'DrycleanPlus+', Crown], ['help', 'Help & FAQs', HelpCircle], ['support', 'Driver support', Phone],
 ];
-const GROUPS = [['Overview', 0, 3], ['Shop', 3, 6], ['Rewards', 6, 8], ['Support', 8, 10]];
-const TITLES = {
-  dashboard: 'Dashboard', 'my-orders': 'My orders', 'repeat-orders': 'Repeat orders', 'track-order': 'Track order', 'new-order': 'New order',
-  pricing: 'Prices & services', 'services-directory': 'Prices & services', 'prepaid-packs': 'Prepaid packs', 'how-it-works': 'How it works',
-  promotions: 'Promotions & vouchers', vip: 'VIP club', help: 'Help & FAQs', support: 'Driver support',
-};
 
-export const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 export const initialsOf = (n = '') => n.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'DC';
-
 export function Avatar({ user, size = 42 }) {
   const name = user?.displayName || user?.name || '';
-  return (
-    <span className="dc-ava" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">
-      {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : initialsOf(name)}
-    </span>
-  );
+  return <span className="dc-ava" style={{ width: size, height: size, fontSize: size * 0.36 }} aria-hidden="true">{user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : initialsOf(name)}</span>;
 }
 
-// Desktop: sidebar + top bar. Mobile: compact header + bottom tab bar with a centre "+" button.
+// Laundryheap-style shell: simple header (logo · Place order · Prices & Services · Menu) + slide-out menu.
+// Mobile keeps a bottom tab bar with a centre "+" for ordering.
 export default function PortalShell({ children }) {
   const { currentPage, navigateTo, logoutUser, openBookingWizard, user, totalItemCount, setIsCartOpen } = useCart();
   const [open, setOpen] = useState(false);
   const go = (p) => { setOpen(false); navigateTo(p); };
   const isOn = (p) => currentPage === p || (p === 'dashboard' && !NAV.some((n) => n[0] === currentPage));
   const name = user?.displayName || user?.name || 'Welcome';
-  const first = name.split(' ')[0];
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const Bag = ({ className = 'dc-icon-btn' }) => (
-    <button className={className} onClick={() => setIsCartOpen(true)} aria-label={`Basket, ${totalItemCount} items`}>
-      <ShoppingBag size={19} />{totalItemCount > 0 && <em>{totalItemCount}</em>}
-    </button>
-  );
+
+  // Prevent double scrollbars: lock main website scroll when slide bar is open
+  useEffect(() => {
+    if (open) {
+      const prevBodyOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => {
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }
+  }, [open]);
 
   return (
-    <div className="dc-page dc-has-nav dc-shell">
-      {/* ===== Desktop sidebar ===== */}
-      <aside className="dc-side" aria-label="Portal navigation">
-        <a href="#" className="dc-side-logo" onClick={(e) => { e.preventDefault(); go('dashboard'); }}><DrycleanPlusLogo size="md" /></a>
-        {GROUPS.map(([label, a, b]) => (
-          <React.Fragment key={label}>
-            <div className="dc-side-lbl">{label}</div>
-            {NAV.slice(a, b).map(([p, l, I]) => <button key={p} className={`dc-nav ${isOn(p) ? 'on' : ''}`} onClick={() => go(p)}><I size={19} />{l}</button>)}
-          </React.Fragment>
-        ))}
-        <div className="dc-side-cta">
-          <b>Need a collection?</b>
-          <p>Book in 60 seconds. Eco-clean, back in 24h.</p>
-          <button className="dc-btn" onClick={() => openBookingWizard()}><Plus size={16} />Place order</button>
-        </div>
-        <div className="dc-user">
-          <Avatar user={user} size={40} />
-          <div><b>{name}</b><small>{user?.email}</small></div>
-          <button onClick={logoutUser} aria-label="Log out" title="Log out"><LogOut size={18} /></button>
-        </div>
-      </aside>
-
-      <div className="dc-main">
-        {/* ===== Desktop top bar ===== */}
-        <div className="dc-bar">
-          <div>
-            <h1>{isOn('dashboard') ? `${greeting()}, ${first} 👋` : TITLES[currentPage] || 'Dashboard'}</h1>
-            <p>{isOn('dashboard') ? today : 'DryClean Plus customer portal'}</p>
-          </div>
-          <div className="dc-bar-r">
-            <Bag />
-            <button className="dc-btn" onClick={() => openBookingWizard()}><Plus size={16} />Place order</button>
-            <Avatar user={user} />
+    <div className="dc-page">
+      <header className="dc-hdr">
+        <div className="dc-hdr-in">
+          <a href="#" className="dc-hdr-logo" onClick={(e) => { e.preventDefault(); go('dashboard'); }}><DrycleanPlusLogo size="md" /></a>
+          <div className="dc-hdr-r">
+            <button className="dc-hbtn gold" onClick={() => openBookingWizard()}>Place order</button>
+            <button className="dc-hbtn line dc-hide-sm" onClick={() => go('pricing')}><Tag size={20} />Prices & Services</button>
+            {totalItemCount > 0 && <button className="dc-hbtn line dc-bagbtn" onClick={() => setIsCartOpen(true)} aria-label={`Basket, ${totalItemCount} items`}><ShoppingBag size={20} /><em>{totalItemCount}</em></button>}
+            <button className="dc-hbtn line" onClick={() => setOpen(true)} aria-label="Menu"><Menu size={22} /><span className="dc-hide-sm">Menu</span></button>
           </div>
         </div>
+      </header>
 
-        {/* ===== Mobile header ===== */}
-        <header className="dc-top"><div>
-          <div className="dc-top-who" onClick={() => go('dashboard')} role="button" tabIndex={0}>
-            <Avatar user={user} size={40} />
-            <div><small>{greeting()}</small><b>{isOn('dashboard') ? first : TITLES[currentPage] || first}</b></div>
-          </div>
-          <div style={{ display: 'flex', gap: '.5rem' }}>
-            <Bag />
-            <button className="dc-icon-btn" onClick={() => setOpen(true)} aria-label="Menu"><Menu size={19} /></button>
-          </div>
-        </div></header>
-
-        {/* ===== Slide-out menu (mobile / tablet) ===== */}
-        {open && <><div className="dc-scrim" onClick={() => setOpen(false)} />
-          <aside className="dc-drawer">
+      {open && (
+        <>
+          <div className="dc-scrim" onClick={() => setOpen(false)} />
+          <aside className="dc-drawer" aria-label="Navigation menu">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '.2rem .2rem 1rem' }}>
               <div style={{ display: 'flex', gap: '.7rem', alignItems: 'center', minWidth: 0 }}>
                 <Avatar user={user} size={44} />
@@ -101,26 +68,67 @@ export default function PortalShell({ children }) {
               </div>
               <button className="dc-icon-btn" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
             </div>
-            {NAV.map(([p, label, I]) => <button key={p} className={`dc-nav ${isOn(p) ? 'on' : ''}`} onClick={() => go(p)}><I size={19} />{label}</button>)}
-            <div className="dc-side-cta" style={{ margin: '1rem 0 .6rem 0' }}>
-              <b>Need a collection?</b>
-              <p>Book in 60 seconds. Eco-clean, back in 24h.</p>
-              <button className="dc-btn" onClick={() => { setOpen(false); openBookingWizard(); }}><Plus size={16} />Place order</button>
-            </div>
+            {NAV.map(([p, label, I]) => {
+              if (p === 'vip') {
+                return (
+                  <button
+                    key={p}
+                    className={`dc-nav dc-nav-vip ${isOn(p) ? 'on' : ''}`}
+                    onClick={() => go(p)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.6rem',
+                      background: isOn(p) ? '#ECFDF5' : 'linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%)',
+                      border: '1.5px solid #BBF7D0',
+                      borderRadius: '16px',
+                      padding: '0.6rem 0.85rem',
+                      margin: '0.25rem 0',
+                      width: '100%',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                      boxShadow: '0 2px 6px rgba(16, 185, 129, 0.08)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                      <DrycleanPlusLogo size="sm" />
+                    </div>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)',
+                        border: '1px solid #FCD34D',
+                        color: '#92400E',
+                        padding: '3px 8px',
+                        borderRadius: '999px',
+                        fontSize: '0.68rem',
+                        fontWeight: 900,
+                        letterSpacing: '0.04em',
+                        boxShadow: '0 1px 2px rgba(217, 119, 6, 0.15)',
+                        flexShrink: 0
+                      }}
+                    >
+                      <Crown size={12} color="#D97706" /> VIP
+                    </span>
+                  </button>
+                );
+              }
+              return (
+                <button key={p} className={`dc-nav ${isOn(p) ? 'on' : ''}`} onClick={() => go(p)}>
+                  <I size={19} />{label}
+                </button>
+              );
+            })}
             <button className="dc-nav" style={{ marginTop: 'auto', color: '#e5262d' }} onClick={logoutUser}><LogOut size={19} />Log out</button>
-          </aside></>}
+          </aside>
+        </>
+      )}
 
-        <div className="dc-enter" key={currentPage}>{children}</div>
-      </div>
+      <div className="dc-enter" key={currentPage}>{children}</div>
 
-      {/* ===== Mobile bottom tab bar ===== */}
-      <nav className="dc-bottom" aria-label="Main">
-        {[['dashboard', 'Home', Home], ['my-orders', 'Orders', Package]].map(([p, l, I]) => (
-          <button key={p} className={isOn(p) ? 'on' : ''} onClick={() => go(p)}><I size={21} />{l}</button>))}
-        <button className="dc-fab" onClick={() => openBookingWizard()} aria-label="Place order"><i><Plus size={26} /></i><span>Order</span></button>
-        {[['track-order', 'Track', MapPin], ['pricing', 'Prices', Tag]].map(([p, l, I]) => (
-          <button key={p} className={isOn(p) ? 'on' : ''} onClick={() => go(p)}><I size={21} />{l}</button>))}
-      </nav>
     </div>
   );
 }

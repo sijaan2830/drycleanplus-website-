@@ -4,7 +4,9 @@ import App from './App.jsx'
 import './index.css'
 import './styles/redesign.css'
 import './styles/portal.css'
-import './styles/order.css'
+import './styles/booking.css'
+import './styles/home.css'
+import './styles/prices.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

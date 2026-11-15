@@ -439,10 +439,14 @@ export const CartProvider = ({ children }) => {
   const grandTotal = Math.max(0, subtotal - discount + deliveryFee);
 
   // Quick Open Booking Flow
-  const openBookingWizard = (prefillItem = null) => {
+  // Postcode a customer already checked (home page) so booking doesn't ask for it again
+  const [bookingPrefill, setBookingPrefill] = useState(null);
+
+  const openBookingWizard = (prefillItem = null, opts = {}) => {
     if (prefillItem) {
       addToCart(prefillItem);
     }
+    if (opts.place) setBookingPrefill(opts.place);
     setIsCartOpen(false);
     navigateTo('new-order');
   };
@@ -484,6 +488,8 @@ export const CartProvider = ({ children }) => {
       activeTrackingOrderId,
       setActiveTrackingOrderId,
       openBookingWizard,
+      bookingPrefill,
+      setBookingPrefill,
       openTracker,
       showToast,
       toastMessage,

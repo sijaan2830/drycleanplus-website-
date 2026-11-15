@@ -3,6 +3,7 @@ import { Percent, Crown, Phone, Mail, Copy, Check, HelpCircle, Tag, Clock, Gift,
 import { useCart } from '../../context/CartContext';
 import { getPackGradient } from '../PrepaidPackCard';
 import ReferralCard from './ReferralCard';
+import DrycleanPlusLogo from '../DrycleanPlusLogo';
 
 const Head = ({ t, s }) => <div style={{ marginBottom: '1.2rem' }}><h1 className="dc-h1">{t}</h1><p className="dc-mut">{s}</p></div>;
 
@@ -36,10 +37,7 @@ export function VipPage() {
       {/* Hero Card matching Mobile App */}
       <div className="vip-hero-card">
         <div className="vip-hero-top">
-          <div className="vip-brand">
-            <span>Dryclean</span>
-            <span className="plus">Plus+</span>
-          </div>
+          <DrycleanPlusLogo size="md" isDark={true} />
           <span className="vip-badge">
             <Crown size={13} color="#FFC73A" /> {isPlusMember ? 'ACTIVE MEMBER' : 'VIP CLUB'}
           </span>

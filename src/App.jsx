@@ -1,22 +1,11 @@
 import React from 'react';
 import { CartProvider, useCart } from './context/CartContext';
-import Navbar from './components/Navbar';
-import HeroSection from './components/HeroSection';
-import TrustStats from './components/TrustStats';
-import HowItWorks from './components/HowItWorks';
+import SiteHeader from './components/home/SiteHeader';
+import HomePage from './components/home/HomePage';
 import HowItWorksPage from './components/HowItWorksPage';
 import AboutPage from './components/AboutPage';
 import LoginPage from './components/LoginPage';
 import BrandLoader from './components/BrandLoader';
-import ServicesSection from './components/ServicesSection';
-import BeforeAfterSection from './components/BeforeAfterSection';
-import EcoCleaningSection from './components/EcoCleaningSection';
-import PerfectForSection from './components/PerfectForSection';
-import CoverageChecker from './components/CoverageChecker';
-import CommercialSection from './components/CommercialSection';
-import TestimonialsSection from './components/TestimonialsSection';
-import FaqSection from './components/FaqSection';
-import AboutBannerSection from './components/AboutBannerSection';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import B2BQuoteModal from './components/B2BQuoteModal';
@@ -66,6 +55,17 @@ function AppContent() {
   // immediately show the customer portal/dashboard, NEVER the public landing page!
   const hasSavedAuth = typeof window !== 'undefined' && localStorage.getItem('dryclean_auth_active') === 'true';
 
+  // Full-screen booking flow (Address → Contact → Services → Time slots → Review), same for guests and members
+  if (currentPage === 'new-order') {
+    return (
+      <>
+        {isPageLoading && <BrandLoader message={loadingMessage} />}
+        <NotificationToast />
+        <NewOrderPage />
+      </>
+    );
+  }
+
   if (isLoggedIn || (isAuthChecking && hasSavedAuth)) {
     return (
       <>
@@ -102,7 +102,7 @@ function AppContent() {
       <B2BQuoteModal />
 
       {/* Header */}
-      <Navbar />
+      <SiteHeader />
 
       {/* Live Firestore Notice Board & Delay Banner */}
       <NoticeBanner />
@@ -123,18 +123,7 @@ function AppContent() {
           <AboutPage />
         ) : (
           <>
-            <HeroSection />
-            <TrustStats />
-            <HowItWorks />
-            <ServicesSection />
-            <TestimonialsSection />
-            <BeforeAfterSection />
-            <EcoCleaningSection />
-            <PerfectForSection />
-            <CoverageChecker />
-            <CommercialSection />
-            <FaqSection />
-            <AboutBannerSection />
+            <HomePage />
           </>
         )}
       </main>
@@ -143,7 +132,7 @@ function AppContent() {
       <Footer />
 
       {/* Floating Bottom Basket Icon Button */}
-      {totalItemCount > 0 && (
+      {totalItemCount > 0 && !['pricing', 'services-directory'].includes(currentPage) && (
         <button
           onClick={() => setIsCartOpen(true)}
           className="floating-cart-icon-btn"

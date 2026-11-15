@@ -1,0 +1,94 @@
+import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MapPin, LocateFixed, Search, Loader2 } from 'lucide-react';
+import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon } from '../../utils/postcode';
+import { loadGoogleMaps, googleUsable, reverseAddress } from '../../utils/geo';
+
+export { isLondon, lookupPostcode };
+
+export const LONDON = { lat: 51.5074, lon: -0.1278 };
+
+/**
+ * Live map picker. The pin stays in the centre; drag the map to move it.
+ * When the map settles we look up the street address + postcode under the pin and report it via
+ * onPlace({ lat, lon, postcode, region, admin_ward, admin_district, line1, formatted }).
+ * Uses Google Maps when VITE_GOOGLE_MAPS_API_KEY is set, otherwise OpenStreetMap.
+ */
+export default function MapPicker({ center = LONDON, zoom = 12, height = 360, onPlace, compact = false }) {
+  const box = useRef(null), api = useRef(null), timer = useRef(null), ctrl = useRef(null), last = useRef(null);
+  const [engine, setEngine] = useState(googleUsable() ? 'google' : 'osm');
+  const [place, setPlace] = useState(null), [busy, setBusy] = useState(false), [q, setQ] = useState(''), [loc, setLoc] = useState(false);
+
+  // debounce + cancel stale lookups (also keeps us polite to the free address service)
+  const resolve = (lat, lon) => {
+    last.current = { lat, lon }; // remember where the pin is (survives switching map engine)
+    clearTimeout(timer.current); ctrl.current?.abort(); setBusy(true);
+    timer.current = setTimeout(async () => {
+      const c = new AbortController(); ctrl.current = c;
+      try { const p = await reverseAddress(lat, lon, { signal: c.signal }); if (!c.signal.aborted) { setPlace(p); onPlace?.(p); } }
+      catch { if (!c.signal.aborted) { const p = { lat, lon, postcode: null }; setPlace(p); onPlace?.(p); } }
+      finally { if (!c.signal.aborted) setBusy(false); }
+    }, 600);
+  };
+
+  // Google rejected the key while loading → switch to OpenStreetMap
+  useEffect(() => { const f = () => setEngine('osm'); window.addEventListener('dc-gmaps-failed', f); return () => window.removeEventListener('dc-gmaps-failed', f); }, []);
+
+  useEffect(() => {
+    if (!box.current) return undefined;
+    let cancelled = false, cleanup = () => {};
+    const start = last.current || center;
+    box.current.innerHTML = '';
+
+    if (engine === 'google') {
+      loadGoogleMaps().then((g) => {
+        if (cancelled || !box.current) return;
+        const m = new g.Map(box.current, { center: { lat: start.lat, lng: start.lon }, zoom, disableDefaultUI: true, zoomControl: !compact, gestureHandling: 'greedy', clickableIcons: false });
+        const l = m.addListener('idle', () => { const c = m.getCenter(); resolve(c.lat(), c.lng()); });
+        api.current = { center: () => ({ lat: m.getCenter().lat(), lon: m.getCenter().lng() }), flyTo: (lat, lon, z = 17) => { m.panTo({ lat, lng: lon }); m.setZoom(z); } };
+        cleanup = () => g.event.removeListener(l);
+      }).catch(() => { if (!cancelled) setEngine('osm'); });
+    } else {
+      const m = L.map(box.current, { center: [start.lat, start.lon], zoom, zoomControl: !compact, attributionControl: true });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
+      m.on('moveend', () => { const c = m.getCenter(); resolve(c.lat, c.lng); });
+      api.current = { center: () => ({ lat: m.getCenter().lat, lon: m.getCenter().lng }), flyTo: (lat, lon, z = 17) => m.flyTo([lat, lon], z, { duration: 0.8 }) };
+      resolve(start.lat, start.lon);
+      setTimeout(() => { if (!cancelled) m.invalidateSize(); }, 60);
+      cleanup = () => m.remove();
+    }
+    return () => { cancelled = true; api.current = null; cleanup(); clearTimeout(timer.current); ctrl.current?.abort(); };
+  }, [engine]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const flyTo = (lat, lon, z) => api.current?.flyTo(lat, lon, z);
+  const search = async (e) => {
+    e?.preventDefault(); const t = q.trim(); if (!t) return;
+    setBusy(true);
+    try {
+      let d = await lookupPostcode(t);
+      if (!d) { const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(t)}/autocomplete?limit=1`); const j = await r.json(); if (j.result?.[0]) d = await lookupPostcode(j.result[0]); }
+      if (d) flyTo(d.latitude, d.longitude, 17); else setBusy(false);
+    } catch { setBusy(false); }
+  };
+  const locate = () => {
+    if (!navigator.geolocation) return;
+    setLoc(true);
+    navigator.geolocation.getCurrentPosition(({ coords }) => { setLoc(false); flyTo(coords.latitude, coords.longitude, 18); }, () => setLoc(false), { enableHighAccuracy: true, timeout: 10000 });
+  };
+
+  const addr = place?.line1 || place?.formatted;
+  return (
+    <div className="mp" style={{ height }}>
+      <div ref={box} className="mp-canvas" />
+      <div className="mp-pin"><MapPin size={46} strokeWidth={2.2} fill="#073B1B" color="#fff" /><i /></div>
+      {!compact && <form className="mp-search" onSubmit={search}><Search size={17} /><input {...postcodeInputProps} value={q} onChange={(e) => setQ(postcodeInput(e))} placeholder="Search postcode, e.g. E1 6AN" /><button type="submit" className="mp-go">Go</button></form>}
+      <button type="button" className="mp-loc" onClick={locate} aria-label="Use my current location">{loc ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />}</button>
+      <div className={`mp-chip ${place && !place.postcode ? 'bad' : ''} ${place?.postcode && !isLondon(place) ? 'out' : ''}`}>
+        {busy ? <><Loader2 size={15} className="spin" /> Finding address…</>
+          : place?.postcode ? <><b>{place.postcode}</b><span>{addr || [place.admin_ward, place.admin_district].filter(Boolean).join(', ')}{isLondon(place) ? '' : ' · outside our London area'}</span></>
+          : <span>Drag the map to drop the pin on your building</span>}
+      </div>
+    </div>
+  );
+}

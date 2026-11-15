@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { 
   X, 
   ShoppingBag, 
@@ -32,6 +32,25 @@ export default function CartDrawer() {
     openBookingWizard,
     openServicePricelist
   } = useCart();
+
+  // Prevent double scrollbars: lock main website scroll when cart drawer is open
+  useEffect(() => {
+    if (isCartOpen) {
+      const prevBodyOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape') setIsCartOpen(false);
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => {
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }
+  }, [isCartOpen, setIsCartOpen]);
 
   if (!isCartOpen) return null;
 
