@@ -18,11 +18,33 @@ import { onAuthStateChanged } from 'firebase/auth';
 
 const CartContext = createContext();
 
+// Dev-only design preview: open http://localhost:3000/?preview to see the signed-in
+// dashboard with sample data (never active in production builds).
+const PREVIEW = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('preview');
+const PREVIEW_USER = { uid: 'preview', name: 'Siyam Rashid', displayName: 'Siyam Rashid', email: 'siyam@example.com', photoURL: '', referralCode: 'DC-SIYA', walletBalance: 0, orderCount: 3 };
+const PREVIEW_ORDERS = [
+  { id: 'o1', orderId: 'DC-10482', status: 'cleaning', transactionAmount: 42.5, bookingData: { collectionDate: 'Thu 14 Nov', deliveryDate: 'Sat 16 Nov', totalPrice: 42.5, selectedItems: { a: { itemType: '2-Piece Business Suit', price: 19.5 }, b: { itemType: 'Dress Shirt (Hung)', price: 3.5 }, c: { itemType: 'Overcoat', price: 19.5 } } } },
+  { id: 'o2', orderId: 'DC-10377', status: 'delivered', transactionAmount: 18.5, bookingData: { collectionDate: 'Mon 4 Nov', deliveryDate: 'Tue 5 Nov', totalPrice: 18.5, selectedItems: { a: { itemType: 'Wash & Fold Bag (6kg)', price: 18.5 } } } },
+  { id: 'o3', orderId: 'DC-10211', status: 'delivered', transactionAmount: 36, bookingData: { collectionDate: 'Fri 18 Oct', deliveryDate: 'Sun 20 Oct', totalPrice: 36, selectedItems: { a: { itemType: 'King Duvet', price: 24 }, b: { itemType: 'Pillow x2', price: 12 } } } },
+];
+const PREVIEW_SERVICES = [
+  { id: 'dry-clean', name: 'Dry Cleaning', items: [{ name: '2-Piece Business Suit', price: 19.5 }, { name: 'Blazer / Suit Jacket', price: 11.5 }, { name: 'Day Dress', price: 15 }, { name: 'Overcoat / Wool Trench', price: 24 }, { name: 'Cashmere Knitwear', price: 12.5 }, { name: 'Dress Trousers', price: 9 }] },
+  { id: 'laundry', name: 'Laundry & Ironing', items: [{ name: 'Dress Shirt (Hung)', price: 3.5 }, { name: 'Dress Shirt (Folded)', price: 4.2 }, { name: 'Polo / T-shirt', price: 3 }, { name: 'Jeans / Chinos', price: 6 }] },
+  { id: 'wash-fold', name: 'Wash & Fold', items: [{ name: 'Standard Bag (up to 6kg)', price: 18.5 }, { name: 'Family Bag (up to 12kg)', price: 32 }, { name: 'Towels Pack (5 pcs)', price: 14 }] },
+  { id: 'duvet', name: 'Duvets & Bedding', items: [{ name: 'Single Duvet', price: 18 }, { name: 'Double Duvet', price: 22 }, { name: 'King Duvet', price: 24 }, { name: 'Pillow', price: 6 }] },
+  { id: 'household', name: 'Household Items', items: [{ name: 'Curtains (per panel)', price: 16 }, { name: 'Cushion Cover', price: 7 }, { name: 'Rug (small)', price: 28 }] },
+];
+const PREVIEW_PACKS = [
+  { id: 'pk1', name: 'Shirts Pack', description: 'Crisp, pressed shirts on hangers.', discounts: [{ count: 10, label: 'shirts', new: '29', old: '35', off: '15%' }, { count: 20, label: 'shirts', new: '54', old: '70', off: '22%' }] },
+  { id: 'pk2', name: 'Wash & Iron Pack', description: 'Everyday laundry, done.', discounts: [{ count: 5, label: 'bags', new: '80', old: '92.5', off: '13%' }] },
+  { id: 'pk3', name: 'Suit Pack', description: 'Keep your suits sharp.', discounts: [{ count: 3, label: 'suits', new: '52', old: '58.5', off: '11%' }] },
+];
+
 export const CartProvider = ({ children }) => {
   // Synchronous restoration from localStorage to eliminate 1s home flash on refresh
   const [currentPage, setCurrentPage] = useState(() => {
     try {
-      const isAuth = localStorage.getItem('dryclean_auth_active') === 'true';
+      const isAuth = PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
       if (isAuth) return 'dashboard';
       return localStorage.getItem('dryclean_current_page') || 'home';
     } catch (e) {
@@ -34,8 +56,6 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [isTrackerModalOpen, setIsTrackerModalOpen] = useState(false);
   const [isB2BModalOpen, setIsB2BModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [isPlusMember, setIsPlusMember] = useState(false);
@@ -47,12 +67,13 @@ export const CartProvider = ({ children }) => {
   // Real Firebase Auth & User State
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     try {
-      return localStorage.getItem('dryclean_auth_active') === 'true';
+      return PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
     } catch (e) {
       return false;
     }
   });
   const [user, setUser] = useState(() => {
+    if (PREVIEW) return PREVIEW_USER;
     try {
       const cached = localStorage.getItem('dryclean_user_cache');
       return cached ? JSON.parse(cached) : null;
@@ -60,17 +81,18 @@ export const CartProvider = ({ children }) => {
       return null;
     }
   });
-  const [userOrders, setUserOrders] = useState([]);
-  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [userOrders, setUserOrders] = useState(PREVIEW ? PREVIEW_ORDERS : []);
+  const [isAuthChecking, setIsAuthChecking] = useState(!PREVIEW);
 
   // Realtime Firestore Services & Prepaid Packs
-  const [prepaidPacks, setPrepaidPacks] = useState([]);
-  const [servicesList, setServicesList] = useState([]);
+  const [prepaidPacks, setPrepaidPacks] = useState(PREVIEW ? PREVIEW_PACKS : []);
+  const [servicesList, setServicesList] = useState(PREVIEW ? PREVIEW_SERVICES : []);
   const [userPacks, setUserPacks] = useState([]);
-  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [isDataLoading, setIsDataLoading] = useState(!PREVIEW);
 
   // Monitor Global Realtime Firestore collections (services & prepaid_packs)
   useEffect(() => {
+    if (PREVIEW) return undefined;
     const unsubPacks = subscribeToPrepaidPacks((packs) => {
       setPrepaidPacks(packs);
       setIsDataLoading(false);
@@ -92,6 +114,7 @@ export const CartProvider = ({ children }) => {
     let unsubProfile = null;
     let unsubOrders = null;
     let unsubUserPacks = null;
+    if (PREVIEW) return undefined;
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser) => {
       if (unsubProfile) {
@@ -345,14 +368,14 @@ export const CartProvider = ({ children }) => {
       addToCart(prefillItem);
     }
     setIsCartOpen(false);
-    setIsBookingModalOpen(true);
+    navigateTo('new-order');
   };
 
   // Open Live Tracker
   const openTracker = (orderId = null) => {
     setActiveTrackingOrderId(orderId);
     setActiveTrackingData(null);
-    setIsTrackerModalOpen(true);
+    navigateTo('track-order');
   };
 
   return (
@@ -378,10 +401,6 @@ export const CartProvider = ({ children }) => {
       clearCart,
       isCartOpen,
       setIsCartOpen,
-      isBookingModalOpen,
-      setIsBookingModalOpen,
-      isTrackerModalOpen,
-      setIsTrackerModalOpen,
       isB2BModalOpen,
       setIsB2BModalOpen,
       activeTrackingData,

@@ -5,12 +5,8 @@ import HeroSection from './components/HeroSection';
 import TrustStats from './components/TrustStats';
 import HowItWorks from './components/HowItWorks';
 import HowItWorksPage from './components/HowItWorksPage';
-import ServicesDirectoryPage from './components/ServicesDirectoryPage';
-import PricingPage from './components/PricingPage';
-import PrepaidPacksPage from './components/PrepaidPacksPage';
 import AboutPage from './components/AboutPage';
 import LoginPage from './components/LoginPage';
-import DashboardPage from './components/DashboardPage';
 import BrandLoader from './components/BrandLoader';
 import ServicesSection from './components/ServicesSection';
 import BeforeAfterSection from './components/BeforeAfterSection';
@@ -23,12 +19,35 @@ import FaqSection from './components/FaqSection';
 import AboutBannerSection from './components/AboutBannerSection';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
-import BookingModal from './components/BookingModal';
-import OrderTrackerModal from './components/OrderTrackerModal';
 import B2BQuoteModal from './components/B2BQuoteModal';
 import NotificationToast from './components/NotificationToast';
 import NoticeBanner from './components/NoticeBanner';
 import { ShoppingBag } from 'lucide-react';
+import PortalShell from './components/portal/PortalShell';
+import DashboardHome from './components/portal/DashboardHome';
+import MyOrdersPage from './components/portal/MyOrdersPage';
+import TrackOrderPage from './components/portal/TrackOrderPage';
+import NewOrderPage from './components/portal/NewOrderPage';
+import PricesPage from './components/portal/PricesPage';
+import { PromotionsPage, VipPage, HelpPage, SupportPage, PrepaidPage } from './components/portal/InfoPages';
+
+// One page per menu item inside the customer portal
+function PortalPage({ page }) {
+  switch (page) {
+    case 'my-orders': return <MyOrdersPage />;
+    case 'repeat-orders': return <MyOrdersPage mode="repeat" />;
+    case 'track-order': return <TrackOrderPage />;
+    case 'new-order': return <NewOrderPage />;
+    case 'pricing': case 'services-directory': return <PricesPage />;
+    case 'prepaid-packs': return <PrepaidPage />;
+    case 'how-it-works': return <HowItWorksPage />;
+    case 'promotions': return <PromotionsPage />;
+    case 'vip': return <VipPage />;
+    case 'help': return <HelpPage />;
+    case 'support': return <SupportPage />;
+    default: return <DashboardHome />;
+  }
+}
 
 function AppContent() {
   const { 
@@ -53,21 +72,8 @@ function AppContent() {
         {isPageLoading && <BrandLoader message={loadingMessage} />}
         <NotificationToast />
         <CartDrawer />
-        <BookingModal />
-        <OrderTrackerModal />
         <B2BQuoteModal />
-        
-        {currentPage === 'services-directory' ? (
-          <ServicesDirectoryPage />
-        ) : currentPage === 'pricing' ? (
-          <PricingPage />
-        ) : currentPage === 'prepaid-packs' ? (
-          <PrepaidPacksPage />
-        ) : currentPage === 'how-it-works' ? (
-          <HowItWorksPage />
-        ) : (
-          <DashboardPage />
-        )}
+        <PortalShell><PortalPage page={currentPage} /></PortalShell>
       </>
     );
   }
@@ -78,8 +84,6 @@ function AppContent() {
       <>
         {isPageLoading && <BrandLoader message={loadingMessage} />}
         <NotificationToast />
-        <BookingModal />
-        <OrderTrackerModal />
         <LoginPage />
       </>
     );
@@ -95,8 +99,6 @@ function AppContent() {
 
       {/* Global Modals & Drawers */}
       <CartDrawer />
-      <BookingModal />
-      <OrderTrackerModal />
       <B2BQuoteModal />
 
       {/* Header */}
@@ -107,14 +109,16 @@ function AppContent() {
 
       {/* Main Page Flow (Conditional Dedicated Page Switcher) */}
       <main style={{ flex: 1 }}>
-        {currentPage === 'how-it-works' ? (
+        {currentPage === 'track-order' ? (
+          <TrackOrderPage />
+        ) : currentPage === 'new-order' ? (
+          <NewOrderPage />
+        ) : currentPage === 'how-it-works' ? (
           <HowItWorksPage />
-        ) : currentPage === 'services-directory' ? (
-          <ServicesDirectoryPage />
-        ) : currentPage === 'pricing' ? (
-          <PricingPage />
+        ) : currentPage === 'services-directory' || currentPage === 'pricing' ? (
+          <PricesPage />
         ) : currentPage === 'prepaid-packs' ? (
-          <PrepaidPacksPage />
+          <PrepaidPage />
         ) : currentPage === 'about' ? (
           <AboutPage />
         ) : (
