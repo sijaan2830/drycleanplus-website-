@@ -107,10 +107,13 @@
 .dh-hero-cta .dc-btn.glass{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .dh-hero-art{position:absolute;right:1.4rem;top:50%;transform:translateY(-54%);width:min(250px,30%);filter:drop-shadow(0 22px 22px rgba(0,0,0,.32));animation:dhfloat 5s ease-in-out infinite;pointer-events:none}
 @keyframes dhfloat{50%{transform:translateY(-60%) rotate(-1.5deg)}}
-.dh-hero-chips{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.5rem}
-.dh-hero-chips div{display:flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:.5rem .9rem .5rem .6rem;backdrop-filter:blur(8px)}
-.dh-hero-chips i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.18)}
-.dh-hero-chips b{display:block;font:900 1.05rem/1 Outfit}.dh-hero-chips span{font-size:.68rem;opacity:.85}
+.dh-hero-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:1.4rem;width:100%;box-sizing:border-box}
+.dh-hero-chips div, .dh-chip{display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:.55rem .85rem .55rem .65rem;backdrop-filter:blur(10px);min-width:0;box-sizing:border-box;transition:background .18s,transform .18s}
+.dh-hero-chips div:hover, .dh-chip:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.dh-hero-chips i, .dh-chip i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;flex:none;flex-shrink:0}
+.dh-chip-txt, .dh-hero-chips div>div{min-width:0;flex:1}
+.dh-hero-chips b, .dh-chip b{display:block;font:900 1.05rem/1.1 Outfit,sans-serif;color:#fff;letter-spacing:-.01em}
+.dh-hero-chips span, .dh-chip span{display:block;font:600 .72rem/1.2 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.15rem}
 
 /* KPI tiles */
 .dh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
@@ -179,7 +182,11 @@
   .dh-hero h1{font-size:1.6rem}
   .dh-hero p{font-size:.88rem;margin-bottom:1rem}
   .dh-hero-art{width:124px;right:.6rem;top:auto;bottom:4.6rem;transform:none;animation:none}
-  .dh-hero-chips{gap:.5rem}.dh-hero-chips div{padding:.45rem .7rem .45rem .5rem;flex:1;min-width:0}
+  .dh-hero-chips{gap:.5rem;margin-top:1.15rem}
+  .dh-hero-chips div, .dh-chip{padding:.5rem .65rem .5rem .55rem;border-radius:14px;gap:.5rem}
+  .dh-hero-chips i, .dh-chip i{width:28px;height:28px;border-radius:8px}
+  .dh-hero-chips b, .dh-chip b{font-size:.95rem}
+  .dh-hero-chips span, .dh-chip span{font-size:.66rem}
   .dh-kpis{grid-template-columns:repeat(2,1fr);gap:.7rem}
   .dh-kpi b{font-size:1.35rem}
   .dh-quick{gap:.55rem}
@@ -190,12 +197,55 @@
   .dh-ticket h3{font-size:1.2rem}
   .dh-ticket>div:last-child{width:106px;padding:1rem .6rem}.dh-ticket:before,.dh-ticket:after{right:95px}
 }
-@media(max-width:480px){
+@media(max-width:560px){
   .dh-hero-txt{max-width:100%}
   .dh-hero-art{display:none}
   .dh-hero-cta .dc-btn{flex:1;justify-content:center;padding:.7rem .8rem}
-  .dh-hero-chips div{padding:.4rem .5rem}.dh-hero-chips i{display:none}
-  .dh-hero-chips b{font-size:.95rem}
+  .dh-hero-chips{
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:.42rem;
+    margin-top:1.15rem;
+    width:100%;
+  }
+  .dh-hero-chips div, .dh-chip{
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    padding:.65rem .35rem .55rem;
+    border-radius:16px;
+    gap:.35rem;
+    background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.28);
+    backdrop-filter:blur(10px);
+  }
+  .dh-hero-chips i, .dh-chip i{
+    display:grid!important;
+    width:28px;
+    height:28px;
+    border-radius:9px;
+    background:rgba(255,255,255,.22);
+  }
+  .dh-chip-txt, .dh-hero-chips div>div{
+    width:100%;
+    text-align:center;
+  }
+  .dh-hero-chips b, .dh-chip b{
+    font-size:.92rem;
+    line-height:1.1;
+  }
+  .dh-hero-chips span, .dh-chip span{
+    font-size:.64rem;
+    line-height:1.15;
+    margin-top:.15rem;
+  }
   .dh-sec h2{font-size:1.05rem}
+}
+@media(max-width:360px){
+  .dh-hero{padding:1.15rem .85rem 1.1rem}
+  .dh-hero-chips{gap:.3rem}
+  .dh-hero-chips div, .dh-chip{padding:.5rem .25rem .45rem;border-radius:13px;gap:.25rem}
+  .dh-hero-chips i, .dh-chip i{width:24px;height:24px;border-radius:7px}
+  .dh-hero-chips b, .dh-chip b{font-size:.85rem}
+  .dh-hero-chips span, .dh-chip span{font-size:.58rem}
 }
 @media(prefers-reduced-motion:reduce){.dh-hero-art{animation:none}}
