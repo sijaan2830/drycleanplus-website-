@@ -47,23 +47,23 @@ export default function DashboardHome() {
             </div>
           </div>
           <img className="dh-hero-art" loading="eager" alt="" src="/images/app_assets/price_laundry.png" />
-          <div className="dh-hero-chips">
+          <div className="dh-hero-chips" aria-label="Key service highlights">
             <div className="dh-chip">
-              <i><Clock size={16} /></i>
+              <i className="ic-gold"><Clock size={19} strokeWidth={2.4} /></i>
               <div className="dh-chip-txt">
                 <b>24h</b>
                 <span>Turnaround</span>
               </div>
             </div>
             <div className="dh-chip">
-              <i><Truck size={16} /></i>
+              <i className="ic-sky"><Truck size={19} strokeWidth={2.4} /></i>
               <div className="dh-chip-txt">
                 <b>Free</b>
                 <span>Over £30</span>
               </div>
             </div>
             <div className="dh-chip">
-              <i><ShieldCheck size={16} /></i>
+              <i className="ic-green"><ShieldCheck size={19} strokeWidth={2.4} /></i>
               <div className="dh-chip-txt">
                 <b>100%</b>
                 <span>Guaranteed</span>
