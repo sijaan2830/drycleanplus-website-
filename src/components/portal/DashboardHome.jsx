@@ -140,7 +140,7 @@ export default function DashboardHome() {
 
         <div className="dh-vip">
           <div className="dh-vip-head"><i><Crown size={22} color="#FDE047" /></i>
-            <div><h3>{isPlusMember ? 'VIP Plus+ is active' : 'Join the VIP Club'}</h3><small>{isPlusMember ? 'Thanks for being a member' : 'For people who never want to think about laundry'}</small></div></div>
+            <div><h3 style={{ color: '#ffffff', fontWeight: 900, margin: 0 }}>{isPlusMember ? 'VIP Plus+ is active' : 'Join the VIP Club'}</h3><small style={{ color: 'rgba(255,255,255,0.85)' }}>{isPlusMember ? 'Thanks for being a member' : 'For people who never want to think about laundry'}</small></div></div>
           <ul>
             {['15% off every service', 'Free delivery on every order', 'Priority collection slots'].map((p) => <li key={p}><i><Check size={13} /></i>{p}</li>)}
           </ul>

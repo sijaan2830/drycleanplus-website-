@@ -172,27 +172,119 @@ export default function NewOrderPage() {
                   const n = qtyOf(id);
                   const item = { id, name: it.name, price: num(it.price), category: svc?.name || svc?.title };
                   return (
-                    <div className={`nw-item ${n > 0 ? 'in' : ''}`} key={id}>
-                      <span className="ic" style={{ background: th.soft }}>
+                    <div
+                      className={`nw-item ${n > 0 ? 'in' : ''}`}
+                      key={id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        width: '100%',
+                        maxWidth: '100%',
+                        minWidth: 0,
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <span className="ic" style={{ background: th.soft, flexShrink: 0 }}>
                         <img alt="" loading="lazy" src={th.icon} />
                       </span>
-                      <div className="nm">
-                        <b>{it.name}</b>
-                        <span className="pr">£{num(it.price).toFixed(2)}</span>
+                      <div className="nm" style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden' }}>
+                        <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{it.name}</b>
+                        <span className="pr" style={{ display: 'block' }}>£{num(it.price).toFixed(2)}</span>
                       </div>
                       {n > 0 ? (
-                        <span className="dc-qty">
-                          <button type="button" aria-label="Remove one" onClick={() => removeFromCart(id)}>
-                            <Minus size={14} strokeWidth={2.6} color="#1C61E4" />
+                        <span
+                          className="dc-qty"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '6px',
+                            backgroundColor: '#EEF4FF',
+                            border: '1px solid #D6E4FF',
+                            borderRadius: '999px',
+                            padding: '3px 6px',
+                            flexShrink: 0
+                          }}
+                        >
+                          <button
+                            type="button"
+                            aria-label="Remove one"
+                            onClick={() => removeFromCart(id)}
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              minWidth: '28px',
+                              minHeight: '28px',
+                              borderRadius: '50%',
+                              border: 'none',
+                              backgroundColor: '#ffffff',
+                              color: '#1C61E4',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              padding: 0,
+                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                            }}
+                          >
+                            <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                           </button>
-                          <b>{n}</b>
-                          <button type="button" aria-label="Add one" onClick={() => addToCart(item)}>
-                            <Plus size={14} strokeWidth={2.6} color="#1C61E4" />
+                          <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.88rem', color: '#0B1F5B', display: 'inline-block' }}>
+                            {n}
+                          </b>
+                          <button
+                            type="button"
+                            aria-label="Add one"
+                            onClick={() => addToCart(item)}
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              minWidth: '28px',
+                              minHeight: '28px',
+                              borderRadius: '50%',
+                              border: 'none',
+                              backgroundColor: '#ffffff',
+                              color: '#1C61E4',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              padding: 0,
+                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                            }}
+                          >
+                            <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                           </button>
                         </span>
                       ) : (
-                        <button type="button" className="dc-add" aria-label={`Add ${it.name}`} onClick={() => addToCart(item)}>
-                          <Plus size={18} strokeWidth={2.6} color="#ffffff" />
+                        <button
+                          type="button"
+                          className="dc-add"
+                          aria-label={`Add ${it.name}`}
+                          onClick={() => addToCart(item)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '38px',
+                            height: '38px',
+                            minWidth: '38px',
+                            minHeight: '38px',
+                            borderRadius: '12px',
+                            backgroundColor: '#1C61E4',
+                            color: '#ffffff',
+                            border: 'none',
+                            cursor: 'pointer',
+                            flexShrink: 0,
+                            padding: 0,
+                            boxShadow: '0 4px 10px -2px rgba(28,97,228,.5)'
+                          }}
+                        >
+                          <Plus size={18} strokeWidth={2.6} color="#ffffff" style={{ stroke: '#ffffff', display: 'block' }} />
                         </button>
                       )}
                     </div>
@@ -205,21 +297,91 @@ export default function NewOrderPage() {
                 <div className="nw-list">{cartItems.map((i) => {
                   const itemTh = theme(i.category || i.name);
                   return (
-                    <div className="nw-item in" key={i.id}>
-                      <span className="ic" style={{ background: itemTh.soft }}>
+                    <div
+                      className="nw-item in"
+                      key={i.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        width: '100%',
+                        maxWidth: '100%',
+                        minWidth: 0,
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <span className="ic" style={{ background: itemTh.soft, flexShrink: 0 }}>
                         <img alt="" loading="lazy" src={itemTh.icon} />
                       </span>
-                      <div className="nm">
-                        <b>{i.name}</b>
-                        <span className="pr">£{Number(i.price).toFixed(2)}</span>
+                      <div className="nm" style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden' }}>
+                        <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{i.name}</b>
+                        <span className="pr" style={{ display: 'block' }}>£{Number(i.price).toFixed(2)}</span>
                       </div>
-                      <span className="dc-qty">
-                        <button type="button" aria-label="Remove one" onClick={() => removeFromCart(i.id)}>
-                          <Minus size={14} strokeWidth={2.6} color="#1C61E4" />
+                      <span
+                        className="dc-qty"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '6px',
+                          backgroundColor: '#EEF4FF',
+                          border: '1px solid #D6E4FF',
+                          borderRadius: '999px',
+                          padding: '3px 6px',
+                          flexShrink: 0
+                        }}
+                      >
+                        <button
+                          type="button"
+                          aria-label="Remove one"
+                          onClick={() => removeFromCart(i.id)}
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            minWidth: '28px',
+                            minHeight: '28px',
+                            borderRadius: '50%',
+                            border: 'none',
+                            backgroundColor: '#ffffff',
+                            color: '#1C61E4',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            padding: 0,
+                            boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                          }}
+                        >
+                          <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                         </button>
-                        <b>{i.quantity}</b>
-                        <button type="button" aria-label="Add one" onClick={() => addToCart(i)}>
-                          <Plus size={14} strokeWidth={2.6} color="#1C61E4" />
+                        <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.88rem', color: '#0B1F5B', display: 'inline-block' }}>
+                          {i.quantity}
+                        </b>
+                        <button
+                          type="button"
+                          aria-label="Add one"
+                          onClick={() => addToCart(i)}
+                          style={{
+                            width: '28px',
+                            height: '28px',
+                            minWidth: '28px',
+                            minHeight: '28px',
+                            borderRadius: '50%',
+                            border: 'none',
+                            backgroundColor: '#ffffff',
+                            color: '#1C61E4',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                            padding: 0,
+                            boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                          }}
+                        >
+                          <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                         </button>
                       </span>
                     </div>

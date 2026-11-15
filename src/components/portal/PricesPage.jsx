@@ -77,9 +77,25 @@ export default function PricesPage() {
           const t = theme(s?.name || s?.title);
           const item = { id, name: i.name, price: num(i.price), category: s?.name || s?.title };
           return (
-            <div className={`dc-item ${n > 0 ? 'in' : ''}`} key={id}>
-              <span className="ic" style={{ background: t.soft }}><img alt="" loading="lazy" src={t.icon} /></span>
-              <div className="nm"><b>{i.name}</b><span className="pr">£{num(i.price).toFixed(2)}</span></div>
+            <div
+              className={`dc-item ${n > 0 ? 'in' : ''}`}
+              key={id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+                width: '100%',
+                maxWidth: '100%',
+                minWidth: 0,
+                boxSizing: 'border-box'
+              }}
+            >
+              <span className="ic" style={{ background: t.soft, flexShrink: 0 }}><img alt="" loading="lazy" src={t.icon} /></span>
+              <div className="nm" style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden' }}>
+                <b style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{i.name}</b>
+                <span className="pr" style={{ display: 'block' }}>£{num(i.price).toFixed(2)}</span>
+              </div>
               {n > 0 ? (
                 <span
                   className="dc-qty"

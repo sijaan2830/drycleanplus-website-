@@ -162,7 +162,7 @@
 .dh-vip>*{position:relative}
 .dh-vip-head{display:flex;align-items:center;gap:.7rem}
 .dh-vip-head i{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(253,224,71,.16);border:1px solid rgba(253,224,71,.4)}
-.dh-vip h3{font:900 1.2rem Outfit;margin:0}.dh-vip-head small{display:block;opacity:.8;font-size:.78rem}
+.dh-vip h3{font:900 1.25rem Outfit;margin:0;color:#fff!important}.dh-vip-head small{display:block;color:rgba(255,255,255,.85)!important;font-size:.78rem}
 .dh-vip ul{list-style:none;padding:0;margin:1rem 0 1.1rem;display:grid;gap:.45rem}
 .dh-vip li{display:flex;align-items:center;gap:.6rem;font-size:.88rem}
 .dh-vip li i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--nv)}
@@ -249,3 +249,341 @@
   .dh-hero-chips span, .dh-chip span{font-size:.58rem}
 }
 @media(prefers-reduced-motion:reduce){.dh-hero-art{animation:none}}
+
+/* =====================================================================
+   VIP CLUB MEMBERSHIP PAGE (Matched with Flutter App MembershipScreen)
+   ===================================================================== */
+.vip-hero-card{
+  background: radial-gradient(circle at 85% 20%, rgba(125,220,255,.35), transparent 45%), linear-gradient(135deg, #0A2468 0%, #1A3FA3 100%);
+  border: 2.2px solid #FFB400;
+  border-radius: 28px;
+  padding: 1.6rem 1.6rem 1.4rem;
+  color: #fff;
+  box-shadow: 0 20px 45px -18px rgba(2, 16, 76, 0.65);
+  margin-bottom: 1.2rem;
+  position: relative;
+  overflow: hidden;
+}
+.vip-hero-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.vip-brand{
+  font: 900 1.45rem Outfit, sans-serif;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.vip-brand .plus{
+  color: #FFC73A;
+  margin-left: 2px;
+}
+.vip-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: rgba(255, 199, 58, 0.18);
+  border: 1.5px solid rgba(255, 199, 58, 0.7);
+  color: #FFC73A;
+  font: 800 .72rem 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: .06em;
+}
+.vip-hero-title{
+  font: 900 clamp(1.4rem, 2.8vw, 1.95rem)/1.15 Outfit, sans-serif;
+  color: #ffffff !important;
+  margin: 0 0 .6rem;
+  letter-spacing: -0.02em;
+}
+.vip-hero-sub{
+  font-size: .9rem;
+  line-height: 1.5;
+  color: #DDE8FF;
+  margin: 0 0 1.2rem;
+  max-width: 540px;
+}
+.vip-gold-chip{
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  padding: .65rem .9rem;
+  backdrop-filter: blur(8px);
+}
+.vip-gold-chip .coin{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF0B8, #FFC73A 45%, #C98A00 100%);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.vip-gold-chip .txt{
+  font: 600 .88rem/1.35 'Plus Jakarta Sans', sans-serif;
+  color: #DDE8FF;
+}
+.vip-gold-chip .txt b{
+  color: #FFC73A;
+  font-weight: 800;
+}
+
+/* Plan selector */
+.vip-plans{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+  margin-bottom: 1.2rem;
+}
+.vip-plan{
+  border: 1.5px solid #E2E8F0;
+  background: #fff;
+  border-radius: 20px;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .2s;
+  position: relative;
+}
+.vip-plan .tit{
+  font: 800 .95rem Outfit, sans-serif;
+  color: #0B1F5B;
+  margin-bottom: .25rem;
+}
+.vip-plan .pr{
+  font: 900 1.35rem Outfit, sans-serif;
+  color: #1C61E4;
+}
+.vip-plan .pr small{
+  font-size: .8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+.vip-plan .sub{
+  font-size: .76rem;
+  color: #64748b;
+  margin-top: .35rem;
+}
+.vip-plan.on{
+  border: 2.5px solid #FFC73A;
+  background: #F5F9FF;
+  box-shadow: 0 14px 28px -14px rgba(28, 97, 228, 0.4);
+}
+.vip-plan .save-tag{
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  background: #FFC73A;
+  color: #0B1F5B;
+  font: 900 .68rem 'Plus Jakarta Sans', sans-serif;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 8px rgba(0,0,0,.15);
+}
+
+/* Card sections */
+.vip-card{
+  background: #fff;
+  border: 1px solid #E6ECF7;
+  border-radius: 24px;
+  padding: 1.4rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 1px 2px rgba(11,31,91,.04), 0 16px 36px -18px rgba(11,31,91,.15);
+}
+.vip-sec-title{
+  font: 800 1.25rem Outfit, sans-serif;
+  color: #0B1F5B !important;
+  margin: 0 0 1rem;
+}
+.vip-benefits{
+  display: grid;
+  gap: .9rem;
+}
+.vip-benefit{
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+.vip-benefit .icon{
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -4px rgba(0,0,0,.2);
+}
+.vip-benefit b{
+  display: block;
+  font: 800 .94rem Outfit, sans-serif;
+  color: #0B1F5B;
+  line-height: 1.2;
+}
+.vip-benefit p{
+  margin: .15rem 0 0;
+  font-size: .82rem;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+/* Calculator */
+.vip-calc{
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  padding: 1.2rem;
+}
+.vip-calc-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .8rem;
+  font-size: .88rem;
+  color: #334155;
+}
+.vip-calc-header b{
+  font: 800 1.05rem Outfit;
+  color: #1C61E4;
+}
+.vip-slider{
+  width: 100%;
+  accent-color: #1C61E4;
+  height: 6px;
+  cursor: pointer;
+  margin-bottom: .4rem;
+}
+.vip-slider-labels{
+  display: flex;
+  justify-content: space-between;
+  font-size: .72rem;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 1.1rem;
+}
+.vip-savings-box{
+  background: #fff;
+  border: 1.5px solid #E8EEF9;
+  border-radius: 16px;
+  padding: .9rem 1rem;
+}
+.vip-savings-box .row{
+  display: flex;
+  justify-content: space-between;
+  padding: .35rem 0;
+  font-size: .84rem;
+  color: #475569;
+}
+.vip-savings-box .row b{
+  color: #0f172a;
+}
+.vip-savings-box .total-savings{
+  border-top: 1.5px dashed #E2E8F0;
+  margin-top: .6rem;
+  padding-top: .8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.vip-savings-box .total-savings small{
+  display: block;
+  font: 700 .74rem 'Plus Jakarta Sans';
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #64748b;
+}
+.vip-savings-box .total-savings b{
+  font: 900 1.65rem/1 Outfit;
+  color: #059669;
+}
+.vip-savings-box .save-badge{
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: #DCFCE7;
+  color: #065F46;
+  font: 800 .76rem 'Plus Jakarta Sans';
+  padding: .35rem .75rem;
+  border-radius: 999px;
+}
+
+/* Action dock */
+.vip-action-dock{
+  background: #fff;
+  border: 1.5px solid #E6ECF7;
+  border-radius: 24px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 10px 30px -12px rgba(11,31,91,.15);
+}
+.vip-join-box{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.vip-join-box b{
+  display: block;
+  font: 800 1.15rem Outfit;
+  color: #0B1F5B;
+}
+.vip-join-box p{
+  margin: .2rem 0 0;
+  color: #64748b;
+  font-size: .84rem;
+}
+.vip-join-btns{
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.vip-join-btns .dc-btn.gold{
+  background: #FDE047;
+  color: #0B1F5B;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -6px rgba(253, 224, 71, 0.6);
+}
+.vip-join-btns .dc-btn.glass{
+  background: #EEF4FF;
+  color: #1C61E4;
+  border: 1.5px solid #D6E4FF;
+  box-shadow: none;
+}
+.vip-active-box{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.vip-active-box .icon{
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.vip-active-box b{
+  display: block;
+  font: 800 1.1rem Outfit;
+  color: #065F46;
+}
+.vip-active-box p{
+  margin: .15rem 0 0;
+  font-size: .82rem;
+  color: #64748b;
+}
+
+@media(max-width: 640px){
+  .vip-plans{grid-template-columns: 1fr; gap: .7rem}
+  .vip-join-box{flex-direction: column; align-items: stretch}
+  .vip-join-btns .dc-btn{flex: 1; justify-content: center}
+}
