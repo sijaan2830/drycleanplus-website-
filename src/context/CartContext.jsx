@@ -27,13 +27,89 @@ const PREVIEW_ORDERS = [
   { id: 'o2', orderId: 'DC-10377', status: 'delivered', transactionAmount: 18.5, bookingData: { collectionDate: 'Mon 4 Nov', deliveryDate: 'Tue 5 Nov', totalPrice: 18.5, selectedItems: { a: { itemType: 'Wash & Fold Bag (6kg)', price: 18.5 } } } },
   { id: 'o3', orderId: 'DC-10211', status: 'delivered', transactionAmount: 36, bookingData: { collectionDate: 'Fri 18 Oct', deliveryDate: 'Sun 20 Oct', totalPrice: 36, selectedItems: { a: { itemType: 'King Duvet', price: 24 }, b: { itemType: 'Pillow x2', price: 12 } } } },
 ];
-const PREVIEW_SERVICES = [
-  { id: 'dry-clean', name: 'Dry Cleaning', items: [{ name: '2-Piece Business Suit', price: 19.5 }, { name: 'Blazer / Suit Jacket', price: 11.5 }, { name: 'Day Dress', price: 15 }, { name: 'Overcoat / Wool Trench', price: 24 }, { name: 'Cashmere Knitwear', price: 12.5 }, { name: 'Dress Trousers', price: 9 }] },
-  { id: 'laundry', name: 'Laundry & Ironing', items: [{ name: 'Dress Shirt (Hung)', price: 3.5 }, { name: 'Dress Shirt (Folded)', price: 4.2 }, { name: 'Polo / T-shirt', price: 3 }, { name: 'Jeans / Chinos', price: 6 }] },
-  { id: 'wash-fold', name: 'Wash & Fold', items: [{ name: 'Standard Bag (up to 6kg)', price: 18.5 }, { name: 'Family Bag (up to 12kg)', price: 32 }, { name: 'Towels Pack (5 pcs)', price: 14 }] },
-  { id: 'duvet', name: 'Duvets & Bedding', items: [{ name: 'Single Duvet', price: 18 }, { name: 'Double Duvet', price: 22 }, { name: 'King Duvet', price: 24 }, { name: 'Pillow', price: 6 }] },
-  { id: 'household', name: 'Household Items', items: [{ name: 'Curtains (per panel)', price: 16 }, { name: 'Cushion Cover', price: 7 }, { name: 'Rug (small)', price: 28 }] },
+export const FALLBACK_SERVICES = [
+  {
+    id: 'dry-clean',
+    name: 'Dry Clean',
+    title: 'Dry Clean',
+    description: 'Expert dry cleaning for delicate fabrics and formal wear.',
+    items: [
+      { name: 'Suit', price: '£8.95' },
+      { name: 'Coat', price: '£7.95' },
+      { name: 'Dress', price: '£5.95' },
+      { name: 'Blouse', price: '£3.95' },
+      { name: 'Shirt', price: '£3.45' },
+      { name: 'Trousers', price: '£4.45' },
+      { name: 'Skirt', price: '£3.95' },
+      { name: 'Scarf', price: '£1.45' },
+      { name: 'Tie', price: '£1.95' },
+      { name: 'Jacket', price: '£5.95' }
+    ]
+  },
+  {
+    id: 'duvets-bedding',
+    name: 'Duvets & Bedding',
+    title: 'Duvets & Bedding',
+    description: 'Expert cleaning for hollow fibre and feather duvets only.',
+    items: [
+      { name: 'Single hollow fibre', price: '£19.95' },
+      { name: 'Double HF', price: '£21.95' },
+      { name: 'King size HF', price: '£22.95' },
+      { name: 'Super king HF', price: '£28.00' },
+      { name: 'Feather Duvets Single', price: '£22.95' },
+      { name: 'Feather Duvets Double', price: '£23.95' }
+    ]
+  },
+  {
+    id: 'household-items',
+    name: 'Household Items',
+    title: 'Household Items',
+    description: 'Professional cleaning for curtains, rugs, and household textiles.',
+    items: [
+      { name: 'Curtains', price: '£15.95' },
+      { name: 'Voile Curtains', price: '£12.95' },
+      { name: 'Roman Blinds', price: '£14.95' },
+      { name: 'Roller Blinds', price: '£12.95' },
+      { name: 'Tablecloth', price: '£8.95' },
+      { name: 'Napkins', price: '£2.95' },
+      { name: 'Small Rug', price: '£15.95' },
+      { name: 'Large Rug', price: '£25.95' },
+      { name: 'Throw', price: '£9.95' }
+    ]
+  },
+  {
+    id: 'laundry-ironing',
+    name: 'Laundry & Ironing',
+    title: 'Laundry & Ironing',
+    description: 'For everyday laundry, bedsheets and towels with professional ironing.',
+    items: [
+      { name: 'T-Shirt', price: '£1.95' },
+      { name: 'Shirt', price: '£2.45' },
+      { name: 'Trousers', price: '£3.45' },
+      { name: 'Jeans', price: '£3.95' },
+      { name: 'Dress', price: '£5.95' },
+      { name: 'Jacket', price: '£4.95' },
+      { name: 'Shorts', price: '£2.45' },
+      { name: 'Skirt', price: '£2.95' },
+      { name: 'Blouse', price: '£2.95' },
+      { name: 'Bed Sheets', price: '£4.95' },
+      { name: 'Pillowcase', price: '£1.95' },
+      { name: 'Towel', price: '£2.45' }
+    ]
+  },
+  {
+    id: 'wash',
+    name: 'Wash',
+    title: 'Wash',
+    description: 'Professional service wash by weight (Wash, Dry & Fold).',
+    items: [
+      { name: '6kg Bag Wash', price: '£18.50' },
+      { name: '10kg Bag Wash', price: '£28.00' }
+    ]
+  }
 ];
+
+const PREVIEW_SERVICES = FALLBACK_SERVICES;
 const PREVIEW_PACKS = [
   { id: 'pk1', name: 'Shirts Pack', description: 'Crisp, pressed shirts on hangers.', discounts: [{ count: 10, label: 'shirts', new: '29', old: '35', off: '15%' }, { count: 20, label: 'shirts', new: '54', old: '70', off: '22%' }] },
   { id: 'pk2', name: 'Wash & Iron Pack', description: 'Everyday laundry, done.', discounts: [{ count: 5, label: 'bags', new: '80', old: '92.5', off: '13%' }] },
@@ -86,20 +162,20 @@ export const CartProvider = ({ children }) => {
 
   // Realtime Firestore Services & Prepaid Packs
   const [prepaidPacks, setPrepaidPacks] = useState(PREVIEW ? PREVIEW_PACKS : []);
-  const [servicesList, setServicesList] = useState(PREVIEW ? PREVIEW_SERVICES : []);
+  const [servicesList, setServicesList] = useState(FALLBACK_SERVICES);
   const [userPacks, setUserPacks] = useState([]);
-  const [isDataLoading, setIsDataLoading] = useState(!PREVIEW);
+  const [isDataLoading, setIsDataLoading] = useState(false);
 
   // Monitor Global Realtime Firestore collections (services & prepaid_packs)
   useEffect(() => {
     if (PREVIEW) return undefined;
     const unsubPacks = subscribeToPrepaidPacks((packs) => {
-      setPrepaidPacks(packs);
+      if (packs && packs.length > 0) setPrepaidPacks(packs);
       setIsDataLoading(false);
     });
 
     const unsubServices = subscribeToServices((services) => {
-      setServicesList(services);
+      if (services && services.length > 0) setServicesList(services);
       setIsDataLoading(false);
     });
 

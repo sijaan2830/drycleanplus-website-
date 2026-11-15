@@ -508,8 +508,8 @@ button, input, select, textarea {
     font-size: 16px !important;
   }
 
-  /* Touch Friendly Minimum Target Size (exclude compact app controls) */
-  button:not(.dc-qty button):not(.dc-add):not(.dc-nav):not(.dc-bottom button):not(.dc-icon-btn):not(.nw-date):not(.nw-slot):not(.nw-step button), a.btn {
+  /* Touch Friendly Minimum Target Size */
+  .btn, a.btn, button.btn {
     min-height: 42px;
   }
 

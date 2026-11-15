@@ -152,13 +152,98 @@ export default function NewOrderPage() {
                     <div className={`nw-item ${n ? 'in' : ''}`} key={id}>
                       <div className="nm"><b>{it.name}</b><span>£{num(it.price).toFixed(2)}</span></div>
                       {n > 0 ? (
-                        <span className="dc-qty">
-                          <button type="button" aria-label="Remove one" onClick={() => removeFromCart(id)}><Minus size={14} strokeWidth={2.6} /></button>
-                          <b>{n}</b>
-                          <button type="button" aria-label="Add one" onClick={() => addToCart(item)}><Plus size={14} strokeWidth={2.6} /></button>
+                        <span
+                          className="dc-qty"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '5px',
+                            backgroundColor: '#EEF4FF',
+                            border: '1px solid #D6E4FF',
+                            borderRadius: '999px',
+                            padding: '3px 5px',
+                            flexShrink: 0
+                          }}
+                        >
+                          <button
+                            type="button"
+                            aria-label="Remove one"
+                            onClick={() => removeFromCart(id)}
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              minWidth: '28px',
+                              minHeight: '28px',
+                              borderRadius: '50%',
+                              border: 'none',
+                              backgroundColor: '#ffffff',
+                              color: '#1C61E4',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              padding: 0,
+                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                            }}
+                          >
+                            <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                          </button>
+                          <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.9rem', color: '#0B1F5B', display: 'inline-block' }}>
+                            {n}
+                          </b>
+                          <button
+                            type="button"
+                            aria-label="Add one"
+                            onClick={() => addToCart(item)}
+                            style={{
+                              width: '28px',
+                              height: '28px',
+                              minWidth: '28px',
+                              minHeight: '28px',
+                              borderRadius: '50%',
+                              border: 'none',
+                              backgroundColor: '#ffffff',
+                              color: '#1C61E4',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              padding: 0,
+                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                            }}
+                          >
+                            <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                          </button>
                         </span>
                       ) : (
-                        <button type="button" className="dc-add" aria-label={`Add ${it.name}`} onClick={() => addToCart(item)}><Plus size={18} strokeWidth={2.4} /></button>
+                        <button
+                          type="button"
+                          className="dc-add"
+                          aria-label={`Add ${it.name}`}
+                          onClick={() => addToCart(item)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '38px',
+                            height: '38px',
+                            minWidth: '38px',
+                            minHeight: '38px',
+                            borderRadius: '12px',
+                            backgroundColor: '#1C61E4',
+                            color: '#ffffff',
+                            border: 'none',
+                            cursor: 'pointer',
+                            flexShrink: 0,
+                            padding: 0,
+                            boxShadow: '0 4px 10px -2px rgba(28,97,228,.5)'
+                          }}
+                        >
+                          <Plus size={18} strokeWidth={2.6} color="#ffffff" style={{ stroke: '#ffffff', display: 'block' }} />
+                        </button>
                       )}
                     </div>
                   );
@@ -167,8 +252,75 @@ export default function NewOrderPage() {
                 </div>
                 <button className="dc-btn dc-ghost" style={{ marginTop: '.9rem' }} onClick={() => navigateTo('pricing')}>Open full price list <ChevronRight size={15} /></button>
               </> : <>
-                {cartItems.map((i) => <div className="nw-item in" key={i.id}><div className="nm"><b>{i.name}</b><span>£{Number(i.price).toFixed(2)}</span></div>
-                  <span className="dc-qty"><button onClick={() => removeFromCart(i.id)}><Minus size={14} /></button><b>{i.quantity}</b><button onClick={() => addToCart(i)}><Plus size={14} /></button></span></div>)}
+                {cartItems.map((i) => (
+                  <div className="nw-item in" key={i.id}>
+                    <div className="nm"><b>{i.name}</b><span>£{Number(i.price).toFixed(2)}</span></div>
+                    <span
+                      className="dc-qty"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '5px',
+                        backgroundColor: '#EEF4FF',
+                        border: '1px solid #D6E4FF',
+                        borderRadius: '999px',
+                        padding: '3px 5px',
+                        flexShrink: 0
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(i.id)}
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          minWidth: '28px',
+                          minHeight: '28px',
+                          borderRadius: '50%',
+                          border: 'none',
+                          backgroundColor: '#ffffff',
+                          color: '#1C61E4',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          padding: 0,
+                          boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                        }}
+                      >
+                        <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                      </button>
+                      <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.9rem', color: '#0B1F5B', display: 'inline-block' }}>
+                        {i.quantity}
+                      </b>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(i)}
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          minWidth: '28px',
+                          minHeight: '28px',
+                          borderRadius: '50%',
+                          border: 'none',
+                          backgroundColor: '#ffffff',
+                          color: '#1C61E4',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          padding: 0,
+                          boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                        }}
+                      >
+                        <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                      </button>
+                    </span>
+                  </div>
+                ))}
                 {!cartItems.length && <p className="dc-mut">Your basket is empty.</p>}
                 <button className="dc-btn dc-ghost" style={{ marginTop: '.9rem' }} onClick={() => navigateTo('pricing')}>Browse the price list <ChevronRight size={15} /></button>
               </>}

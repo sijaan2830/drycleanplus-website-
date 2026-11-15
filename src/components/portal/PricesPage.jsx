@@ -81,18 +81,97 @@ export default function PricesPage() {
               <span className="ic" style={{ background: t.soft }}><img alt="" loading="lazy" src={t.icon} /></span>
               <div className="nm"><b>{i.name}</b><span className="pr">£{num(i.price).toFixed(2)}</span></div>
               {n > 0 ? (
-                <span className="dc-qty">
-                  <button type="button" aria-label="Remove one" onClick={() => removeFromCart(id)}>
-                    <Minus size={15} strokeWidth={2.6} />
+                <span
+                  className="dc-qty"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '6px',
+                    backgroundColor: '#EEF4FF',
+                    border: '1px solid #D6E4FF',
+                    borderRadius: '999px',
+                    padding: '3px 6px',
+                    flexShrink: 0
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-label="Remove one"
+                    onClick={() => removeFromCart(id)}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      minWidth: '28px',
+                      minHeight: '28px',
+                      borderRadius: '50%',
+                      border: 'none',
+                      backgroundColor: '#ffffff',
+                      color: '#1C61E4',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      padding: 0,
+                      boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                    }}
+                  >
+                    <Minus size={15} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                   </button>
-                  <b>{n}</b>
-                  <button type="button" aria-label="Add one" onClick={() => addToCart(item)}>
-                    <Plus size={15} strokeWidth={2.6} />
+                  <b style={{ minWidth: '20px', textAlign: 'center', fontWeight: 900, fontSize: '0.92rem', color: '#0B1F5B', display: 'inline-block' }}>
+                    {n}
+                  </b>
+                  <button
+                    type="button"
+                    aria-label="Add one"
+                    onClick={() => addToCart(item)}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      minWidth: '28px',
+                      minHeight: '28px',
+                      borderRadius: '50%',
+                      border: 'none',
+                      backgroundColor: '#ffffff',
+                      color: '#1C61E4',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      padding: 0,
+                      boxShadow: '0 2px 5px rgba(11,31,91,.15)'
+                    }}
+                  >
+                    <Plus size={15} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
                   </button>
                 </span>
               ) : (
-                <button type="button" className="dc-add" aria-label={`Add ${i.name}`} onClick={() => addToCart(item)}>
-                  <Plus size={19} strokeWidth={2.5} />
+                <button
+                  type="button"
+                  className="dc-add"
+                  aria-label={`Add ${i.name}`}
+                  onClick={() => addToCart(item)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '40px',
+                    height: '40px',
+                    minWidth: '40px',
+                    minHeight: '40px',
+                    borderRadius: '13px',
+                    backgroundColor: '#1C61E4',
+                    color: '#ffffff',
+                    border: 'none',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    padding: 0,
+                    boxShadow: '0 6px 14px -4px rgba(28,97,228,.6)'
+                  }}
+                >
+                  <Plus size={19} strokeWidth={2.6} color="#ffffff" style={{ stroke: '#ffffff', display: 'block' }} />
                 </button>
               )}
             </div>
