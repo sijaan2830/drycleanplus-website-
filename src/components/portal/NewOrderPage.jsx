@@ -9,6 +9,20 @@ const SLOTS = ['09:00 AM - 10:00 AM', '11:00 AM - 12:00 PM', '01:00 PM - 02:00 P
 const shortSlot = (s) => s.replace(/:00 /g, '').replace(' - ', ' – ');
 const STEPS = [[ShoppingBag, 'Items', 'What to clean'], [CalendarDays, 'Schedule', 'Pick up & return'], [MapPin, 'Details', 'Address & contact'], [ClipboardCheck, 'Review', 'Confirm order']];
 
+const THEME = {
+  dryclean: ['linear-gradient(135deg,#FFA3A8,#FF7B86)', '#FFF1F2', '/icons/dry cleaning.png', 'price_dryclean'],
+  duvet: ['linear-gradient(135deg,#FFE58C,#FFCB4F)', '#FEF9C3', '/icons/Duvets & Bedding.png', 'price_duvet'],
+  household: ['linear-gradient(135deg,#C9F78E,#A6EB60)', '#ECFDF5', '/icons/Household Items.png', 'price_household'],
+  laundry: ['linear-gradient(135deg,#A9E3FF,#7BCBFB)', '#EFF6FF', '/icons/Laundry & Ironing.png', 'price_laundry'],
+  wash: ['linear-gradient(135deg,#DCD0FF,#B9A8FF)', '#F3E8FF', '/images/app_assets/price_wash.png', 'price_wash'],
+};
+const theme = (n = '') => {
+  n = (n || '').toLowerCase();
+  const k = n.includes('duvet') ? 'duvet' : n.includes('household') ? 'household' : n.includes('laundry') || n.includes('iron') ? 'laundry' : n.includes('wash') ? 'wash' : 'dryclean';
+  const t = THEME[k] || THEME.dryclean;
+  return { g: t[0], soft: t[1], icon: t[2], art: `/images/app_assets/${t[3]}.png` };
+};
+
 // Next 8 days as structured date cards. `label` is what gets saved on the order.
 const buildDays = () => Array.from({ length: 8 }, (_, i) => {
   const d = new Date(); d.setDate(d.getDate() + i);
@@ -30,6 +44,7 @@ export default function NewOrderPage() {
   const pickupDate = DAYS[pIdx].label, deliveryDate = DAYS[dIdx].label;
   const priced = !(bag && !cartItems.length);
   const svc = servicesList[Math.min(cat, Math.max(0, servicesList.length - 1))];
+  const th = theme(svc?.name || svc?.title);
   const qtyOf = (id) => cartItems.find((i) => i.id === id)?.quantity || 0;
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step]);
@@ -142,107 +157,42 @@ export default function NewOrderPage() {
             : <>
               {cartItems.length > 0 && <div className="nw-basket">{cartItems.map((i) => <span key={i.id}>{i.quantity}× {i.name}</span>)}</div>}
               {servicesList.length > 0 ? <>
-                <div className="nw-cats">{servicesList.map((s, i) => <button key={s.id || i} className={`dc-tab ${i === cat ? 'on' : ''}`} onClick={() => setCat(i)}>{s.name || s.title}</button>)}</div>
+                <div className="nw-cats">{servicesList.map((s, i) => {
+                  const t = theme(s.name || s.title);
+                  return (
+                    <button key={s.id || i} type="button" className={`nw-cat-pill ${i === cat ? 'on' : ''}`} onClick={() => setCat(i)}>
+                      <span className="dot" style={{ background: t.g }}><img alt="" src={t.icon} /></span>
+                      <b>{s.name || s.title}</b>
+                    </button>
+                  );
+                })}</div>
                 <div className="nw-list">{(svc?.items || []).map((it) => {
                   const svcId = svc?.id || svc?.name || 'svc';
                   const id = `${svcId}-${it.name}`;
                   const n = qtyOf(id);
                   const item = { id, name: it.name, price: num(it.price), category: svc?.name || svc?.title };
                   return (
-                    <div className={`nw-item ${n ? 'in' : ''}`} key={id}>
-                      <div className="nm"><b>{it.name}</b><span>£{num(it.price).toFixed(2)}</span></div>
+                    <div className={`nw-item ${n > 0 ? 'in' : ''}`} key={id}>
+                      <span className="ic" style={{ background: th.soft }}>
+                        <img alt="" loading="lazy" src={th.icon} />
+                      </span>
+                      <div className="nm">
+                        <b>{it.name}</b>
+                        <span className="pr">£{num(it.price).toFixed(2)}</span>
+                      </div>
                       {n > 0 ? (
-                        <span
-                          className="dc-qty"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '5px',
-                            backgroundColor: '#EEF4FF',
-                            border: '1px solid #D6E4FF',
-                            borderRadius: '999px',
-                            padding: '3px 5px',
-                            flexShrink: 0
-                          }}
-                        >
-                          <button
-                            type="button"
-                            aria-label="Remove one"
-                            onClick={() => removeFromCart(id)}
-                            style={{
-                              width: '28px',
-                              height: '28px',
-                              minWidth: '28px',
-                              minHeight: '28px',
-                              borderRadius: '50%',
-                              border: 'none',
-                              backgroundColor: '#ffffff',
-                              color: '#1C61E4',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              padding: 0,
-                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
-                            }}
-                          >
-                            <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                        <span className="dc-qty">
+                          <button type="button" aria-label="Remove one" onClick={() => removeFromCart(id)}>
+                            <Minus size={14} strokeWidth={2.6} color="#1C61E4" />
                           </button>
-                          <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.9rem', color: '#0B1F5B', display: 'inline-block' }}>
-                            {n}
-                          </b>
-                          <button
-                            type="button"
-                            aria-label="Add one"
-                            onClick={() => addToCart(item)}
-                            style={{
-                              width: '28px',
-                              height: '28px',
-                              minWidth: '28px',
-                              minHeight: '28px',
-                              borderRadius: '50%',
-                              border: 'none',
-                              backgroundColor: '#ffffff',
-                              color: '#1C61E4',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              padding: 0,
-                              boxShadow: '0 2px 5px rgba(11,31,91,.15)'
-                            }}
-                          >
-                            <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
+                          <b>{n}</b>
+                          <button type="button" aria-label="Add one" onClick={() => addToCart(item)}>
+                            <Plus size={14} strokeWidth={2.6} color="#1C61E4" />
                           </button>
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          className="dc-add"
-                          aria-label={`Add ${it.name}`}
-                          onClick={() => addToCart(item)}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '38px',
-                            height: '38px',
-                            minWidth: '38px',
-                            minHeight: '38px',
-                            borderRadius: '12px',
-                            backgroundColor: '#1C61E4',
-                            color: '#ffffff',
-                            border: 'none',
-                            cursor: 'pointer',
-                            flexShrink: 0,
-                            padding: 0,
-                            boxShadow: '0 4px 10px -2px rgba(28,97,228,.5)'
-                          }}
-                        >
-                          <Plus size={18} strokeWidth={2.6} color="#ffffff" style={{ stroke: '#ffffff', display: 'block' }} />
+                        <button type="button" className="dc-add" aria-label={`Add ${it.name}`} onClick={() => addToCart(item)}>
+                          <Plus size={18} strokeWidth={2.6} color="#ffffff" />
                         </button>
                       )}
                     </div>
@@ -252,75 +202,29 @@ export default function NewOrderPage() {
                 </div>
                 <button className="dc-btn dc-ghost" style={{ marginTop: '.9rem' }} onClick={() => navigateTo('pricing')}>Open full price list <ChevronRight size={15} /></button>
               </> : <>
-                {cartItems.map((i) => (
-                  <div className="nw-item in" key={i.id}>
-                    <div className="nm"><b>{i.name}</b><span>£{Number(i.price).toFixed(2)}</span></div>
-                    <span
-                      className="dc-qty"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '5px',
-                        backgroundColor: '#EEF4FF',
-                        border: '1px solid #D6E4FF',
-                        borderRadius: '999px',
-                        padding: '3px 5px',
-                        flexShrink: 0
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(i.id)}
-                        style={{
-                          width: '28px',
-                          height: '28px',
-                          minWidth: '28px',
-                          minHeight: '28px',
-                          borderRadius: '50%',
-                          border: 'none',
-                          backgroundColor: '#ffffff',
-                          color: '#1C61E4',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          padding: 0,
-                          boxShadow: '0 2px 5px rgba(11,31,91,.15)'
-                        }}
-                      >
-                        <Minus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
-                      </button>
-                      <b style={{ minWidth: '18px', textAlign: 'center', fontWeight: 900, fontSize: '0.9rem', color: '#0B1F5B', display: 'inline-block' }}>
-                        {i.quantity}
-                      </b>
-                      <button
-                        type="button"
-                        onClick={() => addToCart(i)}
-                        style={{
-                          width: '28px',
-                          height: '28px',
-                          minWidth: '28px',
-                          minHeight: '28px',
-                          borderRadius: '50%',
-                          border: 'none',
-                          backgroundColor: '#ffffff',
-                          color: '#1C61E4',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          padding: 0,
-                          boxShadow: '0 2px 5px rgba(11,31,91,.15)'
-                        }}
-                      >
-                        <Plus size={14} strokeWidth={2.6} color="#1C61E4" style={{ stroke: '#1C61E4', display: 'block' }} />
-                      </button>
-                    </span>
-                  </div>
-                ))}
+                <div className="nw-list">{cartItems.map((i) => {
+                  const itemTh = theme(i.category || i.name);
+                  return (
+                    <div className="nw-item in" key={i.id}>
+                      <span className="ic" style={{ background: itemTh.soft }}>
+                        <img alt="" loading="lazy" src={itemTh.icon} />
+                      </span>
+                      <div className="nm">
+                        <b>{i.name}</b>
+                        <span className="pr">£{Number(i.price).toFixed(2)}</span>
+                      </div>
+                      <span className="dc-qty">
+                        <button type="button" aria-label="Remove one" onClick={() => removeFromCart(i.id)}>
+                          <Minus size={14} strokeWidth={2.6} color="#1C61E4" />
+                        </button>
+                        <b>{i.quantity}</b>
+                        <button type="button" aria-label="Add one" onClick={() => addToCart(i)}>
+                          <Plus size={14} strokeWidth={2.6} color="#1C61E4" />
+                        </button>
+                      </span>
+                    </div>
+                  );
+                })}</div>
                 {!cartItems.length && <p className="dc-mut">Your basket is empty.</p>}
                 <button className="dc-btn dc-ghost" style={{ marginTop: '.9rem' }} onClick={() => navigateTo('pricing')}>Browse the price list <ChevronRight size={15} /></button>
               </>}
