@@ -111,10 +111,29 @@
 @keyframes hmscroll{to{transform:translateX(-50%)}}
 
 /* ---------- how it works ---------- */
-.hm-steps{list-style:none;margin:0;padding:0;display:grid;gap:2.2rem}
-.hm-steps li{display:flex;align-items:center;gap:1.3rem}
-.hm-steps i{width:68px;height:68px;border-radius:50%;background:var(--mint);color:var(--f);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px #BBF7D0}
-.hm-steps p{margin:0;font-size:1.15rem;line-height:1.5;color:var(--mut)}
+/* ---------- Book it. Bag it. Done. (steps synced with the live van map) ---------- */
+.hm-how-g{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:'head map' 'list map';column-gap:4.5rem;align-items:start}
+.hm-how-head{grid-area:head;align-self:end}
+.hm-how-map{grid-area:map;align-self:center}
+.hm-how-list{grid-area:list}
+.hm-kick{display:inline-flex;align-items:center;gap:.45rem;margin-bottom:1.1rem;padding:.42rem .85rem;border-radius:99px;background:#fff;color:var(--em2);font-size:.76rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;box-shadow:inset 0 0 0 1px #BBF7D0}
+.hm-how-sub{margin:1.1rem 0 0;max-width:30rem;font-size:1.08rem;line-height:1.6;color:var(--mut)}
+.hm-how-steps{list-style:none;margin:1.8rem 0 0;padding:0;display:grid;gap:.55rem}
+.hm-how-steps button{position:relative;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.05rem;align-items:start;padding:1rem 1.15rem 1.15rem;border:0;border-radius:20px;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;overflow:hidden;transition:background .3s,box-shadow .3s}
+.hm-how-steps button:hover{background:rgba(255,255,255,.65)}
+.hm-how-steps button.on{background:#fff;box-shadow:0 22px 44px -30px rgba(7,59,27,.5),0 0 0 1px rgba(7,59,27,.06)}
+.hm-how-steps .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:#fff;color:var(--f);box-shadow:inset 0 0 0 1px #D1FAE5;transition:background .3s,color .3s,box-shadow .3s}
+.hm-how-steps .on .ic{background:var(--f);color:var(--gold);box-shadow:0 10px 20px -10px rgba(7,59,27,.7)}
+.hm-how-steps b{display:flex;align-items:baseline;gap:.55rem;font-size:1.15rem;font-weight:800;color:var(--ink)}
+.hm-how-steps b small{font-size:.74rem;font-weight:800;letter-spacing:.06em;color:var(--em)}
+.hm-how-steps p{margin:.28rem 0 0;font-size:.98rem;line-height:1.55;color:var(--mut)}
+.hm-how-steps button:not(.on) p{color:#64748b}
+.hm-how-steps .bar{position:absolute;left:1.15rem;right:1.15rem;bottom:.6rem;height:3px;border-radius:9px;overflow:hidden}
+.hm-how-steps .on .bar{background:var(--mint)}
+.hm-how-steps .bar i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--em),#34D399);animation:hmfill linear forwards}
+@keyframes hmfill{to{width:100%}}
+.hm-how-cta{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1.6rem;margin-top:1.8rem;padding-left:1.15rem}
+.hm-how-cta .hm-textlink{margin-top:0}
 
 /* ---------- services panel ---------- */
 .hm-panel{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center;border-radius:32px;padding:4.5rem 4.5rem;color:#fff;
@@ -236,9 +255,16 @@
   .hm-marquee span{font-size:1.05rem;padding:0 1.1rem}
   .hm-xl{font-size:2.5rem}
   .hm-lg{font-size:1.85rem}
-  .hm-steps{gap:1.4rem}
-  .hm-steps i{width:52px;height:52px}.hm-steps i svg{width:20px;height:20px}
-  .hm-steps p{font-size:1rem}
+  .hm-how-g{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'map' 'list';row-gap:1.6rem}
+  .hm-how-sub{font-size:1rem;margin-top:.8rem}
+  .hm-how-steps{margin-top:.2rem;gap:.35rem}
+  .hm-how-steps button{padding:.85rem .9rem 1rem;gap:.85rem;border-radius:16px}
+  .hm-how-steps .ic{width:44px;height:44px;border-radius:13px}.hm-how-steps .ic svg{width:20px;height:20px}
+  .hm-how-steps b{font-size:1.05rem}
+  .hm-how-steps p{font-size:.93rem}
+  .hm-how-steps .bar{left:.9rem;right:.9rem;bottom:.5rem}
+  .hm-how-cta{padding-left:0;margin-top:1.3rem}
+  .hm-how-cta .hm-gold{width:100%}
   .hm-panel{padding:2.2rem 1.3rem;border-radius:24px;gap:1.8rem}
   .hm .hm-panel h2{font-size:2.1rem}
   .hm-panel p{font-size:.98rem;margin-top:1rem}
@@ -273,7 +299,7 @@
   .hm-stores a{font-size:1rem;padding:.45rem .85rem .45rem .7rem}
   .hm-gold.lg{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.hm-marquee>div,.hm-live i{animation:none}}
+@media(prefers-reduced-motion:reduce){.hm-marquee>div,.hm-live i{animation:none}.hm-how-steps .bar{display:none}}
 
 /* =====================================================================
    NOTICE BANNER + POPUP

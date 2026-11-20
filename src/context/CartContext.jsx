@@ -11,10 +11,13 @@ import {
   subscribeToUserOrders,
   syncUserProfile,
   subscribeToPrepaidPacks,
+  subscribeToOffers,
   subscribeToServices,
   subscribeToUserPrepaidPacks
 } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { subscribeToWebsiteSettings } from '../services/firebase';
+import { SITE_DEFAULTS, mergeSite } from '../data/siteDefaults';
 
 const CartContext = createContext();
 
@@ -28,85 +31,166 @@ const PREVIEW_ORDERS = [
   { id: 'o3', orderId: 'DC-10211', status: 'delivered', transactionAmount: 36, bookingData: { collectionDate: 'Fri 18 Oct', deliveryDate: 'Sun 20 Oct', totalPrice: 36, selectedItems: { a: { itemType: 'King Duvet', price: 24 }, b: { itemType: 'Pillow x2', price: 12 } } } },
 ];
 export const FALLBACK_SERVICES = [
+  // Mirrors the live Firestore `services` collection (price list Nov 2026).
+  // Shown only if Firestore cannot be reached.
   {
-    id: 'dry-clean',
+    id: 'dry_clean',
     name: 'Dry Clean',
     title: 'Dry Clean',
     description: 'Expert dry cleaning for delicate fabrics and formal wear.',
+    order: 1,
     items: [
-      { name: 'Suit', price: '£8.95' },
-      { name: 'Coat', price: '£7.95' },
-      { name: 'Dress', price: '£5.95' },
-      { name: 'Blouse', price: '£3.95' },
-      { name: 'Shirt', price: '£3.45' },
-      { name: 'Trousers', price: '£4.45' },
-      { name: 'Skirt', price: '£3.95' },
-      { name: 'Scarf', price: '£1.45' },
-      { name: 'Tie', price: '£1.95' },
-      { name: 'Jacket', price: '£5.95' }
+      { name: 'T-Shirt', price: '£2.99', category: 'Everyday' },
+      { name: 'Shirt', price: '£3.40', category: 'Everyday' },
+      { name: 'Special shirt', price: '£4.90', category: 'Everyday', description: 'Silk, linen or designer shirts' },
+      { name: 'Trousers', price: '£4.90', category: 'Everyday' },
+      { name: 'Jeans', price: '£4.90', category: 'Everyday' },
+      { name: 'Dress', price: '£7.90', category: 'Everyday' },
+      { name: '2 piece suit', price: '£18.95', category: 'Suits' },
+      { name: '3 piece suit', price: '£21.90', category: 'Suits' },
+      { name: 'Gents dinner suit', price: '£20.95', category: 'Suits' },
+      { name: 'Linen suit', price: '£20.95', category: 'Suits' },
+      { name: 'Ladies dress suit', price: '£18.95', category: 'Suits' },
+      { name: 'Jackets', price: '£9.50', category: 'Jackets and knitwear' },
+      { name: 'Jacket linen', price: '£9.95', category: 'Jackets and knitwear' },
+      { name: 'Designer jacket', price: '£10.20', category: 'Jackets and knitwear' },
+      { name: 'School blazer', price: '£7.50', category: 'Jackets and knitwear' },
+      { name: 'Waistcoat', price: '£5.65', category: 'Jackets and knitwear' },
+      { name: 'Trousers linen', price: '£9.95', category: 'Jackets and knitwear' },
+      { name: 'Silk tie', price: '£5.55', category: 'Jackets and knitwear' },
+      { name: 'Jumper / cardigan', price: '£8.40', category: 'Jackets and knitwear' },
+      { name: 'Designer jumper', price: '£9.20', category: 'Jackets and knitwear' },
+      { name: 'Cashmere jumper', price: '£9.95', category: 'Jackets and knitwear' },
+      { name: 'Scarf', price: '£1.45', category: 'Jackets and knitwear' },
+      { name: 'Ladies plain dress', price: '£15.65', category: 'Dresses and blouses' },
+      { name: 'Linen dress', price: '£17.20', category: 'Dresses and blouses' },
+      { name: 'Evening dress / silk dress', price: '£18.25', category: 'Dresses and blouses' },
+      { name: 'Long dress', price: '£18.95', category: 'Dresses and blouses' },
+      { name: 'Evening dress, sequinned', price: '£24.95', category: 'Dresses and blouses' },
+      { name: 'Blouse', price: '£7.95', category: 'Dresses and blouses' },
+      { name: 'Silk / designer blouse', price: '£9.95', category: 'Dresses and blouses' },
+      { name: 'Skirt', price: '£7.95', category: 'Dresses and blouses' },
+      { name: 'Skirt, pleated', price: '£9.45', category: 'Dresses and blouses' },
+      { name: 'Raincoat', price: '£17.95', category: 'Coats' },
+      { name: 'Short coat', price: '£14.95', category: 'Coats' },
+      { name: 'Three quarter coat', price: '£18.95', category: 'Coats' },
+      { name: 'Long coat', price: '£19.95', category: 'Coats' },
+      { name: 'Re-proofing (waterproof finish)', price: '£7.95', category: 'Coats' },
+      { name: 'Premier hand finish — suit', price: '£3.50', category: 'Premier hand finish', description: 'Added to a suit: hand finished, wooden hangers, acid-free tissue' },
+      { name: 'Premier hand finish — other item', price: '£2.50', category: 'Premier hand finish', description: 'Added to any other item' },
     ]
   },
   {
-    id: 'duvets-bedding',
+    id: 'duvets_bedding',
     name: 'Duvets & Bedding',
     title: 'Duvets & Bedding',
-    description: 'Expert cleaning for hollow fibre and feather duvets only.',
+    description: 'Duvets, bedding, throws and mattress tops.',
+    order: 2,
     items: [
-      { name: 'Single hollow fibre', price: '£19.95' },
-      { name: 'Double HF', price: '£21.95' },
-      { name: 'King size HF', price: '£22.95' },
-      { name: 'Super king HF', price: '£28.00' },
-      { name: 'Feather Duvets Single', price: '£22.95' },
-      { name: 'Feather Duvets Double', price: '£23.95' }
+      { name: 'Single hollow fibre', price: '£19.95', category: 'Synthetic Duvets' },
+      { name: 'Double HF', price: '£21.95', category: 'Synthetic Duvets' },
+      { name: 'King size HF', price: '£22.95', category: 'Synthetic Duvets' },
+      { name: 'Super king HF', price: '£28.00', category: 'Synthetic Duvets' },
+      { name: 'Feather Duvets Single', price: '£22.95', category: 'Feather Duvets' },
+      { name: 'Feather Duvets Double', price: '£23.95', category: 'Feather Duvets' },
+      { name: 'Feather Duvets King size', price: '£26.95', category: 'Feather Duvets' },
+      { name: 'Feather Duvets Super king', price: '£29.95', category: 'Feather Duvets' },
+      { name: 'Duvet cover', price: '£8.45', category: 'Bedding' },
+      { name: 'Bedspread', price: '£17.95', category: 'Bedding' },
+      { name: 'Throw (single)', price: '£16.95', category: 'Bedding' },
+      { name: 'Throw (double)', price: '£17.95', category: 'Bedding' },
+      { name: 'Pillowcase', price: '£2.95', category: 'Bedding' },
+      { name: 'Bed sheet (king size)', price: '£7.45', category: 'Bedding' },
+      { name: 'Mattress top (single)', price: '£24.95', category: 'Mattress Tops' },
+      { name: 'Mattress top (double)', price: '£29.95', category: 'Mattress Tops' },
     ]
   },
   {
-    id: 'household-items',
+    id: 'household_items',
     name: 'Household Items',
     title: 'Household Items',
     description: 'Professional cleaning for curtains, rugs, and household textiles.',
+    order: 3,
     items: [
-      { name: 'Curtains', price: '£15.95' },
-      { name: 'Voile Curtains', price: '£12.95' },
-      { name: 'Roman Blinds', price: '£14.95' },
-      { name: 'Roller Blinds', price: '£12.95' },
-      { name: 'Tablecloth', price: '£8.95' },
-      { name: 'Napkins', price: '£2.95' },
-      { name: 'Small Rug', price: '£15.95' },
-      { name: 'Large Rug', price: '£25.95' },
-      { name: 'Throw', price: '£9.95' }
+      { name: 'Curtains (per kilo)', price: '£9.95', category: 'Curtains and blinds' },
+      { name: 'Voile Curtains', price: '£12.95', category: 'Curtains and blinds' },
+      { name: 'Roman Blinds', price: '£14.95', category: 'Curtains and blinds' },
+      { name: 'Roller Blinds', price: '£12.95', category: 'Curtains and blinds' },
+      { name: 'Cushion cover (small)', price: '£4.95', category: 'Cushions and table' },
+      { name: 'Cushion cover (medium)', price: '£5.95', category: 'Cushions and table' },
+      { name: 'Cushion cover (large)', price: '£7.25', category: 'Cushions and table' },
+      { name: 'Tablecloth', price: '£8.95', category: 'Cushions and table' },
+      { name: 'Napkins', price: '£2.95', category: 'Cushions and table' },
+      { name: 'Rug — single', price: '£26.90', category: 'Rugs' },
+      { name: 'Rug — single wide', price: '£24.95', category: 'Rugs' },
+      { name: 'Rug — double', price: '£53.20', category: 'Rugs' },
+      { name: 'Rug — double wide', price: '£49.95', category: 'Rugs' },
+      { name: 'Rug — any size (per square metre, from)', price: '£18.95', category: 'Rugs' },
     ]
   },
   {
-    id: 'laundry-ironing',
+    id: 'laundry_&_ironing',
     name: 'Laundry & Ironing',
     title: 'Laundry & Ironing',
     description: 'For everyday laundry, bedsheets and towels with professional ironing.',
+    order: 4,
     items: [
-      { name: 'T-Shirt', price: '£1.95' },
-      { name: 'Shirt', price: '£2.45' },
-      { name: 'Trousers', price: '£3.45' },
-      { name: 'Jeans', price: '£3.95' },
-      { name: 'Dress', price: '£5.95' },
-      { name: 'Jacket', price: '£4.95' },
-      { name: 'Shorts', price: '£2.45' },
-      { name: 'Skirt', price: '£2.95' },
-      { name: 'Blouse', price: '£2.95' },
-      { name: 'Bed Sheets', price: '£4.95' },
-      { name: 'Pillowcase', price: '£1.95' },
-      { name: 'Towel', price: '£2.45' }
+      { name: 'T-Shirt', price: '£1.95', category: 'Single items' },
+      { name: 'Shirt (hung or folded)', price: '£3.10', category: 'Single items' },
+      { name: 'Trousers', price: '£3.45', category: 'Single items' },
+      { name: 'Jeans', price: '£3.95', category: 'Single items' },
+      { name: 'Dress', price: '£5.95', category: 'Single items' },
+      { name: 'Jacket', price: '£4.95', category: 'Single items' },
+      { name: 'Shorts', price: '£2.45', category: 'Single items' },
+      { name: 'Skirt', price: '£2.95', category: 'Single items' },
+      { name: 'Blouse', price: '£2.95', category: 'Single items' },
+      { name: 'Bed Sheets', price: '£4.95', category: 'Single items' },
+      { name: 'Pillowcase', price: '£1.95', category: 'Single items' },
+      { name: 'Towel', price: '£2.45', category: 'Single items' },
+      { name: 'King size bedding set', price: '£12.99', category: 'Ironing — bedding sets', description: 'Bed sheet + duvet cover + 4 pillowcases' },
+      { name: 'Double bedding set', price: '£10.99', category: 'Ironing — bedding sets', description: 'Bed sheet + duvet cover + 4 pillowcases' },
+      { name: 'Single bedding set', price: '£7.99', category: 'Ironing — bedding sets', description: 'Bed sheet + duvet cover + 2 pillowcases' },
     ]
   },
   {
-    id: 'wash',
+    id: 'service_wash',
     name: 'Wash',
     title: 'Wash',
     description: 'Professional service wash by weight (Wash, Dry & Fold).',
+    order: 5,
     items: [
-      { name: '6kg Bag Wash', price: '£18.50' },
-      { name: '10kg Bag Wash', price: '£28.00' }
+      { name: '6kg Bag Wash', price: '£18.50', category: 'Service Wash (By Weight)' },
+      { name: '10kg Bag Wash', price: '£28.00', category: 'Service Wash (By Weight)' },
+      { name: 'Wash, dry and fold (per kilo)', price: '£4.50', category: 'Service Wash (By Weight)' },
     ]
-  }
+  },
+  {
+    id: 'special_items',
+    name: 'Special Items',
+    title: 'Special Items',
+    description: 'Leather and suede deep cleaned and polished, plus wedding dresses, shoes, handbags and UGG boots.',
+    order: 6,
+    items: [
+      { name: 'Leather jacket', price: '£54.99', category: 'Leather — deep clean and polish' },
+      { name: 'Leather cardigan', price: '£38.65', category: 'Leather — deep clean and polish' },
+      { name: 'Leather trousers', price: '£24.95', category: 'Leather — deep clean and polish' },
+      { name: 'Leather bag (small)', price: '£25.90', category: 'Leather — deep clean and polish' },
+      { name: 'Leather bag (medium)', price: '£29.95', category: 'Leather — deep clean and polish' },
+      { name: 'Leather bag (large)', price: '£45.30', category: 'Leather — deep clean and polish' },
+      { name: 'Suede jacket', price: '£54.99', category: 'Suede — deep clean and polish' },
+      { name: 'Suede cardigan', price: '£38.65', category: 'Suede — deep clean and polish' },
+      { name: 'Suede trousers', price: '£24.95', category: 'Suede — deep clean and polish' },
+      { name: 'Suede bag (small)', price: '£25.90', category: 'Suede — deep clean and polish' },
+      { name: 'Suede bag (medium)', price: '£29.95', category: 'Suede — deep clean and polish' },
+      { name: 'Suede bag (large)', price: '£45.30', category: 'Suede — deep clean and polish' },
+      { name: 'Sheepskin (from)', price: '£65.00', category: 'Sheepskin' },
+      { name: 'Wedding shoes (from)', price: '£18.95', category: 'Shoes, bags and boots' },
+      { name: 'Handbag (from)', price: '£18.95', category: 'Shoes, bags and boots' },
+      { name: 'UGG boots (from)', price: '£18.95', category: 'Shoes, bags and boots' },
+      { name: 'Wedding dress — cleaned, pressed and boxed', price: '£180.00', category: 'Wedding', description: 'Wedding dress offer' },
+      { name: 'Wedding dress — specialist clean (from)', price: '£120.00', category: 'Wedding' },
+    ]
+  },
 ];
 
 const PREVIEW_SERVICES = FALLBACK_SERVICES;
@@ -116,9 +200,19 @@ const PREVIEW_PACKS = [
   { id: 'pk3', name: 'Suit Pack', description: 'Keep your suits sharp.', discounts: [{ count: 3, label: 'suits', new: '52', old: '58.5', off: '11%' }] },
 ];
 
+// Direct order link: /track/DC26000050 (or ?track=DC26000050) — used in emails and texts
+const DEEP_TRACK = (() => {
+  try {
+    const m = window.location.pathname.match(/^\/track\/([A-Za-z0-9-]+)\/?$/);
+    const q = new URLSearchParams(window.location.search).get('track');
+    return (m?.[1] || q || '').toUpperCase() || null;
+  } catch { return null; }
+})();
+
 export const CartProvider = ({ children }) => {
   // Synchronous restoration from localStorage to eliminate 1s home flash on refresh
   const [currentPage, setCurrentPage] = useState(() => {
+    if (DEEP_TRACK) return 'track-order';
     try {
       const isAuth = PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
       if (isAuth) return 'dashboard';
@@ -136,7 +230,15 @@ export const CartProvider = ({ children }) => {
   const [toastMessage, setToastMessage] = useState(null);
   const [isPlusMember, setIsPlusMember] = useState(false);
   const [activeTrackingData, setActiveTrackingData] = useState(null);
-  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(null);
+  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(DEEP_TRACK);
+  // keep the address bar on /track/<number> while tracking, so it can be shared or refreshed
+  useEffect(() => {
+    try {
+      const keep = window.location.search.replace(/([?&])track=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      const want = currentPage === 'track-order' && activeTrackingOrderId ? `/track/${activeTrackingOrderId}` : '/';
+      if (window.location.pathname !== want && (want !== '/' || window.location.pathname.startsWith('/track'))) window.history.replaceState(null, '', want + keep);
+    } catch { /* ignore */ }
+  }, [currentPage, activeTrackingOrderId]);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Loading organic detergent ...");
 
@@ -162,9 +264,20 @@ export const CartProvider = ({ children }) => {
 
   // Realtime Firestore Services & Prepaid Packs
   const [prepaidPacks, setPrepaidPacks] = useState(PREVIEW ? PREVIEW_PACKS : []);
+  // offers made in the admin panel — live, shown on the dashboard and Promotions page
+  const [offers, setOffers] = useState([]);
+  useEffect(() => subscribeToOffers(setOffers), []);
   const [servicesList, setServicesList] = useState(FALLBACK_SERVICES);
   const [userPacks, setUserPacks] = useState([]);
   const [isDataLoading, setIsDataLoading] = useState(false);
+
+  // Website settings from the admin console (settings/website) — live
+  const [site, setSite] = useState(SITE_DEFAULTS);
+  useEffect(() => {
+    if (PREVIEW) return undefined;
+    const unsub = subscribeToWebsiteSettings((saved) => setSite(mergeSite(saved)));
+    return () => { if (typeof unsub === 'function') unsub(); };
+  }, []);
 
   // Monitor Global Realtime Firestore collections (services & prepaid_packs)
   useEffect(() => {
@@ -435,18 +548,29 @@ export const CartProvider = ({ children }) => {
   const totalItemCount = cartItems.reduce((acc, curr) => acc + curr.quantity, 0);
   const subtotal = cartItems.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
   const discount = isPlusMember ? subtotal * 0.15 : 0;
-  const deliveryFee = (subtotal >= 30 || isPlusMember || totalItemCount === 0) ? 0 : 4.50;
+  const deliveryFee = (subtotal >= site.freeDeliveryThreshold || isPlusMember || totalItemCount === 0) ? 0 : site.deliveryFee;
   const grandTotal = Math.max(0, subtotal - discount + deliveryFee);
 
   // Quick Open Booking Flow
   // Postcode a customer already checked (home page) so booking doesn't ask for it again
   const [bookingPrefill, setBookingPrefill] = useState(null);
+  // Services to pre-pick in the booking flow (Reorder of a bag order)
+  const [bookingServices, setBookingServices] = useState(null);
+  // Prepaid pack being booked ({ name, count, label, price }) — same as the app's Prepaid Pack order
+  const [bookingPack, setBookingPack] = useState(null);
 
   const openBookingWizard = (prefillItem = null, opts = {}) => {
+    if (!site.bookingsOpen) {
+      // bookings paused from the admin console
+      showToast(site.bookingsClosedMessage, 'info');
+      return;
+    }
     if (prefillItem) {
       addToCart(prefillItem);
     }
     if (opts.place) setBookingPrefill(opts.place);
+    if (opts.services?.length) setBookingServices(opts.services);
+    if (opts.pack) setBookingPack(opts.pack);
     setIsCartOpen(false);
     navigateTo('new-order');
   };
@@ -460,6 +584,7 @@ export const CartProvider = ({ children }) => {
 
   return (
     <CartContext.Provider value={{
+      site,
       currentPage,
       setCurrentPage,
       navigateTo,
@@ -489,6 +614,10 @@ export const CartProvider = ({ children }) => {
       setActiveTrackingOrderId,
       openBookingWizard,
       bookingPrefill,
+      bookingServices,
+      setBookingServices,
+      bookingPack,
+      setBookingPack,
       setBookingPrefill,
       openTracker,
       showToast,
@@ -503,6 +632,7 @@ export const CartProvider = ({ children }) => {
       userOrders,
       setUserOrders,
       prepaidPacks,
+      offers,
       servicesList,
       userPacks,
       isDataLoading,

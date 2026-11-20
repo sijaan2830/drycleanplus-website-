@@ -4,35 +4,35 @@ import { Radio, NextBar } from './ui';
 import { themeOf } from './ServicesStep';
 import { DAYS, handoffLabel, REPEAT } from './SlotsStep';
 import { fmtAddr } from './AddressStep';
+import { useCart } from '../../context/CartContext';
+import { findOffer, offerAmount } from '../portal/offerLook';
 
 export const TIPS = [0, 2, 3, 5];
-export const PROMOS = { DRYCLEAN10: { pct: 10, min: 20, label: '10% off' } };
+// promo codes come from the admin panel's offers (same as the app)
 
-export default function ReviewStep({ cartItems, bag, address, contact, t, money, promo, setPromo, tip, setTip, vipAsk, setVipAsk, isPlusMember, pay, setPay, goto, onConfirm, busy, err }) {
+export default function ReviewStep({ services = [], picked, requests, pack, address, contact, t, promo, setPromo, tip, setTip, vipAsk, setVipAsk, isPlusMember, pay, setPay, goto, onConfirm, busy, err }) {
+  const { offers = [] } = useCart();
   const [promoOpen, setPromoOpen] = useState(!!promo.code), [code, setCode] = useState(promo.code || ''), [promoErr, setPromoErr] = useState('');
-  const groups = Object.values(cartItems.reduce((g, i) => { (g[i.category] ||= { name: i.category, items: [], total: 0 }); g[i.category].items.push(i); g[i.category].total += i.quantity * Number(i.price); return g; }, {}));
   const apply = () => {
-    const k = code.trim().toUpperCase(), p = PROMOS[k];
-    if (!p) return setPromoErr('That code isn’t valid.');
-    if (money.subtotal < p.min) return setPromoErr(`Spend £${p.min} or more to use ${k}.`);
-    setPromo({ code: k, pct: p.pct }); setPromoErr('');
+    const o = findOffer(offers, code);
+    if (!o) return setPromoErr('That code isn’t valid or has ended.');
+    const v = Number(o.discountValue) || 0;
+    setPromo({ code: o.discountCode.toUpperCase(), pct: o.discountType === 'fixed' ? 0 : v, amount: o.discountType === 'fixed' ? v : 0, label: offerAmount(o) }); setPromoErr('');
   };
-  const priced = !(bag && !cartItems.length);
 
   return (
     <div className="bk-main">
       <span className="bk-kicker">Step 5 · Review</span>
       <h1>Review and confirm</h1>
-      <p className="lead">{priced ? 'You pay when your clean items are back with you. ' : 'Your bag is counted and priced at the facility — you approve by SMS first. '}<button type="button" onClick={() => goto(2)}>Learn more</button></p>
+      <p className="lead">{picked.length ? 'We count and price your bag at our facility. ' : ''}You pay when your clean items are back with you.</p>
 
-      <div className="bk-total"><b>{priced ? 'Estimated total' : 'Total'}</b><span>{priced ? `~£${money.total.toFixed(2)}` : 'Priced on arrival'}</span></div>
-      {groups.map((g) => <div className="bk-line" key={g.name}><span>{g.name}</span><b>£{g.total.toFixed(2)}</b></div>)}
-      {bag && <div className="bk-line"><span>Collection bag</span><b>Priced on arrival</b></div>}
-      {money.vip > 0 && <div className="bk-line"><span>VIP Plus+ discount</span><b style={{ color: '#059669' }}>−£{money.vip.toFixed(2)}</b></div>}
-      {money.promo > 0 && <div className="bk-line"><span>Promo {promo.code}</span><b style={{ color: '#059669' }}>−£{money.promo.toFixed(2)}</b></div>}
-      <div className="bk-line"><span>Collection & Delivery</span>{money.delivery ? <b>£{money.delivery.toFixed(2)}</b> : <span className="bk-free">FREE</span>}</div>
+      <div className="bk-total"><b>Price estimate</b><span>{picked.length ? 'Priced after counting' : `£${((pack?.price || 0) + tip).toFixed(2)}`}</span></div>
+      {pack && <div className="bk-line"><span>{pack.name} · {pack.count} {pack.label}</span><b>£{pack.price.toFixed(2)}</b></div>}
+      {picked.map((n) => <div className="bk-line" key={n}><span>{n}</span><span className="bk-tag">Counted at facility</span></div>)}
+      {isPlusMember && <div className="bk-line"><span>VIP Plus+ 15% off</span><b style={{ color: '#059669' }}>Applied</b></div>}
+      {promo.code && <div className="bk-line"><span>Promo {promo.code}{promo.label ? ` · ${promo.label}` : ''}</span><b style={{ color: '#059669' }}>Applied</b></div>}
       {tip > 0 && <div className="bk-line"><span>Driver tip</span><b>£{tip.toFixed(2)}</b></div>}
-      {!isPlusMember && money.delivery > 0 && <p className="dc-mut" style={{ fontSize: '.82rem', margin: '.3rem 0 0' }}>Add £{(30 - money.subtotal).toFixed(2)} more for free collection & delivery.</p>}
+      <div className="bk-line bk-now"><span>To pay now</span><b>£0.00</b></div>
 
       <div className="bk-card" style={{ marginTop: '1.2rem' }}>
         <div className="bk-promo"><span>Promo code</span>{promo.code ? <span className="bk-free" style={{ fontSize: '.84rem' }}>{promo.code} applied</span> : <button className="bk-edit" onClick={() => setPromoOpen(!promoOpen)}>Enter</button>}</div>
@@ -58,10 +58,10 @@ export default function ReviewStep({ cartItems, bag, address, contact, t, money,
       <h2>Order details</h2>
       <div className="bk-card">
         <div className="bk-card-h"><b>Services</b><button className="bk-edit" onClick={() => goto(2)}>Edit</button></div>
-        {groups.map((g) => { const th = themeOf(g.name); return (
-          <div key={g.name}><div className="bk-sline"><img alt="" src={th.icon} style={{ background: th.bg }} /><span>{g.name}</span><span className="q">£{g.total.toFixed(2)}</span></div>
-            {g.items.map((i) => <div key={i.id} className="bk-sline" style={{ paddingLeft: '3.2rem', fontSize: '.9rem', color: '#64748b' }}><span>{i.quantity}× {i.name}</span></div>)}</div>); })}
-        {bag && <div className="bk-sline"><img alt="" src="/images/app_assets/price_wash.png" style={{ background: '#FDE68A' }} /><span>Collection bag</span><span className="q">On arrival</span></div>}
+        {pack && <div className="bk-sline"><img alt="" src="/images/app_assets/price_wash.png" style={{ background: '#FDE68A' }} /><span>{pack.name} · {pack.count} {pack.label}</span><span className="q">£{pack.price.toFixed(2)}</span></div>}
+        {picked.map((n) => { const th = themeOf(n, services); return (
+          <div key={n}><div className="bk-sline"><img alt="" src={th.icon} style={{ background: th.bg }} /><span>{n}</span></div>
+            {requests[n] && <div className="bk-sline" style={{ paddingLeft: '3.2rem', fontSize: '.88rem', color: '#64748b' }}><span>“{requests[n]}”</span></div>}</div>); })}
       </div>
       <div className="bk-card">
         <div className="bk-card-h"><b>Collection</b><button className="bk-edit" onClick={() => goto(3)}>Edit</button></div>
@@ -87,7 +87,7 @@ export default function ReviewStep({ cartItems, bag, address, contact, t, money,
       </div>
       <p className="dc-mut" style={{ fontSize: '.8rem', margin: '1rem 0 0' }}>By confirming you agree to our terms. Cancel free of charge any time before the driver is on the way.</p>
       {err && <div className="bk-err"><AlertCircle size={18} />{err}</div>}
-      <NextBar label={<><Check size={18} style={{ verticalAlign: -3, marginRight: 6 }} />CONFIRM ORDER</>} onClick={onConfirm} busy={busy} hint={priced ? `Estimated total ~£${money.total.toFixed(2)} · nothing charged now` : 'Priced on arrival · nothing charged now'} />
+      <NextBar label={<><Check size={18} style={{ verticalAlign: -3, marginRight: 6 }} />CONFIRM ORDER</>} onClick={onConfirm} busy={busy} hint={`${picked.length ? 'Priced after counting' : `£${((pack?.price || 0) + tip).toFixed(2)} on delivery`}${picked.length && tip ? ` · £${tip.toFixed(2)} tip` : ''} · nothing charged now`} />
     </div>
   );
 }

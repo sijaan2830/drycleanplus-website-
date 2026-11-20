@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
-import { MapPin, ArrowRight, ChevronRight, ChevronLeft, ChevronDown, CalendarCheck, Truck, Sparkles, Bell, Clock, ShieldCheck, Leaf, Star, Check, Loader2, Navigation, Briefcase, Users, Home } from 'lucide-react';
+import React, { useState, useRef, useCallback } from 'react';
+import { MapPin, ArrowRight, ChevronRight, ChevronLeft, ChevronDown, CalendarCheck, Truck, Sparkles, Bell, Clock, ShieldCheck, Leaf, Star, Check, Loader2, Navigation, Briefcase, Users, Home, ShoppingBag } from 'lucide-react';
+import RouteVan, { STEP_DUR } from './RouteVan';
 import { FaApple, FaGooglePlay } from 'react-icons/fa';
 import { useCart } from '../../context/CartContext';
 import { themeOf } from '../booking/ServicesStep';
@@ -66,6 +67,46 @@ function Reviews() {
   );
 }
 
+/* ---------------- Book it. Bag it. Done. (steps in sync with the live van map) ---------------- */
+const BBD = [
+  [CalendarCheck, 'Book it', 'Choose a collection window in under a minute — today, tonight or tomorrow.'],
+  [ShoppingBag, 'Bag it', 'Leave your bag at the door. Your driver collects it — you can watch them arrive live.'],
+  [Sparkles, 'Done', 'Cleaned at our London facility and delivered back to your door within 24 hours.'],
+];
+function BookBagDone({ onBook, onMore }) {
+  const [step, setStep] = useState(0), [run, setRun] = useState(0);
+  const ctl = useRef(null);
+  const onStep = useCallback((s) => { setStep(s); setRun((n) => n + 1); }, []);
+  return (
+    <section className="hm-sec hm-soft hm-how">
+      <div className="hm-c hm-how-g">
+        <div className="hm-how-head">
+          <span className="hm-kick"><Truck size={14} />How it works</span>
+          <h2 className="hm-xl">Book it. Bag it.<br /><span>Done.</span></h2>
+          <p className="hm-how-sub">Three simple steps — and a live map so you always know where your laundry is.</p>
+        </div>
+        <div className="hm-how-map"><RouteVan onStep={onStep} control={ctl} /></div>
+        <div className="hm-how-list">
+          <ol className="hm-how-steps">
+            {BBD.map(([I, t, d], i) => (
+              <li key={t}>
+                <button type="button" className={step === i ? 'on' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => ctl.current?.seek(i)}>
+                  <span className="ic"><I size={22} strokeWidth={2.2} /></span>
+                  <span className="tx"><b><small>0{i + 1}</small>{t}</b><p>{d}</p></span>
+                  <span className="bar" aria-hidden="true">{step === i && <i key={run} style={{ animationDuration: `${STEP_DUR[i]}ms` }} />}</span>
+                </button>
+              </li>))}
+          </ol>
+          <div className="hm-how-cta">
+            <button className="hm-gold" onClick={onBook}>Schedule pickup</button>
+            <button className="hm-textlink" onClick={onMore}>See how it works <ArrowRight size={17} /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------- “lighten the load” tabs ---------------- */
 const TABS = [
   { id: 'families', label: 'Families', icon: Home, title: 'Spend time with loved ones, not laundry', img: '/images/login-customer-relaxed.webp', points: ['Bedding, towels and school uniforms in one bag', 'Weekly repeat collections you can pause anytime', 'Gentle, hypoallergenic detergents'] },
@@ -74,11 +115,12 @@ const TABS = [
 ];
 
 export default function HomePage() {
-  const { navigateTo, openBookingWizard, servicesList = [], setIsB2BModalOpen } = useCart();
+  const { navigateTo, openBookingWizard, servicesList = [], setIsB2BModalOpen, site = {} } = useCart();
+  const areas = site.areas?.length ? site.areas : AREAS;
   const [tab, setTab] = useState('families');
   const [faq, setFaq] = useState(0);
   const t = TABS.find((x) => x.id === tab);
-  const services = (servicesList.length ? servicesList.map((s) => { const v = (s.items || []).map((i) => num(i.price)).filter(Boolean); return [s.name || s.title, v.length ? Math.min(...v) : 0]; }) : FALLBACK).slice(0, 4);
+  const services = (servicesList.length ? servicesList.map((s) => { const v = (s.items || []).map((i) => num(i.price)).filter(Boolean); return [s.name || s.title, v.length ? Math.min(...v) : 0, s.imageUrl]; }) : FALLBACK).slice(0, 4);
   const faqs = faqsData.flatMap((c) => c.items).slice(0, 6);
 
   return (
@@ -87,10 +129,10 @@ export default function HomePage() {
       <section className="hm-hero">
         <div className="hm-c hm-hero-g">
           <div className="hm-hero-txt">
-            <span className="hm-live"><i />Collections available today across London</span>
-            <h1>Clean clothes,<br /><span>without the chores.</span></h1>
-            <p className="hm-sub">You get on with your day — we collect, clean and return your clothes in 24 hours, right to your door.</p>
-            <div className="hm-ticks"><span><Check size={15} strokeWidth={3} />Free delivery over £30</span><span><Check size={15} strokeWidth={3} />24h turnaround</span><span><Check size={15} strokeWidth={3} />Pay on delivery</span></div>
+            <span className="hm-live"><i />{site.heroBadge || 'Collections available today across London'}</span>
+            <h1>{site.heroTitle || 'Clean clothes,'}<br /><span>{site.heroHighlight || 'without the chores.'}</span></h1>
+            <p className="hm-sub">{site.heroSubtitle || 'You get on with your day — we collect, clean and return your clothes in 24 hours, right to your door.'}</p>
+            <div className="hm-ticks"><span><Check size={15} strokeWidth={3} />Free delivery over £{site.freeDeliveryThreshold ?? 30}</span><span><Check size={15} strokeWidth={3} />24h turnaround</span><span><Check size={15} strokeWidth={3} />Pay on delivery</span></div>
             <PostcodeCheck />
           </div>
           <div className="hm-hero-art hm-img" aria-hidden="true"><span className="blob" /><img src="/hero.webp" alt="" fetchpriority="high" /></div>
@@ -100,22 +142,11 @@ export default function HomePage() {
       {/* ===== AREAS MARQUEE ===== */}
       <section className="hm-areas" aria-label="Areas we cover">
         <div className="hm-areas-lbl"><MapPin size={15} />Collecting daily in</div>
-        <div className="hm-marquee"><div>{[...AREAS, ...AREAS].map((a, i) => <span key={i}>{a}</span>)}</div></div>
+        <div className="hm-marquee"><div>{[...areas, ...areas].map((a, i) => <span key={i}>{a}</span>)}</div></div>
       </section>
 
-      {/* ===== HOW IT WORKS ===== */}
-      <section className="hm-sec hm-soft">
-        <div className="hm-c hm-two">
-          <div>
-            <h2 className="hm-xl">Book it. Bag it.<br /><span>Done.</span></h2>
-            <button className="hm-textlink" onClick={() => navigateTo('how-it-works')}>See how it works <ArrowRight size={17} /></button>
-          </div>
-          <ol className="hm-steps">
-            {[[CalendarCheck, 'Pack your laundry and book a collection slot that suits you.'], [Truck, 'Your driver collects from your door and we clean everything at our London facility.'], [Sparkles, 'Relax — your clothes come back fresh, folded or pressed, within 24 hours.']].map(([I, txt], i) => (
-              <li key={i}><i><I size={22} /></i><p>{txt}</p></li>))}
-          </ol>
-        </div>
-      </section>
+      {/* ===== HOW IT WORKS: Book it. Bag it. Done. ===== */}
+      <BookBagDone onBook={() => openBookingWizard()} onMore={() => navigateTo('how-it-works')} />
 
       {/* ===== SERVICES PANEL ===== */}
       <section className="hm-sec">
@@ -125,9 +156,9 @@ export default function HomePage() {
             <p>We collect, clean and deliver your laundry for less than you’d spend at the local dry cleaner — and you never leave home.</p>
           </div>
           <div className="hm-svcs">
-            {services.map(([name, from], i) => { const th = themeOf(name); return (
+            {services.map(([name, from, img], i) => { const th = themeOf(name, servicesList); return (
               <button key={name} className="hm-svc" onClick={() => navigateTo('services-directory')}>
-                <span className="ic" style={{ background: th.bg }}><img src={th.icon} alt="" loading="lazy" /></span>
+                <span className="ic" style={{ background: th.bg }}><img src={img || th.icon} alt="" loading="lazy" /></span>
                 <span className="tx"><b>{name}{i === 0 && <em>Popular</em>}</b><small>{from ? `from £${from.toFixed(2)}` : 'See prices'}</small></span>
                 <ChevronRight size={20} />
               </button>); })}
@@ -140,7 +171,7 @@ export default function HomePage() {
       <section className="hm-sec hm-soft">
         <div className="hm-c">
           <div className="hm-promises">
-            {[[Truck, 'Free collection & delivery over £30'], [ShieldCheck, 'Every item insured & checked'], [Leaf, 'Eco-friendly cleaning']].map(([I, l]) => <div key={l}><i><I size={22} /></i><span>{l}</span></div>)}
+            {[[Truck, `Free collection & delivery over £${site.freeDeliveryThreshold ?? 30}`], [ShieldCheck, 'Every item insured & checked'], [Leaf, 'Eco-friendly cleaning']].map(([I, l]) => <div key={l}><i><I size={22} /></i><span>{l}</span></div>)}
           </div>
           <Reviews />
           <div className="hm-cta-c">
@@ -215,7 +246,7 @@ export default function HomePage() {
           <div><h2 className="hm-lg">Get laundry done on the go</h2><p className="hm-muted">Book, track and reorder from the DryClean Plus app on iOS and Android.</p></div>
           <div className="hm-app-r">
             <a 
-              href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+              href={site.appStoreUrl || "https://apps.apple.com/pk/app/drycleanplus/id6797293315"} 
               target="_blank" 
               rel="noopener noreferrer"
               aria-label="Download the DryClean Plus app on the App Store"
@@ -225,7 +256,7 @@ export default function HomePage() {
             </a>
             <div className="hm-stores">
               <a 
-                href="https://apps.apple.com/pk/app/drycleanplus/id6797293315" 
+                href={site.appStoreUrl || "https://apps.apple.com/pk/app/drycleanplus/id6797293315"} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 aria-label="Download on the App Store"
@@ -234,7 +265,7 @@ export default function HomePage() {
                 <span><small>Download on the</small>App Store</span>
               </a>
               <a 
-                href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app" 
+                href={site.playStoreUrl || "https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app"} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 aria-label="Get it on Google Play"

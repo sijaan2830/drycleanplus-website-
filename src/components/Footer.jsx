@@ -11,10 +11,11 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { telHref } from '../data/siteDefaults';
 import DrycleanPlusLogo from './DrycleanPlusLogo';
 
 export default function Footer() {
-  const { openBookingWizard, navigateTo, openServicePricelist, showToast } = useCart();
+  const { openBookingWizard, navigateTo, openServicePricelist, showToast, site = {} } = useCart();
   const [email, setEmail] = useState('');
 
   const handleSubscribe = (e) => {
@@ -238,10 +239,12 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="tel:+447424866802" style={{ color: '#7DDCFF', textDecoration: 'none', fontWeight: 700, transition: 'color 0.15s' }}>
-                  +44 7424 866802
+                <a href={telHref(site.phone)} style={{ color: '#7DDCFF', textDecoration: 'none', fontWeight: 700, transition: 'color 0.15s' }}>
+                  {site.phone}
                 </a>
               </li>
+              {site.email && <li><a href={`mailto:${site.email}`} style={{ color: '#94a3b8', textDecoration: 'none' }}>{site.email}</a></li>}
+              {site.address && <li style={{ color: '#94a3b8', lineHeight: 1.5 }}>{site.address}</li>}
             </ul>
           </div>
 

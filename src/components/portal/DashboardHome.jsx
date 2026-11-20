@@ -4,16 +4,17 @@ import { FaApple, FaGooglePlay } from 'react-icons/fa';
 import { useCart } from '../../context/CartContext';
 import OrderCard from './OrderCard';
 import ReferralCard from './ReferralCard';
-import { stepOf } from './orderStatus';
+import { isDone } from './orderStatus';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
+import { offerAmount, offerEnds, offerImage, offerColour } from './offerLook';
 
 const packIcon = (n = '') => { n = n.toLowerCase(); return n.includes('shirt') ? '/icons/Laundry & Ironing.png' : n.includes('wash') || n.includes('iron') ? '/images/app_assets/price_wash.png' : n.includes('duvet') || n.includes('bed') ? '/icons/Duvets & Bedding.png' : '/icons/dry cleaning.png'; };
 const saveUpTo = (p) => Math.max(0, ...(p.discounts || []).map((d) => parseInt(String(d.off || '').replace(/[^0-9]/g, ''), 10) || 0));
 
-const PROMOS = [
-  { cls: '', code: 'DRYCLEAN10', big: '10%', small: 'off', title: '10% off mixed wash!', sub: 'On collection orders over £20. Apply the code at checkout.', img: '/images/app_assets/price_wash.png', cta: 'Claim now', icon: Ticket },
-  { cls: 'gold', code: null, big: '15%', small: 'every order', title: '15% off every order', sub: 'DrycleanPlus+ members get free delivery and 15% off.', img: '/images/app_assets/price_dryclean.png', cta: 'Join now', icon: Crown },
-  { cls: 'blue', code: 'REFER15', big: '£15', small: 'for you', title: 'Give 15%, get £15', sub: 'Share your code. Your friend saves, you earn credit.', img: '/images/app_assets/price_household.png', cta: 'Invite friends', icon: Gift },
+// our own always-on perks; offers made in the admin panel are added in front of these
+const PERKS = [
+  { cls: 'gold', code: null, title: '15% off every order', sub: 'DrycleanPlus+ members get free delivery and 15% off.', img: '/images/app_assets/price_dryclean.png', cta: 'Join now', icon: Crown, tag: 'Membership' },
+  { cls: 'blue', code: 'REFER15', title: 'Give 15%, get £15', sub: 'Share your code. Your friend saves, you earn credit.', img: '/images/app_assets/price_household.png', cta: 'Invite friends', icon: Gift, tag: 'Refer a friend' },
 ];
 
 export function StoreBadges({ dark = true }) {
@@ -45,12 +46,18 @@ export function StoreBadges({ dark = true }) {
 
 // Home: "My orders" on the left, offers rail on the right — DryClean Plus brand (forest · blue · mint · gold).
 export default function DashboardHome() {
-  const { userOrders = [], prepaidPacks = [], navigateTo, openBookingWizard, showToast, isPlusMember } = useCart();
-  const active = userOrders.filter((o) => stepOf(o.status) < 4);
-  const past = userOrders.filter((o) => stepOf(o.status) === 4);
+  const { userOrders = [], prepaidPacks = [], offers = [], navigateTo, openBookingWizard, showToast, isPlusMember } = useCart();
+  // live offers from the admin panel first, then our perks
+  const promos = [
+    ...offers.map((o, i) => ({ cls: offerColour(i), code: o.discountCode || '', title: o.title || offerAmount(o), sub: [o.description, offerEnds(o)].filter(Boolean).join(' · '), img: offerImage(o, i), cta: o.discountCode ? 'Claim now' : 'Book now', icon: Ticket, tag: o.tag || offerAmount(o) || 'Promotion', id: o.id })),
+    ...PERKS.filter((p) => !(isPlusMember && p.code === null)),
+  ];
+  const active = userOrders.filter((o) => !isDone(o.status));
+  const past = userOrders.filter((o) => isDone(o.status));
   const claim = (p) => {
-    if (!p.code) return navigateTo('vip');
+    if (p.code === null) return navigateTo('vip');
     if (p.code === 'REFER15') return navigateTo('promotions');
+    if (!p.code) return openBookingWizard();
     navigator.clipboard?.writeText(p.code); showToast(`${p.code} copied — apply it at checkout`); openBookingWizard();
   };
 
@@ -80,10 +87,10 @@ export default function DashboardHome() {
         <section>
           <div className="dh-sec"><h2>Promotions</h2><a href="#" onClick={(e) => { e.preventDefault(); navigateTo('promotions'); }}>See all</a></div>
           <div className="dh-promos">
-            {PROMOS.filter((p) => !(isPlusMember && p.code === null)).map((p) => { const I = p.icon; return (
-              <div className={`vc ${p.cls}`} key={p.title}>
+            {promos.map((p) => { const I = p.icon; return (
+              <div className={`vc ${p.cls}`} key={p.id || p.title}>
                 <span className="vc-blob" /><img className="vc-img" alt="" src={p.img} loading="lazy" />
-                <span className="vc-tag"><I size={14} />Promotion</span>
+                <span className="vc-tag"><I size={14} />{p.tag}</span>
                 <h3>{p.title}</h3><p>{p.sub}</p>
                 <div className="vc-foot"><button className="vc-btn" onClick={() => claim(p)}>{p.cta}</button>{p.code && p.code !== 'REFER15' && <span className="vc-code">{p.code}</span>}</div>
               </div>); })}

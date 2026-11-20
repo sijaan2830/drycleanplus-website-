@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MapPin, ShoppingBag, ChevronRight, User } from 'lucide-react';
+import { Menu, X, MapPin, ChevronRight, User } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
 
 /* Public site header: logo · main links · Log in · Schedule pickup. Mobile gets a slide-down menu. */
 export default function SiteHeader() {
-  const { navigateTo, openBookingWizard, openTracker, startLoginTransition, isLoggedIn, setIsB2BModalOpen, totalItemCount, setIsCartOpen, currentPage } = useCart();
+  const { navigateTo, openBookingWizard, openTracker, startLoginTransition, isLoggedIn, setIsB2BModalOpen, currentPage } = useCart();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
@@ -31,7 +31,6 @@ export default function SiteHeader() {
         <div className="sh-r">
           <button className="sh-link sh-track" onClick={() => openTracker()}><MapPin size={17} />Track order</button>
           <button className="sh-link sh-login" onClick={account}>{isLoggedIn ? 'My account' : 'Log in'}</button>
-          {totalItemCount > 0 && <button className="sh-bag" onClick={() => setIsCartOpen(true)} aria-label={`Basket, ${totalItemCount} items`}><ShoppingBag size={19} /><em>{totalItemCount}</em></button>}
           <button className="sh-cta" onClick={() => openBookingWizard()}>Schedule pickup</button>
           <button className="sh-burger" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>{open ? <X size={22} /> : <Menu size={22} />}</button>
         </div>

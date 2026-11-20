@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Home, Package, MapPin, Tag, RotateCcw, Crown, Gift, Percent, HelpCircle, Phone, LogOut, ShoppingBag } from 'lucide-react';
+import { Menu, X, Home, Package, MapPin, Tag, RotateCcw, Crown, Gift, Percent, HelpCircle, Phone, LogOut } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
 
@@ -18,7 +18,7 @@ export function Avatar({ user, size = 42 }) {
 // Laundryheap-style shell: simple header (logo · Place order · Prices & Services · Menu) + slide-out menu.
 // Mobile keeps a bottom tab bar with a centre "+" for ordering.
 export default function PortalShell({ children }) {
-  const { currentPage, navigateTo, logoutUser, openBookingWizard, user, totalItemCount, setIsCartOpen } = useCart();
+  const { currentPage, navigateTo, logoutUser, openBookingWizard, user } = useCart();
   const [open, setOpen] = useState(false);
   const go = (p) => { setOpen(false); navigateTo(p); };
   const isOn = (p) => currentPage === p || (p === 'dashboard' && !NAV.some((n) => n[0] === currentPage));
@@ -51,7 +51,6 @@ export default function PortalShell({ children }) {
           <div className="dc-hdr-r">
             <button className="dc-hbtn gold" onClick={() => openBookingWizard()}>Place order</button>
             <button className="dc-hbtn line dc-hide-sm" onClick={() => go('pricing')}><Tag size={20} />Prices & Services</button>
-            {totalItemCount > 0 && <button className="dc-hbtn line dc-bagbtn" onClick={() => setIsCartOpen(true)} aria-label={`Basket, ${totalItemCount} items`}><ShoppingBag size={20} /><em>{totalItemCount}</em></button>}
             <button className="dc-hbtn line" onClick={() => setOpen(true)} aria-label="Menu"><Menu size={22} /><span className="dc-hide-sm">Menu</span></button>
           </div>
         </div>

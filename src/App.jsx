@@ -7,11 +7,9 @@ import AboutPage from './components/AboutPage';
 import LoginPage from './components/LoginPage';
 import BrandLoader from './components/BrandLoader';
 import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
 import B2BQuoteModal from './components/B2BQuoteModal';
 import NotificationToast from './components/NotificationToast';
 import NoticeBanner from './components/NoticeBanner';
-import { ShoppingBag } from 'lucide-react';
 import PortalShell from './components/portal/PortalShell';
 import DashboardHome from './components/portal/DashboardHome';
 import MyOrdersPage from './components/portal/MyOrdersPage';
@@ -40,9 +38,6 @@ function PortalPage({ page }) {
 
 function AppContent() {
   const { 
-    totalItemCount, 
-    grandTotal, 
-    setIsCartOpen, 
     currentPage, 
     isPageLoading, 
     loadingMessage,
@@ -71,7 +66,6 @@ function AppContent() {
       <>
         {isPageLoading && <BrandLoader message={loadingMessage} />}
         <NotificationToast />
-        <CartDrawer />
         <B2BQuoteModal />
         <PortalShell><PortalPage page={currentPage} /></PortalShell>
       </>
@@ -97,8 +91,7 @@ function AppContent() {
       {/* Toast Notification */}
       <NotificationToast />
 
-      {/* Global Modals & Drawers */}
-      <CartDrawer />
+      {/* Global Modals */}
       <B2BQuoteModal />
 
       {/* Header */}
@@ -130,21 +123,6 @@ function AppContent() {
 
       {/* Footer */}
       <Footer />
-
-      {/* Floating Bottom Basket Icon Button */}
-      {totalItemCount > 0 && !['pricing', 'services-directory'].includes(currentPage) && (
-        <button
-          onClick={() => setIsCartOpen(true)}
-          className="floating-cart-icon-btn"
-          aria-label={`View basket (${totalItemCount} items)`}
-          title={`Basket: ${totalItemCount} items ($${grandTotal.toFixed(2)})`}
-        >
-          <ShoppingBag size={22} color="#ffffff" />
-          <span className="cart-count-badge">
-            {totalItemCount}
-          </span>
-        </button>
-      )}
     </div>
   );
 }

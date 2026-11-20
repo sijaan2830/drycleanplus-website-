@@ -1,0 +1,72 @@
+/* =====================================================================
+   RouteVan — top-down delivery map (home "Book it. Bag it. Done." + How it works)
+   ===================================================================== */
+.rv{position:relative;container-type:inline-size;font-family:'Plus Jakarta Sans',sans-serif;--f:#073B1B;--em:#059669}
+.rv-map{position:relative;aspect-ratio:600/430;border-radius:28px;overflow:hidden;background:#EEF3EF;box-shadow:0 44px 80px -46px rgba(7,59,27,.55),0 0 0 1px rgba(7,59,27,.07)}
+.rv-map>svg{display:block;width:100%;height:100%}
+.rv-van{will-change:transform}
+.rv-prog{transition:opacity .45s ease;filter:drop-shadow(0 0 4px rgba(5,150,105,.35))}
+
+/* live badge */
+.rv-live{position:absolute;right:3.2%;bottom:4.5%;display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .75rem;border-radius:99px;background:var(--f);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 20px -12px rgba(7,59,27,.8)}
+.rv-live i{width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:rvping 1.6s ease-out infinite}
+@keyframes rvping{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+
+/* play button (reduced-motion visitors) */
+.rv-play{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:.45rem;border:0;border-radius:99px;padding:.6rem 1.05rem;background:#FDE047;color:var(--f);font:800 .82rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 12px 24px -12px rgba(202,138,4,.9);transition:background .15s}
+.rv-play:hover{background:#FACC15}
+.rv-play:focus-visible{outline:3px solid var(--em);outline-offset:3px}
+
+/* status card */
+.rv-card{position:absolute;left:3.2%;top:4.2%;max-width:64%;display:flex;align-items:center;gap:.75rem;padding:.68rem .95rem .68rem .68rem;border-radius:18px;background:rgba(255,255,255,.97);box-shadow:0 22px 40px -22px rgba(7,59,27,.55),0 0 0 1px rgba(7,59,27,.06)}
+.rv-card-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:#ECFDF5;color:var(--f);animation:rvpop .45s cubic-bezier(.3,1.4,.6,1) both}
+.rv-card-ic.k-book{background:#FEF9C3;color:#854D0E}
+.rv-card-ic.k-clean{background:#FEF3C7;color:#B45309}
+.rv-card-ic.k-done{background:var(--em);color:#fff}
+.rv-card-tx{min-width:0;animation:rvin .4s ease both}
+.rv-card-tx b{display:block;font-size:.96rem;font-weight:800;color:#0f172a;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-card-tx small{display:block;margin-top:.1rem;font-size:.78rem;font-weight:600;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-card-steps{display:flex;gap:4px;margin-left:.35rem;flex:none}
+.rv-card-steps i{width:15px;height:5px;border-radius:9px;background:#E2E8F0;transition:background .3s}
+.rv-card-steps i.done{background:var(--em)}
+.rv-card-steps i.on{background:#FACC15}
+@keyframes rvin{from{opacity:0;transform:translateY(5px)}}
+
+/* map micro-animations (inner groups only — outer groups keep their SVG transforms) */
+.rv-pin,.rv-bag,.rv-pulse,.rv-spark{transform-box:fill-box}
+.rv-pin{transform-origin:50% 100%}
+.rv[data-ph="book"] .rv-pin{animation:rvdrop .75s cubic-bezier(.3,1.55,.6,1) both}
+@keyframes rvdrop{0%{opacity:0;transform:translateY(-26px) scale(.7)}100%{opacity:1;transform:none}}
+
+.rv-pulse{opacity:0;transform-origin:center}
+.rv[data-ph="book"] .rv-pulse,.rv[data-ph="pickup"] .rv-pulse,.rv[data-ph="deliver"] .rv-pulse{animation:rvpulse 1.8s ease-out infinite}
+@keyframes rvpulse{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+
+.rv-bag{opacity:0;transform-origin:50% 100%}
+.rv-bag-ok{display:none}
+.rv[data-ph="book"] .rv-bag{animation:rvpop .5s .5s cubic-bezier(.3,1.5,.6,1) both}
+.rv[data-ph="pickup"] .rv-bag{opacity:1}
+.rv[data-ph="collect"] .rv-bag{animation:rvbagout .6s .25s ease-in both}
+.rv[data-ph="done"] .rv-bag{animation:rvpop .5s .2s cubic-bezier(.3,1.5,.6,1) both}
+.rv[data-ph="done"] .rv-bag-ok{display:inline}
+@keyframes rvpop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+@keyframes rvbagout{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(-12px,16px) scale(.3)}}
+
+.rv-spark{opacity:0;transform-origin:center}
+.rv[data-ph="clean"] .rv-spark{animation:rvspark 1.1s ease-in-out infinite}
+.rv[data-ph="clean"] g:nth-of-type(2n)>.rv-spark{animation-delay:.35s}
+.rv[data-ph="clean"] g:nth-of-type(3n)>.rv-spark{animation-delay:.7s}
+@keyframes rvspark{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+
+/* narrow: card drops below the map so it never covers the route */
+@container (max-width:540px){
+  .rv-map{border-radius:22px}
+  .rv-card{position:relative;left:auto;top:auto;max-width:none;margin-top:.75rem;box-shadow:0 14px 30px -22px rgba(7,59,27,.5),0 0 0 1px rgba(7,59,27,.07)}
+  .rv-card-tx{flex:1}
+  .rv-live{font-size:.62rem;padding:.32rem .6rem}
+}
+/* reduced motion: no looping effects; the drive only plays when the visitor presses Play or a step */
+@media(prefers-reduced-motion:reduce){
+  .rv-live i,.rv-pulse{animation:none!important}
+  .rv[data-ph="clean"] .rv-spark{animation:none;opacity:1}
+}

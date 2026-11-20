@@ -24,7 +24,9 @@ import {
   query,
   where,
   getDocs,
-  onSnapshot
+  onSnapshot,
+  writeBatch,
+  orderBy
 } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -272,6 +274,9 @@ export async function createWebsiteOrder({
   formData,
   items,
   quickBagMode,
+  services = null, // bag booking (same as the customer app): services picked, items counted at the facility
+  serviceRequests = {},
+  pack = null, // prepaid pack bought with this order ({ name, count, label, price })
   pickupDate,
   pickupSlot,
   deliveryDate,
@@ -287,7 +292,14 @@ export async function createWebsiteOrder({
 
   // 2. Format Items map
   const selectedItems = {};
-  if (quickBagMode || !items || items.length === 0) {
+  const bagBooking = (Array.isArray(services) && services.length > 0) || !!pack;
+  if (pack) {
+    // same shape as the app's Prepaid Pack order
+    selectedItems['pack_1'] = { category: 'Prepaid Pack', itemType: `${pack.name} - ${pack.count} ${pack.label}`, price: Number(pack.price) || 0, quantity: 1 };
+  }
+  if (bagBooking) {
+    // nothing to price yet — the facility counts the bag (app format: empty item map)
+  } else if (quickBagMode || !items || items.length === 0) {
     selectedItems['quick_bag'] = {
       category: 'Quick Bag Drop',
       itemType: 'Standard Collection Bag',
@@ -312,7 +324,9 @@ export async function createWebsiteOrder({
     .map(([key]) => key)
     .join(', ');
   
+  const requestText = Object.entries(serviceRequests || {}).filter(([, v]) => String(v || '').trim()).map(([k, v]) => `${k}: ${String(v).trim()}`).join(' · ');
   const combinedInstructions = [
+    requestText,
     activePrefs ? `Preferences: ${activePrefs}` : '',
     specialNotes ? `Customer Note: ${specialNotes}` : ''
   ].filter(Boolean).join(' | ');
@@ -323,7 +337,8 @@ export async function createWebsiteOrder({
   const lastName = nameParts.slice(1).join(' ') || '';
 
   // 5. Structure payload to match Flutter app & Admin Panel schema
-  const finalAmount = quickBagMode ? 0 : (Number(totalPrice) || 0);
+  // bag booking: only the tip is known now (the counted price is added at the facility)
+  const finalAmount = quickBagMode && !bagBooking ? 0 : (Number(totalPrice) || 0);
 
   const addressObj = extra.address || {
     line1: formData.address || '',
@@ -352,7 +367,7 @@ export async function createWebsiteOrder({
   const orderPayload = {
     orderId: orderId,
     userId: effectiveUserId,
-    type: quickBagMode ? 'quick_bag' : 'regular',
+    type: pack ? 'prepaid_pack' : bagBooking || quickBagMode ? 'quick_bag' : 'regular',
     status: 'pending',
     transactionAmount: finalAmount,
     transactionId: '',
@@ -377,6 +392,8 @@ export async function createWebsiteOrder({
       deliveryAddress: addressObj,
       addresses: [addressObj],
       selectedItems: selectedItems,
+      ...(bagBooking ? { selectedServices: services || [], serviceRequests: serviceRequests || {}, priceMode: services?.length ? 'estimate' : 'fixed' } : {}),
+      ...(pack ? { prepaidPackName: pack.name } : {}),
       specialInstructions: combinedInstructions,
       instructions: specialNotes || '',
       acceptedTerms: true,
@@ -422,13 +439,15 @@ export async function createWebsiteOrder({
  */
 export async function getOrderById(orderId) {
   try {
-    const cleanId = orderId.trim().toUpperCase();
+    // customers type "DC26000050", "dc 2600 0050" or "DC-26000050" — order numbers have no spaces or dashes
+    const typed = orderId.trim().toUpperCase();
     const ordersRef = collection(db, 'orders');
-    const q = query(ordersRef, where('orderId', '==', cleanId));
-    const snapshot = await getDocs(q);
-    if (!snapshot.empty) {
-      const docSnap = snapshot.docs[0];
-      return { id: docSnap.id, ...docSnap.data() };
+    for (const id of [...new Set([typed.replace(/[\s-]+/g, ''), typed])]) {
+      const snapshot = await getDocs(query(ordersRef, where('orderId', '==', id)));
+      if (!snapshot.empty) {
+        const docSnap = snapshot.docs[0];
+        return { id: docSnap.id, ...docSnap.data() };
+      }
     }
     return null;
   } catch (error) {
@@ -475,6 +494,29 @@ export function subscribeToActiveNotices(callback) {
  * Real-time subscription to prepaid packs from Firestore
  * Returns live data sorted by 'order'
  */
+/**
+ * Live offers managed in the admin panel (`offers` — same collection the customer app uses):
+ * only active ones that haven't expired, soonest-ending first.
+ * Fields: title, description, discountCode, discountValue, discountType ('percentage' | 'fixed'),
+ * tag, image, expiryDate, isActive.
+ */
+export function subscribeToOffers(callback) {
+  try {
+    return onSnapshot(collection(db, 'offers'), (snap) => {
+      const now = Date.now();
+      const toMs = (v) => (v?.toMillis ? v.toMillis() : v ? new Date(v).getTime() : null);
+      const list = snap.docs
+        .map((d) => { const o = { id: d.id, ...d.data() }; return { ...o, expiresAt: toMs(o.expiryDate) }; })
+        .filter((o) => o.isActive !== false && (!o.expiresAt || o.expiresAt > now))
+        .sort((a, b) => (a.expiresAt || Infinity) - (b.expiresAt || Infinity));
+      callback(list);
+    }, () => callback([]));
+  } catch {
+    callback([]);
+    return () => {};
+  }
+}
+
 export function subscribeToPrepaidPacks(callback) {
   try {
     const packsRef = collection(db, 'prepaid_packs');
@@ -562,4 +604,61 @@ export function subscribeToUserPrepaidPacks(userId, callback) {
     callback([]);
     return () => {};
   }
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Real-time order tracking (shared with the customer, driver and intake apps)
+ * ------------------------------------------------------------------------- */
+
+/** Every step the order went through (written by the apps, driver, intake and admin), oldest first. */
+export function subscribeToOrderHistory(docId, callback) {
+  return onSnapshot(query(collection(db, 'orders', docId, 'history'), orderBy('at', 'asc')),
+    (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), () => callback([]));
+}
+
+/** What the facility counted in the bag (intake app). Null until it has been checked. */
+export function subscribeToIntake(docId, callback) {
+  return onSnapshot(doc(db, 'orders', docId, 'intake', 'main'), (snap) => callback(snap.exists() ? snap.data() : null), () => callback(null));
+}
+
+/** Customer changes how the bags are handed over (same as the app's Track Driver screen). */
+export async function updateHandoff(order, kind, value, note = '') {
+  const b = writeBatch(db);
+  const ref = doc(db, 'orders', order.id);
+  const field = kind === 'delivery' ? 'deliveryHandoff' : 'collectionHandoff';
+  const appField = kind === 'delivery' ? 'deliveryMethod' : 'collectionMethod';
+  b.update(ref, { [`bookingData.${field}`]: value, [`bookingData.${appField}`]: value, customerNote: note, updatedAt: serverTimestamp() });
+  const jobId = kind === 'delivery' ? order.deliveryJobId : order.pickupJobId;
+  if (jobId) b.update(doc(db, 'jobs', jobId), { handoff: value, customerNote: note });
+  await b.commit();
+}
+
+/** Live order document by Firestore id. Returns an unsubscribe function. */
+export function subscribeToOrderDoc(docId, callback) {
+  return onSnapshot(doc(db, 'orders', docId), (snap) => callback(snap.exists() ? { id: snap.id, ...snap.data() } : null), () => callback(null));
+}
+
+/**
+ * Live driver position for an order. The driver app writes `live_tracking/{orderId}`
+ * while the driver is on the way and deletes it when the stop is done.
+ */
+export function subscribeToLiveTracking(orderId, callback) {
+  return onSnapshot(doc(db, 'live_tracking', orderId), (snap) => callback(snap.exists() ? snap.data() : null), () => callback(null));
+}
+
+/** Customer approves the new total found at the facility → cleaning starts. */
+export async function approveOrderChanges(docId) {
+  const b = writeBatch(db);
+  const ref = doc(db, 'orders', docId);
+  b.update(ref, { status: 'cleaning', 'approval.status': 'approved', 'approval.respondedAt': serverTimestamp(), updatedAt: serverTimestamp() });
+  b.set(doc(collection(db, 'orders', docId, 'history')), { status: 'cleaning', at: serverTimestamp(), byRole: 'customer', note: 'New total approved on the website' });
+  await b.commit();
+}
+
+/* ---------------------------------------------------------------------------
+ * Website settings managed in the admin console (settings/website)
+ * ------------------------------------------------------------------------- */
+export function subscribeToWebsiteSettings(callback) {
+  return onSnapshot(doc(db, 'settings', 'website'), (snap) => callback(snap.exists() ? snap.data() : {}), () => callback({}));
 }

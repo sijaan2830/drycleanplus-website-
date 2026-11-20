@@ -26,7 +26,14 @@ export default function NoticeBanner() {
     return () => { if (typeof unsub === 'function') unsub(); };
   }, []);
 
-  const active = notices.filter((n) => n.showOnWebsite !== false && n.isActive !== false);
+  // re-check the admin's start/end schedule every minute
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
+  const ms = (t) => (t?.toMillis ? t.toMillis() : t?.seconds ? t.seconds * 1000 : null);
+  const active = notices
+    .filter((n) => n.showOnWebsite !== false && n.isActive !== false)
+    .filter((n) => { const s = ms(n.startsAt), e = ms(n.endsAt); return (!s || s <= now) && (!e || e > now); })
+    .sort((a, b) => (Number(b.priority) || 0) - (Number(a.priority) || 0)); // "Pin to top" first, then newest
   const notice = active[idx] || active[0];
 
   useEffect(() => {

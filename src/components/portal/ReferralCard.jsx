@@ -230,12 +230,14 @@ export default function ReferralCard() {
         <div className="rf-art"><GiftBox3D size={132} /></div>
       </div>
       <div className="rf-actions">
-        <button className="rf-invite" onClick={share}><Share2 size={16} />Invite friends</button>
         <div className="rf-code" role="button" tabIndex={0} onClick={copy} onKeyDown={(e) => e.key === 'Enter' && copy()} title="Tap to copy your referral code">
           <div><small>YOUR CODE</small><b>{code}</b></div>
-          <span className={`rf-copy ${copied ? 'ok' : ''}`}>{copied ? <Check size={15} /> : <Copy size={15} />}</span>
+          <span className={`rf-copy ${copied ? 'ok' : ''}`}>{copied ? <Check size={15} /> : <Copy size={15} />}<em>{copied ? 'Copied' : 'Copy'}</em></span>
         </div>
-        <a className="rf-wa" href={`https://wa.me/?text=${encodeURIComponent(`${msg} ${origin}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><MessageCircle size={17} />WhatsApp</a>
+        <div className="rf-btns">
+          <button className="rf-invite" onClick={share}><Share2 size={16} />Invite friends</button>
+          <a className="rf-wa" href={`https://wa.me/?text=${encodeURIComponent(`${msg} ${origin}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><MessageCircle size={17} />WhatsApp</a>
+        </div>
       </div>
     </section>
   );

@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import OrderCard from './OrderCard';
-import { stepOf } from './orderStatus';
+import { stepOf, isDone } from './orderStatus';
 
 // mode="repeat" shows past orders with a one-tap Reorder button
 export default function MyOrdersPage({ mode }) {
   const { userOrders = [], openBookingWizard, navigateTo } = useCart();
   const [tab, setTab] = useState('all');
   const repeat = mode === 'repeat';
-  const list = userOrders.filter((o) => repeat ? stepOf(o.status) === 4 : tab === 'all' ? true : tab === 'active' ? stepOf(o.status) < 4 : stepOf(o.status) === 4);
+  const list = userOrders.filter((o) => repeat ? stepOf(o.status) === 4 : tab === 'all' ? true : tab === 'active' ? !isDone(o.status) : isDone(o.status));
   return (
     <div className="dc-wrap" style={{ maxWidth: 820 }}>
       <h1 className="dc-h1">{repeat ? 'Repeat orders' : 'My orders'}</h1>

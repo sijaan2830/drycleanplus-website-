@@ -1,31 +1,36 @@
 import React from 'react';
-import { Check, Package, CalendarCheck, Home, MapPin, RotateCcw, ChevronRight, ArrowRight, ClipboardList, ThumbsUp, Sparkles, Truck } from 'lucide-react';
+import { Check, Package, CalendarCheck, Home, MapPin, RotateCcw, ChevronRight, ArrowRight, ClipboardList, PackageCheck, Sparkles, Truck } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { stepOf, labelOf, STEPS } from './orderStatus';
 
-const ICONS = [ClipboardList, ThumbsUp, Sparkles, Truck, Home];
+const ICONS = [ClipboardList, PackageCheck, Sparkles, Truck, Home];
 const slot = (s = '') => s.replace(/\s*-\s*/, '–');
 
 /* Slim order card: header (number · items · total · status), slim 5-step row,
    one-line collection → delivery, address + action. `compact` hides the steps. */
 export default function OrderCard({ ord, compact, reorder }) {
-  const { openTracker, addToCart, openBookingWizard } = useCart();
+  const { openTracker, openBookingWizard } = useCart();
   const bd = ord.bookingData || {};
   const num = ord.orderId || ord.id;
   const step = stepOf(ord.status);
   const done = step === 4;
   const total = Number(ord.transactionAmount || bd.totalPrice || 0);
-  const items = Object.values(bd.selectedItems || {});
-  const count = items.reduce((n, i) => n + (Number(i.quantity) || 1), 0) || 1;
-  const what = items.length === 1 ? `${Number(items[0].quantity) || 1}× ${items[0].itemType || items[0].category || 'Item'}` : `${count} items`;
-  const amount = ord.type === 'quick_bag' && !total ? 'Priced on arrival' : `£${total.toFixed(2)}`;
+  const items = Object.entries(bd.selectedItems || {}).filter(([k]) => k !== 'quick_bag').map(([, v]) => v);
+  const services = Array.isArray(bd.selectedServices) ? bd.selectedServices : [];
+  const count = items.reduce((n, i) => n + (Number(i.quantity) || 1), 0);
+  // bag orders (app + website): the services picked; item orders: what was counted
+  const what = items.length === 1 ? `${Number(items[0].quantity) || 1}× ${items[0].itemType || items[0].category || 'Item'}`
+    : items.length ? `${count} items` : services.length ? services.join(' + ') : 'Bag order';
+  const counted = !!(ord.pricing && ord.pricing.final != null);
+  const amount = ord.type === 'quick_bag' && !counted ? 'Priced at facility' : `£${Number(counted ? ord.pricing.final : total).toFixed(2)}`;
   const addr = bd.selectedAddress || bd.deliveryAddress;
   const st = done ? 'done' : step >= 2 ? 'live' : '';
   const track = (e) => { e?.stopPropagation(); openTracker(num); };
   const again = (e) => {
     e.stopPropagation();
-    Object.entries(bd.selectedItems || {}).forEach(([k, i]) => addToCart({ id: k, name: i.itemType || i.category || 'Item', price: Number(i.price) || 0, category: i.category }));
-    openBookingWizard();
+    // pre-pick the same services in the booking flow
+    const prev = services.length ? services : [...new Set(items.map((i) => i.category).filter(Boolean))];
+    openBookingWizard(null, { services: prev });
   };
 
   return (
