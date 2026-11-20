@@ -281,19 +281,27 @@
   .hm-sub{font-size:1rem}
   .hm-ticks{font-size:.82rem;gap:.4rem .9rem;margin:1.2rem 0 1.5rem}
   .hm-live{font-size:.86rem}
-  .hm-pc{padding:.45rem .55rem;border-radius:16px;max-width:100%}
-  .hm-pc-row{display:flex;flex-direction:row;align-items:center;gap:.4rem}
-  .hm-pc-in{border-bottom:0;padding:0 .35rem}
-  .hm-pc-in input{font-size:.95rem;padding:.65rem 0}
-  .hm-pc .hm-gold{width:auto;padding:.75rem 1.15rem;font-size:.85rem;border-radius:10px}
-  .hm-pc-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:250px;border-radius:16px;z-index:999}
-  .hm-pc-dropdown-head{padding:.5rem .75rem .45rem;font-size:.76rem}
-  .hm-pc-dropdown-hint{font-size:.7rem;padding:.15rem .45rem}
-  .hm-pc-dropdown-list{max-height:205px}
-  .hm-pc-dropdown-item{padding:.65rem .75rem;gap:.6rem}
-  .hm-pc-dropdown-item i{width:30px;height:30px}
-  .hm-pc-dropdown-item .title{font-size:.88rem}
-  .hm-pc-dropdown-item .sub{font-size:.74rem}
+
+  /* Mobile optimized hero postcode box */
+  .hm-pc{padding:.6rem;border-radius:18px;max-width:100%;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+  .hm-pc-row{display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+  .hm-pc-in{background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:0 .75rem;min-height:48px;transition:border-color .15s,box-shadow .15s,background .15s}
+  .hm-pc-in:focus-within{background:#fff;border-color:var(--em);box-shadow:0 0 0 3px rgba(5,150,105,.12)}
+  .hm-pc-in input{font-size:1rem;padding:.75rem 0;color:var(--ink);font-weight:600}
+  .hm-pc-in input::placeholder{color:#94A3B8;font-weight:500;font-size:.92rem}
+  .hm-pc-clear-btn{width:32px;height:32px}
+  .hm-pc .hm-gold{width:100%;min-height:48px;padding:.85rem 1rem;font-size:.95rem;font-weight:800;letter-spacing:.04em;border-radius:12px;justify-content:center;box-shadow:0 6px 18px -4px rgba(250,204,21,.5)}
+
+  /* Mobile dropdown */
+  .hm-pc-dropdown{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:min(320px,52vh);border-radius:16px;z-index:999;box-shadow:0 25px 50px -10px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+  .hm-pc-dropdown-head{padding:.65rem .9rem;font-size:.78rem;flex-shrink:0}
+  .hm-pc-dropdown-hint{font-size:.72rem;padding:.2rem .5rem}
+  .hm-pc-dropdown-list{max-height:min(260px,44vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .hm-pc-dropdown-item{padding:.75rem .9rem;gap:.7rem;min-height:48px}
+  .hm-pc-dropdown-item i{width:32px;height:32px}
+  .hm-pc-dropdown-item .title{font-size:.9rem}
+  .hm-pc-dropdown-item .sub{font-size:.76rem}
+
   .hm-areas{padding:1rem 0 1rem 1.1rem;gap:1rem}
   .hm-areas-lbl{font-size:.68rem}
   .hm-marquee span{font-size:1.05rem;padding:0 1.1rem}
@@ -343,6 +351,15 @@
   .hm-stores a{font-size:1rem;padding:.45rem .85rem .45rem .7rem}
   .hm-gold.lg{width:100%}
 }
+
+@media(min-width:641px) and (max-width:900px){
+  .hm-pc{padding:.5rem .65rem;border-radius:18px}
+  .hm-pc-row{flex-direction:row;align-items:center;gap:.5rem}
+  .hm-pc-in{background:transparent;border:0;border-radius:0;min-height:auto;padding:0 .5rem}
+  .hm-pc-in:focus-within{background:transparent;border:0;box-shadow:none}
+  .hm-pc .hm-gold{width:auto;min-height:auto;padding:.85rem 1.4rem}
+}
+
 @media(prefers-reduced-motion:reduce){.hm-marquee>div,.hm-live i{animation:none}.hm-how-steps .bar{display:none}}
 
 /* =====================================================================

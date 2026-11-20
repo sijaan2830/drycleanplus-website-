@@ -32,7 +32,11 @@ function PostcodeCheck() {
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
   }, []);
 
   const runAddressSearch = async (query) => {
@@ -112,10 +116,14 @@ function PostcodeCheck() {
       return;
     }
 
+    // Immediately open dropdown with loading state so user sees feedback on mobile & desktop
+    setShowDropdown(true);
+    setSearching(true);
+
     // Start fetching as soon as typing begins (>= 2 characters)
     debounceTimer.current = setTimeout(() => {
       runAddressSearch(nextVal);
-    }, 300);
+    }, 280);
   };
 
   // Immediate 1-click select and proceed to booking (no check button needed!)
@@ -202,7 +210,12 @@ function PostcodeCheck() {
       {/* Floating overlay dropdown (fixed size, never expands hero section) */}
       {showDropdown && (
         <div className="hm-pc-dropdown">
-          {addresses.length > 0 ? (
+          {searching ? (
+            <div className="hm-pc-empty" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '1.2rem 1rem' }}>
+              <Loader2 size={17} className="spin" style={{ color: '#059669' }} />
+              <span>Finding addresses in {pc || 'area'}...</span>
+            </div>
+          ) : addresses.length > 0 ? (
             <>
               <div className="hm-pc-dropdown-head">
                 <span>

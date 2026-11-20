@@ -86,37 +86,125 @@ export default async function handler(req, res) {
     }
   }
 
-  // Tier 2 Fallback: postcodes.io
+  // Tier 2 Fallback: postcodes.io (handles both full postcodes AND partial 2-4 char outcodes/prefixes)
   try {
-    const pioRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
-    if (pioRes.ok) {
-      const pioData = await pioRes.json();
-      if (pioData.status === 200 && pioData.result) {
-        const r = pioData.result;
-        const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
-        const city = r.admin_district || 'London';
-        const summary = `${line1}, ${city}, ${r.postcode}`;
-        const fallbackAddress = [{
-          id: `pio_0_${clean}`,
-          summary,
-          line1,
-          line2: city,
+    // A) Try single postcode if length >= 5
+    if (clean.length >= 5) {
+      const pioRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
+      if (pioRes.ok) {
+        const pioData = await pioRes.json();
+        if (pioData.status === 200 && pioData.result) {
+          const r = pioData.result;
+          const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
+          const city = r.admin_district || 'London';
+          const summary = `${line1}, ${city}, ${r.postcode}`;
+          const fallbackAddress = [{
+            id: `pio_0_${clean}`,
+            summary,
+            line1,
+            line2: city,
+            line3: '',
+            premise: '',
+            number: '',
+            street: line1,
+            buildingName: '',
+            organisation: '',
+            city: 'London',
+            county: r.region || 'Greater London',
+            postalCode: r.postcode,
+            latitude: r.latitude,
+            longitude: r.longitude,
+            lat: r.latitude,
+            lon: r.longitude
+          }];
+          memoryCache.set(clean, fallbackAddress);
+          return res.status(200).json({ addresses: fallbackAddress });
+        }
+      }
+    }
+
+    // B) Try outcodes (e.g. E1, N1, SE1, NW1)
+    const outRes = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(clean)}`);
+    if (outRes.ok) {
+      const outData = await outRes.json();
+      if (outData.status === 200 && outData.result) {
+        const r = outData.result;
+        const wards = Array.isArray(r.admin_ward) ? r.admin_ward : [r.admin_ward].filter(Boolean);
+        const district = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || 'London';
+
+        const fallbackList = wards.slice(0, 15).map((ward, idx) => ({
+          id: `pio_out_${clean}_${idx}`,
+          summary: `${ward}, ${district}, ${r.outcode}`,
+          line1: ward,
+          line2: district,
           line3: '',
           premise: '',
           number: '',
-          street: line1,
+          street: ward,
           buildingName: '',
           organisation: '',
           city: 'London',
-          county: r.region || 'Greater London',
-          postalCode: r.postcode,
+          county: 'Greater London',
+          postalCode: r.outcode,
           latitude: r.latitude,
           longitude: r.longitude,
           lat: r.latitude,
           lon: r.longitude
-        }];
-        memoryCache.set(clean, fallbackAddress);
-        return res.status(200).json({ addresses: fallbackAddress });
+        }));
+
+        if (fallbackList.length > 0) {
+          memoryCache.set(clean, fallbackList);
+          return res.status(200).json({ addresses: fallbackList });
+        }
+      }
+    }
+
+    // C) Try autocomplete + bulk lookup for 2+ char partials (e.g. SW1, W1, EC1)
+    const autoRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}/autocomplete?limit=12`);
+    if (autoRes.ok) {
+      const autoData = await autoRes.json();
+      const pcList = autoData.result || [];
+      if (pcList.length > 0) {
+        const bulkRes = await fetch('https://api.postcodes.io/postcodes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postcodes: pcList })
+        });
+        if (bulkRes.ok) {
+          const bulkData = await bulkRes.json();
+          const bulkAddresses = (bulkData.result || [])
+            .map((item, idx) => {
+              const r = item?.result;
+              if (!r) return null;
+              const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
+              const city = r.admin_district || 'London';
+              return {
+                id: `pio_bulk_${clean}_${idx}`,
+                summary: `${line1}, ${city}, ${r.postcode}`,
+                line1,
+                line2: city,
+                line3: '',
+                premise: '',
+                number: '',
+                street: line1,
+                buildingName: '',
+                organisation: '',
+                city: 'London',
+                county: r.region || 'Greater London',
+                postalCode: r.postcode,
+                latitude: r.latitude,
+                longitude: r.longitude,
+                lat: r.latitude,
+                lon: r.longitude
+              };
+            })
+            .filter(Boolean);
+
+          if (bulkAddresses.length > 0) {
+            memoryCache.set(clean, bulkAddresses);
+            return res.status(200).json({ addresses: bulkAddresses });
+          }
+        }
       }
     }
   } catch (err) {
