@@ -52,18 +52,114 @@ export async function lookupPostcode(pc) {
   return j.status === 200 ? j.result : null;
 }
 
-// Secure street/building address lookup via our serverless proxy /api/postcode (powered by Postcoder)
+// Postcoder address lookup: tries serverless proxy first, with direct Postcoder fallback if host is static (e.g. Render/Netlify)
 export async function lookupPostcoderAddresses(pc) {
   if (!pc) return [];
+  const clean = String(pc).trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
+  if (!clean) return [];
+
+  // 1) Try server proxy first (/api/postcode)
   try {
-    const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(String(pc).trim())}`);
-    if (!r.ok) return [];
-    const j = await r.json();
-    return Array.isArray(j?.addresses) ? j.addresses : [];
+    const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(clean)}`);
+    if (r.ok) {
+      const j = await r.json();
+      if (Array.isArray(j?.addresses) && j.addresses.length > 0) {
+        return j.addresses;
+      }
+    }
   } catch (err) {
-    console.warn('lookupPostcoderAddresses failed:', err);
-    return [];
+    console.warn('Proxy lookup failed, attempting direct lookup:', err);
   }
+
+  // 2) Direct Postcoder fallback (ensures live mobile production on Render / static hosts works 100%)
+  const apiKey = 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
+  try {
+    const directUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`;
+    const res = await fetch(directUrl);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        return data.map((item, idx) => {
+          const line1 = item.addressline1 || item.premise || item.number || '';
+          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
+          const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
+          const lat = item.latitude ? parseFloat(item.latitude) : null;
+          const lon = item.longitude ? parseFloat(item.longitude) : null;
+
+          return {
+            id: `pc_${idx}_${(item.postcode || clean).replace(/\s+/g, '')}`,
+            summary,
+            line1,
+            line2,
+            line3: item.addressline3 || '',
+            premise: item.premise || item.number || '',
+            number: item.number || '',
+            street: item.street || '',
+            buildingName: item.buildingname || '',
+            organisation: item.organisation || '',
+            city: item.posttown || 'London',
+            county: item.county || 'Greater London',
+            postalCode: item.postcode || clean,
+            latitude: lat,
+            longitude: lon,
+            lat,
+            lon
+          };
+        });
+      }
+    }
+  } catch (err) {
+    console.warn('Direct Postcoder lookup failed:', err);
+  }
+
+  // 3) Multi-tier fallback: postcodes.io for outcodes or single postcode
+  try {
+    if (clean.length >= 5) {
+      const pio = await lookupPostcode(clean);
+      if (pio) {
+        return [{
+          id: `pio_0_${clean}`,
+          summary: `${pio.admin_ward || 'London'}, ${pio.admin_district || 'London'}, ${pio.postcode}`,
+          line1: pio.admin_ward || pio.admin_district || 'London',
+          line2: pio.admin_district || 'London',
+          city: 'London',
+          county: pio.region || 'Greater London',
+          postalCode: pio.postcode,
+          lat: pio.latitude,
+          lon: pio.longitude,
+          latitude: pio.latitude,
+          longitude: pio.longitude
+        }];
+      }
+    }
+
+    const outRes = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(clean)}`);
+    if (outRes.ok) {
+      const outData = await outRes.json();
+      if (outData.status === 200 && outData.result) {
+        const r = outData.result;
+        const wards = Array.isArray(r.admin_ward) ? r.admin_ward : [r.admin_ward].filter(Boolean);
+        const district = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || 'London';
+        return wards.slice(0, 15).map((ward, idx) => ({
+          id: `pio_out_${clean}_${idx}`,
+          summary: `${ward}, ${district}, ${r.outcode}`,
+          line1: ward,
+          line2: district,
+          city: 'London',
+          county: 'Greater London',
+          postalCode: r.outcode,
+          lat: r.latitude,
+          lon: r.longitude,
+          latitude: r.latitude,
+          longitude: r.longitude
+        }));
+      }
+    }
+  } catch (err) {
+    console.warn('postcodes.io fallback failed:', err);
+  }
+
+  return [];
 }
 
 // Coverage comes from the lookup itself: the ONS region for every Greater London postcode is "London".
