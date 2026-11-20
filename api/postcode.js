@@ -11,12 +11,73 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { postcode } = req.query || {};
-  if (!postcode || typeof postcode !== 'string') {
-    return res.status(400).json({ error: 'Postcode parameter is required', addresses: [] });
+  const { postcode, query, id } = req.query || {};
+
+  // 1) Postcoder Autocomplete Retrieve endpoint (by unique address id)
+  if (id && typeof id === 'string') {
+    const cleanId = id.trim();
+    if (memoryCache.has(`id_${cleanId}`)) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      return res.status(200).json(memoryCache.get(`id_${cleanId}`));
+    }
+
+    const apiKey = process.env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
+    try {
+      const retUrl = `https://ws.postcoder.com/pcw/autocomplete/retrieve?id=${encodeURIComponent(cleanId)}&country=uk&apikey=${encodeURIComponent(apiKey)}&format=json&addtags=latitude,longitude,uprn,udprn`;
+      const response = await fetch(retUrl, {
+        headers: {
+          'User-Agent': 'DryCleanPlus-UK/2.0 (Server-Side-Proxy; contact@drycleanplus.co.uk)',
+          'Accept': 'application/json'
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const item = data[0];
+          const line1 = item.addressline1 || item.premise || item.number || '';
+          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
+          const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
+          const lat = item.latitude ? parseFloat(item.latitude) : null;
+          const lon = item.longitude ? parseFloat(item.longitude) : null;
+          const resultObj = {
+            address: {
+              id: cleanId,
+              summary,
+              line1,
+              line2,
+              line3: item.addressline3 || '',
+              premise: item.premise || item.number || '',
+              number: item.number || '',
+              street: item.street || '',
+              buildingName: item.buildingname || '',
+              organisation: item.organisation || '',
+              city: item.posttown || 'London',
+              county: item.county || 'Greater London',
+              postalCode: item.postcode || '',
+              latitude: lat,
+              longitude: lon,
+              lat,
+              lon
+            }
+          };
+          resultObj.addresses = [resultObj.address];
+          memoryCache.set(`id_${cleanId}`, resultObj);
+          res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+          return res.status(200).json(resultObj);
+        }
+      }
+    } catch (err) {
+      console.warn('Postcoder retrieve error:', err);
+    }
+    return res.status(404).json({ error: 'Address not found', addresses: [] });
   }
 
-  const clean = postcode.trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
+  const searchTerm = postcode || query;
+  if (!searchTerm || typeof searchTerm !== 'string') {
+    return res.status(400).json({ error: 'Postcode or query parameter is required', addresses: [] });
+  }
+
+  const clean = searchTerm.trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
   if (clean.length < 1 || clean.length > 50) {
     return res.status(400).json({ error: 'Invalid search format', addresses: [] });
   }

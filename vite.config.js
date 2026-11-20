@@ -19,11 +19,75 @@ export default defineConfig(({ mode }) => {
             if (req.url && req.url.startsWith('/api/postcode')) {
               try {
                 const parsedUrl = new URL(req.url, 'http://localhost:3000')
-                const postcode = parsedUrl.searchParams.get('postcode')
+                const id = parsedUrl.searchParams.get('id')
+                if (id) {
+                  const cleanId = id.trim()
+                  if (devMemoryCache.has(`id_${cleanId}`)) {
+                    res.statusCode = 200
+                    res.setHeader('Content-Type', 'application/json')
+                    res.end(JSON.stringify(devMemoryCache.get(`id_${cleanId}`)))
+                    return
+                  }
+                  try {
+                    const retUrl = `https://ws.postcoder.com/pcw/autocomplete/retrieve?id=${encodeURIComponent(cleanId)}&country=uk&apikey=${encodeURIComponent(apiKey)}&format=json&addtags=latitude,longitude,uprn,udprn`
+                    const apiRes = await fetch(retUrl, {
+                      headers: {
+                        'User-Agent': 'DryCleanPlus-UK/2.0 (Local-Dev; contact@drycleanplus.co.uk)',
+                        'Accept': 'application/json'
+                      }
+                    })
+                    if (apiRes.ok) {
+                      const data = await apiRes.json()
+                      if (Array.isArray(data) && data.length > 0) {
+                        const item = data[0]
+                        const line1 = item.addressline1 || item.premise || item.number || ''
+                        const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || ''
+                        const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ')
+                        const lat = item.latitude ? parseFloat(item.latitude) : null
+                        const lon = item.longitude ? parseFloat(item.longitude) : null
+                        const resultObj = {
+                          address: {
+                            id: cleanId,
+                            summary,
+                            line1,
+                            line2,
+                            line3: item.addressline3 || '',
+                            premise: item.premise || item.number || '',
+                            number: item.number || '',
+                            street: item.street || '',
+                            buildingName: item.buildingname || '',
+                            organisation: item.organisation || '',
+                            city: item.posttown || 'London',
+                            county: item.county || 'Greater London',
+                            postalCode: item.postcode || '',
+                            latitude: lat,
+                            longitude: lon,
+                            lat,
+                            lon
+                          }
+                        }
+                        resultObj.addresses = [resultObj.address]
+                        devMemoryCache.set(`id_${cleanId}`, resultObj)
+                        res.statusCode = 200
+                        res.setHeader('Content-Type', 'application/json')
+                        res.end(JSON.stringify(resultObj))
+                        return
+                      }
+                    }
+                  } catch (err) {
+                    console.warn('Dev retrieve error:', err)
+                  }
+                  res.statusCode = 404
+                  res.setHeader('Content-Type', 'application/json')
+                  res.end(JSON.stringify({ error: 'Address not found', addresses: [] }))
+                  return
+                }
+
+                const postcode = parsedUrl.searchParams.get('postcode') || parsedUrl.searchParams.get('query')
                 if (!postcode) {
                   res.statusCode = 400
                   res.setHeader('Content-Type', 'application/json')
-                  res.end(JSON.stringify({ error: 'Postcode is required', addresses: [] }))
+                  res.end(JSON.stringify({ error: 'Postcode or query is required', addresses: [] }))
                   return
                 }
 
