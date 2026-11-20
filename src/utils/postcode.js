@@ -52,23 +52,36 @@ export async function lookupPostcode(pc) {
   return j.status === 200 ? j.result : null;
 }
 
+let proxyFailed = false;
+
 // Postcoder address lookup: tries serverless proxy first, with direct Postcoder fallback if host is static (e.g. Render/Netlify)
 export async function lookupPostcoderAddresses(pc) {
   if (!pc) return [];
   const clean = String(pc).trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
   if (!clean) return [];
 
-  // 1) Try server proxy first (/api/postcode)
-  try {
-    const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(clean)}`);
-    if (r.ok) {
-      const j = await r.json();
-      if (Array.isArray(j?.addresses) && j.addresses.length > 0) {
-        return j.addresses;
+  // If on static production host (Render/Netlify) or proxy previously failed, skip directly to live Postcoder
+  const isStaticHost = typeof window !== 'undefined' && (
+    window.location.hostname.includes('render.com') ||
+    window.location.hostname === 'drycleanplus.co.uk'
+  );
+
+  // 1) Try server proxy first if not static host
+  if (!proxyFailed && !isStaticHost) {
+    try {
+      const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(clean)}`);
+      if (r.ok) {
+        const j = await r.json();
+        if (Array.isArray(j?.addresses) && j.addresses.length > 0) {
+          return j.addresses;
+        }
+      } else {
+        proxyFailed = true;
       }
+    } catch (err) {
+      proxyFailed = true;
+      console.warn('Proxy lookup failed, attempting direct lookup:', err);
     }
-  } catch (err) {
-    console.warn('Proxy lookup failed, attempting direct lookup:', err);
   }
 
   // 2) Direct Postcoder fallback (ensures live mobile production on Render / static hosts works 100%)
