@@ -27,11 +27,11 @@ export default defineConfig(({ mode }) => {
                   return
                 }
 
-                const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
-                if (clean.length < 1 || clean.length > 10) {
+                const clean = postcode.trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase()
+                if (clean.length < 1 || clean.length > 50) {
                   res.statusCode = 400
                   res.setHeader('Content-Type', 'application/json')
-                  res.end(JSON.stringify({ error: 'Invalid UK postcode format', addresses: [] }))
+                  res.end(JSON.stringify({ error: 'Invalid search format', addresses: [] }))
                   return
                 }
 
@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
                 // 1) Try Postcoder
                 if (apiKey) {
                   try {
-                    const targetUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude`
+                    const targetUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`
                     const apiRes = await fetch(targetUrl, {
                       headers: {
                         'User-Agent': 'DryCleanPlus-UK/2.0 (Local-Dev; contact@drycleanplus.co.uk)',

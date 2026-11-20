@@ -16,9 +16,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Postcode parameter is required', addresses: [] });
   }
 
-  const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (clean.length < 1 || clean.length > 10) {
-    return res.status(400).json({ error: 'Invalid UK postcode format', addresses: [] });
+  const clean = postcode.trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
+  if (clean.length < 1 || clean.length > 50) {
+    return res.status(400).json({ error: 'Invalid search format', addresses: [] });
   }
 
   // Check cache
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   // Try Postcoder first
   if (apiKey) {
     try {
-      const url = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude`;
+      const url = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`;
       const response = await fetch(url, {
         headers: {
           'User-Agent': 'DryCleanPlus-UK/2.0 (Server-Side-Proxy; contact@drycleanplus.co.uk)',
