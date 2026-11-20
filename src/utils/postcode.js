@@ -52,6 +52,20 @@ export async function lookupPostcode(pc) {
   return j.status === 200 ? j.result : null;
 }
 
+// Secure street/building address lookup via our serverless proxy /api/postcode (powered by Postcoder)
+export async function lookupPostcoderAddresses(pc) {
+  if (!pc) return [];
+  try {
+    const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(String(pc).trim())}`);
+    if (!r.ok) return [];
+    const j = await r.json();
+    return Array.isArray(j?.addresses) ? j.addresses : [];
+  } catch (err) {
+    console.warn('lookupPostcoderAddresses failed:', err);
+    return [];
+  }
+}
+
 // Coverage comes from the lookup itself: the ONS region for every Greater London postcode is "London".
 export const isLondon = (d) => !!d && d.region === 'London';
 

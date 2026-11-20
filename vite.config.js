@@ -1,11 +1,165 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// Dev-server in-memory cache to prevent hitting rate limits during development
+const devMemoryCache = new Map();
+
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 3000,
-    open: true
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const apiKey = env.POSTCODER_API_KEY
+
+  return {
+    plugins: [
+      react(),
+      {
+        name: 'postcoder-dev-api',
+        configureServer(server) {
+          server.middlewares.use(async (req, res, next) => {
+            if (req.url && req.url.startsWith('/api/postcode')) {
+              try {
+                const parsedUrl = new URL(req.url, 'http://localhost:3000')
+                const postcode = parsedUrl.searchParams.get('postcode')
+                if (!postcode) {
+                  res.statusCode = 400
+                  res.setHeader('Content-Type', 'application/json')
+                  res.end(JSON.stringify({ error: 'Postcode is required', addresses: [] }))
+                  return
+                }
+
+                const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+                if (clean.length < 2 || clean.length > 10) {
+                  res.statusCode = 400
+                  res.setHeader('Content-Type', 'application/json')
+                  res.end(JSON.stringify({ error: 'Invalid UK postcode format', addresses: [] }))
+                  return
+                }
+
+                // Return immediately if cached
+                if (devMemoryCache.has(clean)) {
+                  res.statusCode = 200
+                  res.setHeader('Content-Type', 'application/json')
+                  res.setHeader('X-Cache', 'HIT')
+                  res.end(JSON.stringify({ addresses: devMemoryCache.get(clean) }))
+                  return
+                }
+
+                // 1) Try Postcoder
+                if (apiKey) {
+                  try {
+                    const targetUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude`
+                    const apiRes = await fetch(targetUrl, {
+                      headers: {
+                        'User-Agent': 'DryCleanPlus-UK/2.0 (Local-Dev; contact@drycleanplus.co.uk)',
+                        'Accept': 'application/json'
+                      }
+                    })
+
+                    if (apiRes.ok) {
+                      const data = await apiRes.json()
+                      if (Array.isArray(data) && data.length > 0) {
+                        const addresses = data.map((item, idx) => {
+                          const line1 = item.addressline1 || item.premise || item.number || ''
+                          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || ''
+                          const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ')
+                          const lat = item.latitude ? parseFloat(item.latitude) : null
+                          const lon = item.longitude ? parseFloat(item.longitude) : null
+
+                          return {
+                            id: `pc_${idx}_${(item.postcode || clean).replace(/\s+/g, '')}`,
+                            summary,
+                            line1,
+                            line2,
+                            line3: item.addressline3 || '',
+                            premise: item.premise || item.number || '',
+                            number: item.number || '',
+                            street: item.street || '',
+                            buildingName: item.buildingname || '',
+                            organisation: item.organisation || '',
+                            city: item.posttown || 'London',
+                            county: item.county || 'Greater London',
+                            postalCode: item.postcode || clean,
+                            latitude: lat,
+                            longitude: lon,
+                            lat,
+                            lon
+                          }
+                        })
+
+                        devMemoryCache.set(clean, addresses)
+                        res.statusCode = 200
+                        res.setHeader('Content-Type', 'application/json')
+                        res.setHeader('X-Cache', 'MISS')
+                        res.end(JSON.stringify({ addresses }))
+                        return
+                      }
+                    } else {
+                      const errText = await apiRes.text()
+                      console.warn(`Postcoder dev API status ${apiRes.status}:`, errText)
+                    }
+                  } catch (e) {
+                    console.warn('Postcoder dev fetch error:', e)
+                  }
+                }
+
+                // 2) Fallback to postcodes.io
+                try {
+                  const pioRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`)
+                  if (pioRes.ok) {
+                    const pioData = await pioRes.json()
+                    if (pioData.status === 200 && pioData.result) {
+                      const r = pioData.result
+                      const line1 = r.admin_ward || r.parliamentary_constituency || 'London'
+                      const city = r.admin_district || 'London'
+                      const summary = `${line1}, ${city}, ${r.postcode}`
+                      const fallback = [{
+                        id: `pio_0_${clean}`,
+                        summary,
+                        line1,
+                        line2: city,
+                        line3: '',
+                        premise: '',
+                        number: '',
+                        street: line1,
+                        buildingName: '',
+                        organisation: '',
+                        city: 'London',
+                        county: r.region || 'Greater London',
+                        postalCode: r.postcode,
+                        latitude: r.latitude,
+                        longitude: r.longitude,
+                        lat: r.latitude,
+                        lon: r.longitude
+                      }]
+                      devMemoryCache.set(clean, fallback)
+                      res.statusCode = 200
+                      res.setHeader('Content-Type', 'application/json')
+                      res.end(JSON.stringify({ addresses: fallback }))
+                      return
+                    }
+                  }
+                } catch (e) {
+                  console.warn('postcodes.io dev fallback error:', e)
+                }
+
+                res.statusCode = 200
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify({ addresses: [] }))
+              } catch (err) {
+                res.statusCode = 500
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify({ error: err.message, addresses: [] }))
+              }
+              return
+            }
+            next()
+          })
+        }
+      }
+    ],
+    server: {
+      port: 3000,
+      open: true
+    }
   }
 })

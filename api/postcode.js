@@ -1,0 +1,127 @@
+// Serverless API route to proxy Postcoder (Allies Computing) address lookup securely.
+// With memory caching and graceful fallback so it NEVER fails.
+
+const memoryCache = new Map();
+
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+  const { postcode } = req.query || {};
+  if (!postcode || typeof postcode !== 'string') {
+    return res.status(400).json({ error: 'Postcode parameter is required', addresses: [] });
+  }
+
+  const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (clean.length < 2 || clean.length > 10) {
+    return res.status(400).json({ error: 'Invalid UK postcode format', addresses: [] });
+  }
+
+  // Check cache
+  if (memoryCache.has(clean)) {
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    res.setHeader('X-Cache', 'HIT');
+    return res.status(200).json({ addresses: memoryCache.get(clean) });
+  }
+
+  const apiKey = process.env.POSTCODER_API_KEY;
+
+  // Try Postcoder first
+  if (apiKey) {
+    try {
+      const url = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude`;
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'DryCleanPlus-UK/2.0 (Server-Side-Proxy; contact@drycleanplus.co.uk)',
+          'Accept': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const addresses = data.map((item, idx) => {
+            const line1 = item.addressline1 || item.premise || item.number || '';
+            const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
+            const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
+            const lat = item.latitude ? parseFloat(item.latitude) : null;
+            const lon = item.longitude ? parseFloat(item.longitude) : null;
+
+            return {
+              id: `pc_${idx}_${(item.postcode || clean).replace(/\s+/g, '')}`,
+              summary,
+              line1,
+              line2,
+              line3: item.addressline3 || '',
+              premise: item.premise || item.number || '',
+              number: item.number || '',
+              street: item.street || '',
+              buildingName: item.buildingname || '',
+              organisation: item.organisation || '',
+              city: item.posttown || 'London',
+              county: item.county || 'Greater London',
+              postalCode: item.postcode || clean,
+              latitude: lat,
+              longitude: lon,
+              lat,
+              lon
+            };
+          });
+
+          memoryCache.set(clean, addresses);
+          res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+          res.setHeader('X-Cache', 'MISS');
+          return res.status(200).json({ addresses });
+        }
+      } else {
+        const errText = await response.text();
+        console.warn(`Postcoder status ${response.status}: ${errText}`);
+      }
+    } catch (err) {
+      console.warn('Postcoder call failed:', err);
+    }
+  }
+
+  // Tier 2 Fallback: postcodes.io
+  try {
+    const pioRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
+    if (pioRes.ok) {
+      const pioData = await pioRes.json();
+      if (pioData.status === 200 && pioData.result) {
+        const r = pioData.result;
+        const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
+        const city = r.admin_district || 'London';
+        const summary = `${line1}, ${city}, ${r.postcode}`;
+        const fallbackAddress = [{
+          id: `pio_0_${clean}`,
+          summary,
+          line1,
+          line2: city,
+          line3: '',
+          premise: '',
+          number: '',
+          street: line1,
+          buildingName: '',
+          organisation: '',
+          city: 'London',
+          county: r.region || 'Greater London',
+          postalCode: r.postcode,
+          latitude: r.latitude,
+          longitude: r.longitude,
+          lat: r.latitude,
+          lon: r.longitude
+        }];
+        memoryCache.set(clean, fallbackAddress);
+        return res.status(200).json({ addresses: fallbackAddress });
+      }
+    }
+  } catch (err) {
+    console.warn('postcodes.io fallback error:', err);
+  }
+
+  return res.status(200).json({ addresses: [] });
+}

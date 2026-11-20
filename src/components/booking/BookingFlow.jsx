@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ShoppingBag, Check, ShieldCheck, Leaf, Lock, Bell, Truck, Sparkles, MapPin, User, CalendarDays, ClipboardCheck, Copy, Home, Phone, CreditCard, Banknote } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { telHref } from '../../data/siteDefaults';
@@ -9,6 +9,7 @@ import ContactStep from './ContactStep';
 import ServicesStep, { themeOf } from './ServicesStep';
 import SlotsStep, { DAYS, SLOTS, handoffLabel } from './SlotsStep';
 import ReviewStep from './ReviewStep';
+import { samePostcode } from '../../utils/postcode';
 
 const STEPS = [
   { id: 'address', label: 'Address', icon: MapPin },
@@ -29,10 +30,47 @@ const splitName = (n = '') => { const p = n.trim().split(/\s+/); return [p[0] ||
 export default function BookingFlow() {
   const { user, isLoggedIn, servicesList = [], navigateTo, openTracker, showToast, isPlusMember, bookingPrefill, setBookingPrefill, bookingServices, setBookingServices, bookingPack, setBookingPack } = useCart();
   const [prefill] = useState(() => bookingPrefill || null); // postcode checked on the home page
-  useEffect(() => { if (bookingPrefill) setBookingPrefill?.(null); if (bookingServices) setBookingServices?.(null); if (bookingPack) setBookingPack?.(null); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [step, setStep] = useState(0);
-  const [addresses, setAddressesRaw] = useState(() => loadAddresses(user));
-  const [selectedId, setSelectedId] = useState(() => (loadAddresses(user).find((a) => a.isDefault) || loadAddresses(user)[0])?.id || '');
+
+  const initData = useMemo(() => {
+    let list = loadAddresses(user);
+    let selId = (list.find((a) => a.isDefault) || list[0])?.id || '';
+    let startStep = 0;
+
+    if (bookingPrefill?.line1) {
+      const match = list.find((a) => a.line1 === bookingPrefill.line1 && samePostcode(a.postalCode, bookingPrefill.postalCode));
+      if (match) {
+        selId = match.id;
+      } else {
+        const item = {
+          id: `addr_${Date.now()}`,
+          type: 'home',
+          line1: bookingPrefill.line1,
+          line2: bookingPrefill.line2 || '',
+          city: bookingPrefill.city || 'London',
+          postalCode: bookingPrefill.postalCode,
+          lat: bookingPrefill.lat,
+          lon: bookingPrefill.lon,
+          area: bookingPrefill.area,
+          isDefault: true
+        };
+        list = [item, ...list];
+        selId = item.id;
+        try { localStorage.setItem(storeKey(user?.uid), JSON.stringify(list)); } catch {}
+      }
+      startStep = 0; // Show address review step so user can review and click Next
+    }
+    return { list, selId, startStep };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (bookingPrefill) setBookingPrefill?.(null);
+    if (bookingServices) setBookingServices?.(null);
+    if (bookingPack) setBookingPack?.(null);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [step, setStep] = useState(initData.startStep);
+  const [addresses, setAddressesRaw] = useState(initData.list);
+  const [selectedId, setSelectedId] = useState(initData.selId);
   const [first, last] = splitName(user?.displayName || user?.name || '');
   const [contact, setContact] = useState({ customerType: 'individual', firstName: first, lastName: last, companyName: '', taxNumber: '', phone: (user?.phone || '').replace(/^\+44\s?/, ''), email: user?.email || '' });
   // services picked (same as the app); "Book" on the prices page or Reorder pre-picks them
@@ -79,20 +117,32 @@ export default function BookingFlow() {
       // Dev-only design preview (?preview) never writes to Firestore
       const isPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview');
       const r = isPreview ? { orderId: 'DC26000050' } : await createWebsiteOrder({
-        formData: { fullName: `${contact.firstName} ${contact.lastName}`.trim(), email: contact.email, phone, address: address?.line1 || '', postcode: (address?.postalCode || '').toUpperCase(), city: address?.city || 'London', paymentMethod: pay },
+        formData: { fullName: `${contact.firstName} ${contact.lastName}`.trim(), email: contact.email, phone, address: address?.summary || address?.line1 || '', postcode: (address?.postalCode || '').toUpperCase(), city: address?.city || 'London', paymentMethod: pay },
         services: picked, serviceRequests: requests, pack,
         pickupDate: DAYS[t.cDate].full, pickupSlot: t.cSlot, deliveryDate: DAYS[t.dDate].full, deliverySlot: t.dSlot,
         preferences: { hypoallergenic: true, woodenHangers: true, gentleSteam: true, contactless: t.cHand === 'door' || t.dHand === 'door', buttonCheck: true },
         specialNotes: notes, totalPrice: (pack?.price || 0) + tip, // bag order: the counted price is added at the facility; VIP / promo come off that userId: user?.uid || 'website_guest',
         extra: {
-          address: address ? { line1: address.line1, line2: address.line2 || '', city: address.city || 'London', postalCode: address.postalCode, isDefault: true, buildingName: address.type } : null,
+          address: address ? {
+            summary: address.summary || '',
+            line1: address.line1,
+            line2: address.line2 || '',
+            line3: address.line3 || '',
+            premise: address.premise || '',
+            street: address.street || '',
+            organisation: address.organisation || '',
+            city: address.city || 'London',
+            postalCode: address.postalCode,
+            isDefault: true,
+            buildingName: address.type
+          } : null,
           customerType: contact.customerType, companyName: contact.companyName, taxNumber: contact.taxNumber,
           collectionHandoff: handoffLabel('collection', t.cHand), deliveryHandoff: handoffLabel('delivery', t.dHand),
           repeatOrder: t.repeat || '', tipAmount: tip, promoCode: promo.code, discountAmount: 0, vipInterest: vipAsk,
         },
       });
       setReceipt({
-        services: picked, requests, pack, tip, pay, address: address ? fmtAddr(address) : '',
+        services: picked, requests, pack, tip, pay, address: address ? (address.summary || fmtAddr(address)) : '',
       });
       setDone(r.orderId); window.scrollTo({ top: 0 });
     } catch (e) { setErr(e.message || 'Could not place the order. Please try again.'); } finally { setBusy(false); }

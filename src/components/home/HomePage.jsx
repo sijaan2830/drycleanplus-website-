@@ -1,12 +1,12 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { MapPin, ArrowRight, ChevronRight, ChevronLeft, ChevronDown, CalendarCheck, Truck, Sparkles, Bell, Clock, ShieldCheck, Leaf, Star, Check, Loader2, Navigation, Briefcase, Users, Home, ShoppingBag } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { MapPin, ArrowRight, ChevronRight, ChevronLeft, ChevronDown, CalendarCheck, Truck, Sparkles, Bell, Clock, ShieldCheck, Leaf, Star, Check, Loader2, Navigation, Briefcase, Users, Home, ShoppingBag, Building2, X } from 'lucide-react';
 import RouteVan, { STEP_DUR } from './RouteVan';
 import { FaApple, FaGooglePlay } from 'react-icons/fa';
 import { useCart } from '../../context/CartContext';
 import { themeOf } from '../booking/ServicesStep';
 import { visibleReviews } from '../../data/reviews';
 import { faqsData } from '../../data/servicesData';
-import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup } from '../../utils/postcode';
+import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup, lookupPostcoderAddresses, formatPostcode, isFullPostcode } from '../../utils/postcode';
 
 const AREAS = ['Canary Wharf', 'Shoreditch', 'Kensington', 'Chelsea', 'Islington', 'Camden', 'Clapham', 'Battersea', 'Mayfair', 'Greenwich', 'Hackney', 'Notting Hill', 'Fulham', 'Wimbledon', 'Marylebone', 'Brixton'];
 const num = (p) => parseFloat(String(p ?? '').replace(/[^0-9.]/g, '')) || 0;
@@ -15,30 +15,231 @@ const FALLBACK = [['Wash & Fold', 18.5], ['Laundry & Ironing', 3.5], ['Dry Clean
 /* ---------------- hero postcode check ---------------- */
 function PostcodeCheck() {
   const { openBookingWizard } = useCart();
-  const [pc, setPc] = useState(''), [busy, setBusy] = useState(false), [res, setRes] = useState(null);
-  const check = async (e) => {
-    e.preventDefault();
-    const t = pc.trim();
-    if (!t) return setRes({ kind: 'bad', msg: 'Enter your postcode, e.g. E1 6AN.' });
-    setBusy(true);
+  const [pc, setPc] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [addresses, setAddresses] = useState([]);
+  const [searchError, setSearchError] = useState(null);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const containerRef = useRef(null);
+  const debounceTimer = useRef(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const runAddressSearch = async (query) => {
+    const clean = query.replace(/\s+/g, '').toUpperCase();
+    if (clean.length < 2) {
+      setAddresses([]);
+      setSearching(false);
+      setShowDropdown(false);
+      return;
+    }
+
+    setSearching(true);
+    setSearchError(null);
+
     try {
-      const d = await lookupPostcode(t);
-      if (!d) setRes({ kind: 'bad', msg: 'We couldn’t find that postcode. Please check and try again.' });
-      else if (isLondon(d)) { setPc(d.postcode); setRes({ kind: 'ok', place: placeFromLookup(d), msg: `Great news — we collect in ${d.admin_district || d.postcode}.` }); }
-      else setRes({ kind: 'out', msg: `We’re not in ${d.postcode} yet. We currently collect across London.` });
-    } catch { setRes({ kind: 'bad', msg: 'Couldn’t check right now. You can still book and we’ll confirm.' }); }
-    finally { setBusy(false); }
+      // 1) Fetch matching addresses from Postcoder proxy
+      const list = await lookupPostcoderAddresses(query);
+      if (list && list.length > 0) {
+        setAddresses(list);
+        setSearched(true);
+        setShowDropdown(true);
+      } else {
+        // Fallback check if full postcode
+        if (isFullPostcode(clean)) {
+          const d = await lookupPostcode(clean);
+          if (d && isLondon(d)) {
+            const fallbackAddr = {
+              id: `addr_${clean}`,
+              summary: `${d.admin_district || 'London'}, ${d.postcode}`,
+              line1: d.admin_ward || d.admin_district || 'London',
+              line2: '',
+              city: d.admin_district || 'London',
+              postalCode: d.postcode,
+              county: 'Greater London'
+            };
+            setAddresses([fallbackAddr]);
+            setSearched(true);
+            setShowDropdown(true);
+          } else if (d && !isLondon(d)) {
+            setSearchError(`We’re not in ${d.postcode} yet. We currently collect across Greater London.`);
+            setAddresses([]);
+            setSearched(true);
+            setShowDropdown(true);
+          } else {
+            setSearchError('No addresses found. Check your postcode and try again.');
+            setAddresses([]);
+            setSearched(true);
+            setShowDropdown(true);
+          }
+        } else {
+          setAddresses([]);
+          setSearched(true);
+        }
+      }
+    } catch (err) {
+      console.warn('Address search failed:', err);
+      setSearchError('Could not check postcode right now.');
+      setSearched(true);
+      setShowDropdown(true);
+    } finally {
+      setSearching(false);
+    }
   };
+
+  const handleInputChange = (e) => {
+    const nextVal = postcodeInput(e);
+    setPc(nextVal);
+    setSearchError(null);
+
+    clearTimeout(debounceTimer.current);
+    const clean = nextVal.replace(/\s+/g, '');
+    if (clean.length < 2) {
+      setAddresses([]);
+      setSearching(false);
+      setSearched(false);
+      setShowDropdown(false);
+      return;
+    }
+
+    // Start fetching as soon as typing begins (>= 2 characters)
+    debounceTimer.current = setTimeout(() => {
+      runAddressSearch(nextVal);
+    }, 300);
+  };
+
+  // Immediate 1-click select and proceed to booking (no check button needed!)
+  const selectAndBook = (addr) => {
+    setShowDropdown(false);
+
+    const fullPlace = {
+      postalCode: addr.postalCode || pc.toUpperCase().trim(),
+      line1: addr.line1 || addr.summary || '',
+      line2: addr.line2 || '',
+      line3: addr.line3 || '',
+      premise: addr.premise || '',
+      number: addr.number || '',
+      street: addr.street || '',
+      buildingName: addr.buildingName || '',
+      organisation: addr.organisation || '',
+      city: addr.city || 'London',
+      county: addr.county || 'Greater London',
+      summary: addr.summary || `${addr.line1}, ${addr.city} ${addr.postalCode}`,
+      lat: addr.lat || addr.latitude || null,
+      lon: addr.lon || addr.longitude || null,
+      confirmed: true
+    };
+
+    openBookingWizard(null, { place: fullPlace });
+  };
+
+  const handleSubmit = (e) => {
+    e?.preventDefault();
+    if (addresses.length > 0) {
+      selectAndBook(addresses[0]);
+    } else if (pc.trim()) {
+      openBookingWizard(null, { place: { postalCode: pc.toUpperCase().trim() } });
+    } else {
+      openBookingWizard();
+    }
+  };
+
   return (
-    <form className="hm-pc" onSubmit={check}>
-      <div className="hm-pc-row">
-        <label className="hm-pc-in"><MapPin size={19} /><input {...postcodeInputProps} value={pc} onChange={(e) => { setPc(postcodeInput(e)); setRes(null); }} placeholder="Enter your postcode" autoComplete="postal-code" aria-label="Postcode" /></label>
-        {res?.kind === 'ok'
-          ? <button type="button" className="hm-gold" onClick={() => openBookingWizard(null, { place: res.place })}>Schedule pickup</button>
-          : <button type="submit" className="hm-gold" disabled={busy}>{busy ? <Loader2 size={18} className="spin" /> : 'Check & book'}</button>}
-      </div>
-      {res && <p className={`hm-pc-msg ${res.kind}`}>{res.kind === 'ok' ? <Check size={15} strokeWidth={3} /> : <Navigation size={14} />}{res.msg}</p>}
-    </form>
+    <div className="hm-pc-container" ref={containerRef}>
+      <form className="hm-pc" onSubmit={handleSubmit}>
+        <div className="hm-pc-row">
+          <label className="hm-pc-in">
+            <MapPin size={19} style={{ color: '#1C61E4', flexShrink: 0 }} />
+            <input
+              {...postcodeInputProps}
+              value={pc}
+              onChange={handleInputChange}
+              onFocus={() => {
+                if (addresses.length > 0 || searchError) {
+                  setShowDropdown(true);
+                }
+              }}
+              placeholder="Enter your postcode, e.g. E1 6AN"
+              autoComplete="postal-code"
+              aria-label="Postcode"
+            />
+            {searching ? (
+              <Loader2 size={18} className="spin" style={{ color: '#059669', flexShrink: 0 }} />
+            ) : pc ? (
+              <button
+                type="button"
+                aria-label="Clear postcode"
+                onClick={() => {
+                  setPc('');
+                  setAddresses([]);
+                  setSearched(false);
+                  setShowDropdown(false);
+                  setSearchError(null);
+                }}
+                className="hm-pc-clear-btn"
+              >
+                <X size={17} />
+              </button>
+            ) : null}
+          </label>
+
+          <button type="submit" className="hm-gold hm-pc-btn" disabled={searching}>
+            {searching ? <Loader2 size={18} className="spin" /> : 'Book now'}
+          </button>
+        </div>
+      </form>
+
+      {/* Floating overlay dropdown (fixed size, never expands hero section) */}
+      {showDropdown && (
+        <div className="hm-pc-dropdown">
+          {addresses.length > 0 ? (
+            <>
+              <div className="hm-pc-dropdown-head">
+                <span>
+                  <Building2 size={15} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px', color: '#1C61E4' }} />
+                  <b>{addresses.length}</b> addresses found
+                </span>
+                <span className="hm-pc-dropdown-hint">Tap to select & book</span>
+              </div>
+              <div className="hm-pc-dropdown-list">
+                {addresses.map((addr) => {
+                  const sub = [addr.line2, addr.city, addr.postalCode].filter(Boolean).join(', ');
+                  return (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      className="hm-pc-dropdown-item"
+                      onClick={() => selectAndBook(addr)}
+                    >
+                      <i><MapPin size={16} /></i>
+                      <div className="tx">
+                        <span className="title">{addr.line1 || addr.summary}</span>
+                        {sub && <span className="sub">{sub}</span>}
+                      </div>
+                      <ChevronRight size={16} className="arr" />
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : searched && !searching ? (
+            <div className="hm-pc-empty">
+              {searchError || 'No addresses found for this postcode. Please check and try again.'}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </div>
   );
 }
 

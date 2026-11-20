@@ -185,7 +185,7 @@ export default function HeroSection() {
                   <div style={{ fontSize: '0.75rem', color: '#047857' }}>{coverageResult.turnaround}</div>
                 </div>
                 <button
-                  onClick={() => openBookingWizard()}
+                  onClick={() => openBookingWizard(null, { place: { postalCode: postcode.trim().toUpperCase() } })}
                   className="btn btn-primary btn-sm"
                   style={{ backgroundColor: '#1C61E4', fontWeight: 700 }}
                 >

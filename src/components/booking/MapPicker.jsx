@@ -61,6 +61,17 @@ export default function MapPicker({ center = LONDON, zoom = 12, height = 360, on
     return () => { cancelled = true; api.current = null; cleanup(); clearTimeout(timer.current); ctrl.current?.abort(); };
   }, [engine]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Automatically pan map if center coordinates change from external update
+  useEffect(() => {
+    if (center?.lat && center?.lon && api.current) {
+      const cur = api.current.center();
+      const dist = Math.hypot((cur?.lat || 0) - center.lat, (cur?.lon || 0) - center.lon);
+      if (dist > 0.0003) {
+        api.current.flyTo(center.lat, center.lon, zoom);
+      }
+    }
+  }, [center?.lat, center?.lon, zoom]);
+
   const flyTo = (lat, lon, z) => api.current?.flyTo(lat, lon, z);
   const search = async (e) => {
     e?.preventDefault(); const t = q.trim(); if (!t) return;
