@@ -44,6 +44,7 @@ export default function BookingFlow() {
         const item = {
           id: `addr_${Date.now()}`,
           type: 'home',
+          summary: bookingPrefill.summary || `${bookingPrefill.line1}, ${bookingPrefill.city || 'London'} ${bookingPrefill.postalCode}`,
           line1: bookingPrefill.line1,
           line2: bookingPrefill.line2 || '',
           city: bookingPrefill.city || 'London',

@@ -48,14 +48,27 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
   const fromPrefill = useRef(false);
   const prefillDone = useRef(false);
 
-  // postcode autocomplete suggestions (postcodes.io)
+  // Live address & postcode autocomplete suggestions
   useEffect(() => {
     clearTimeout(timer.current);
     const term = q.trim();
-    if (term.length < 2) { setHits([]); return undefined; }
+    if (term.length < 2) {
+      setHits([]);
+      return undefined;
+    }
     setSearching(true);
     timer.current = setTimeout(async () => {
       try {
+        // Query live Postcoder addresses directly
+        const postcoderResults = await lookupPostcoderAddresses(term);
+        if (postcoderResults && postcoderResults.length > 0) {
+          setAddrList(postcoderResults);
+          setAddrPostcode(term.toUpperCase());
+          setHits([]);
+          return;
+        }
+
+        // Fallback to postcodes.io autocomplete
         const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(term)}/autocomplete?limit=8`);
         const j = await r.json();
         setHits(j.result || []);
@@ -64,7 +77,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
       } finally {
         setSearching(false);
       }
-    }, 280);
+    }, 250);
     return () => clearTimeout(timer.current);
   }, [q]);
 
@@ -84,33 +97,42 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     const cleanPc = formatPostcode(pc);
     setSearching(true);
     setLoadingAddrs(true);
+    setOutside(null);
     try {
-      const d = await lookupPostcode(pc);
-      if (!isLondon(d)) {
-        setOutside(cleanPc || pc);
-        setHits([]);
-        setAddrList([]);
-        return;
-      }
-      setOutside(null);
-      const place = placeFromLookup(d);
-      setAddrPlace(place);
-      setAddrPostcode(cleanPc || pc);
-
+      // 1) Fetch matching addresses directly from Postcoder proxy
       const addrs = await lookupPostcoderAddresses(pc);
       if (addrs && addrs.length > 0) {
         setAddrList(addrs);
+        setAddrPostcode(cleanPc || pc);
         setHits([]);
         setQ('');
-      } else {
-        // Fallback: If no street addresses returned, open manual draft form
+        return;
+      }
+
+      // 2) If no addresses from Postcoder, check if valid London postcode
+      const d = await lookupPostcode(pc);
+      if (d) {
+        if (!isLondon(d)) {
+          setOutside(cleanPc || pc);
+          setHits([]);
+          setAddrList([]);
+          return;
+        }
+        const place = placeFromLookup(d);
+        setAddrPlace(place);
+        setAddrPostcode(cleanPc || pc);
         openDraft(place);
         setAddrList([]);
         setHits([]);
         setQ('');
+      } else {
+        openDraft({ postalCode: cleanPc || pc, city: 'London' });
+        setAddrList([]);
+        setHits([]);
       }
-    } catch {
-      toast('Could not look up that postcode. Please try again.', 'error');
+    } catch (err) {
+      console.warn('Address lookup failed:', err);
+      toast('Could not look up that address right now.', 'error');
     } finally {
       setSearching(false);
       setLoadingAddrs(false);
@@ -132,6 +154,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
         const item = {
           id: `addr_${Date.now()}`,
           type: 'home',
+          summary: prefill.summary || `${prefill.line1}, ${prefill.city || 'London'} ${prefill.postalCode}`,
           line1: prefill.line1,
           line2: prefill.line2 || '',
           city: prefill.city || 'London',
@@ -159,23 +182,38 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     pick(prefill.postalCode);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Select address immediately, save to state & localStorage, and show confirmed view with map!
   const selectAddress = (addr) => {
-    openDraft({
-      ...addrPlace,
-      selectedAddressId: addr.id,
-      summary: addr.summary,
-      line1: addr.line1 || addr.summary,
+    const cleanPostcode = addr.postalCode || addrPostcode || '';
+    const summary = addr.summary || [addr.line1, addr.line2, addr.city, cleanPostcode].filter(Boolean).join(', ');
+    const item = {
+      id: addr.id || `addr_${Date.now()}`,
+      type: 'home',
+      summary,
+      line1: addr.line1 || summary,
       line2: addr.line2 || '',
       line3: addr.line3 || '',
-      premise: addr.premise || '',
+      premise: addr.premise || addr.number || '',
       number: addr.number || '',
       street: addr.street || '',
       organisation: addr.organisation || '',
       city: addr.city || 'London',
-      postalCode: addr.postalCode || addrPostcode,
-      lat: addr.lat || addr.latitude || addrPlace?.lat,
-      lon: addr.lon || addr.longitude || addrPlace?.lon
-    });
+      county: addr.county || 'Greater London',
+      postalCode: cleanPostcode,
+      lat: addr.lat || addr.latitude || addrPlace?.lat || 51.5074,
+      lon: addr.lon || addr.longitude || addrPlace?.lon || -0.1278,
+      isDefault: true
+    };
+
+    const filtered = addresses.filter((a) => a.id !== item.id && a.summary !== item.summary);
+    const nextList = [item, ...filtered];
+    setAddresses(nextList);
+    setSelectedId(item.id);
+    setAddrList([]);
+    setHits([]);
+    setQ('');
+    setView('list');
+    toast('Address selected & saved!');
   };
 
   const useLocation = () => {
@@ -208,9 +246,11 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
   };
 
   const saveDraft = () => {
-    if (!draft.line1.trim()) return toast('Please add your street address.', 'error');
+    if (!draft.line1?.trim()) return toast('Please add your street address.', 'error');
+    const summary = draft.summary || [draft.line1, draft.line2, draft.city, draft.postalCode].filter(Boolean).join(', ');
+    const draftWithSummary = { ...draft, summary };
     const exists = addresses.some((a) => a.id === draft.id);
-    const next = exists ? addresses.map((a) => (a.id === draft.id ? draft : a)) : [...addresses, draft];
+    const next = exists ? addresses.map((a) => (a.id === draft.id ? draftWithSummary : a)) : [draftWithSummary, ...addresses];
     setAddresses(next);
     setSelectedId(draft.id);
     setDraft(null);
@@ -219,6 +259,16 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     // came from the home-page postcode check: stay on review list
     if (fromPrefill.current) { fromPrefill.current = false; }
   };
+
+  // Ensure selectedId is synced to an active address in the list
+  useEffect(() => {
+    if (!selectedId && addresses.length > 0) {
+      const defAddr = addresses.find((a) => a.isDefault) || addresses[0];
+      if (defAddr?.id) {
+        setSelectedId(defAddr.id);
+      }
+    }
+  }, [selectedId, addresses, setSelectedId]);
 
   const def = addresses.find((a) => a.id === selectedId) || addresses[0];
   const others = addresses.filter((a) => a !== def);
@@ -245,16 +295,17 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
       <h1>Find your address</h1>
       <p className="lead">Enter your London postcode and we’ll find all addresses matching your building.</p>
 
-      {/* Postcode Search Input */}
+      {/* Postcode & Address Search Input */}
       <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(q); }} className="bk-search">
         <input
           autoFocus
           {...postcodeInputProps}
+          maxLength={40}
           value={q}
           onChange={(e) => {
-            setQ(postcodeInput(e));
+            const nextVal = postcodeInput(e);
+            setQ(nextVal);
             setOutside(null);
-            setAddrList([]);
           }}
           placeholder="Enter your postcode, e.g. E1 6AN"
           inputMode="text"
