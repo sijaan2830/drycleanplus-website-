@@ -41,7 +41,7 @@ function PostcodeCheck() {
 
   const runAddressSearch = async (query) => {
     const clean = query.replace(/\s+/g, '').toUpperCase();
-    if (clean.length < 2) {
+    if (clean.length < 1) {
       setAddresses([]);
       setSearching(false);
       setShowDropdown(false);
@@ -108,7 +108,7 @@ function PostcodeCheck() {
 
     clearTimeout(debounceTimer.current);
     const clean = nextVal.replace(/\s+/g, '');
-    if (clean.length < 2) {
+    if (clean.length < 1) {
       setAddresses([]);
       setSearching(false);
       setSearched(false);
@@ -116,14 +116,14 @@ function PostcodeCheck() {
       return;
     }
 
-    // Immediately open dropdown with loading state so user sees feedback on mobile & desktop
+    // Immediately open dropdown with loading state so user sees instant feedback on mobile & desktop
     setShowDropdown(true);
     setSearching(true);
 
-    // Start fetching as soon as typing begins (>= 2 characters)
+    // Start fetching as soon as typing begins (from the very first character)
     debounceTimer.current = setTimeout(() => {
       runAddressSearch(nextVal);
-    }, 280);
+    }, 250);
   };
 
   // Immediate 1-click select and proceed to booking (no check button needed!)

@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   }
 
   const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  if (clean.length < 2 || clean.length > 10) {
+  if (clean.length < 1 || clean.length > 10) {
     return res.status(400).json({ error: 'Invalid UK postcode format', addresses: [] });
   }
 
@@ -28,7 +28,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ addresses: memoryCache.get(clean) });
   }
 
-  const apiKey = process.env.POSTCODER_API_KEY;
+  // Server-side Postcoder key (runs strictly on server, never exposed to client)
+  const apiKey = process.env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
 
   // Try Postcoder first
   if (apiKey) {

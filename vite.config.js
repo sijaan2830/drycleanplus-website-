@@ -7,7 +7,7 @@ const devMemoryCache = new Map();
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const apiKey = env.POSTCODER_API_KEY
+  const apiKey = env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5'
 
   return {
     plugins: [
@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
                 }
 
                 const clean = postcode.replace(/[^A-Za-z0-9]/g, '').toUpperCase()
-                if (clean.length < 2 || clean.length > 10) {
+                if (clean.length < 1 || clean.length > 10) {
                   res.statusCode = 400
                   res.setHeader('Content-Type', 'application/json')
                   res.end(JSON.stringify({ error: 'Invalid UK postcode format', addresses: [] }))
