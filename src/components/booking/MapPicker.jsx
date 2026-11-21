@@ -52,7 +52,7 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
       }).catch(() => { if (!cancelled) setEngine('osm'); });
     } else {
       const m = L.map(box.current, { center: [start.lat, start.lon], zoom, zoomControl: !compact, attributionControl: true });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors' }).addTo(m);
       m.on('moveend', () => { const c = m.getCenter(); resolve(c.lat, c.lng); });
       api.current = { center: () => ({ lat: m.getCenter().lat, lon: m.getCenter().lng }), flyTo: (lat, lon, z = 17) => m.flyTo([lat, lon], z, { duration: 0.8 }) };
       resolve(start.lat, start.lon);

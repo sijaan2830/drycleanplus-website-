@@ -618,26 +618,23 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
               </div>
             </div>
 
-            <div style={{ position: 'relative', height: '220px', width: '100%' }}>
-              <MapPicker
-                compact
-                height={220}
-                zoom={17}
-                center={{
-                  lat: def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat),
-                  lon: def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon)
-                }}
-                onPlace={(p) => {
-                  if (p?.lat && p?.lon) {
-                    const updated = addresses.map((addr) =>
-                      addr.id === def.id
-                        ? { ...addr, lat: p.lat, lon: p.lon }
-                        : addr
-                    );
-                    setAddresses(updated);
-                  }
-                }}
-              />
+            <div style={{ position: 'relative', height: '240px', width: '100%', background: '#F1F5F9' }}>
+              {(() => {
+                const lat = def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat);
+                const lon = def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon);
+                return (
+                  <iframe
+                    title="Google Map Live Location"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0, display: 'block' }}
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src={`https://maps.google.com/maps?q=${lat},${lon}&t=&z=17&ie=UTF8&iwloc=&output=embed`}
+                  />
+                );
+              })()}
             </div>
 
             <div style={{ padding: '0.65rem 1rem', background: '#F0FDF4', borderTop: '1px solid #DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: '#065F46' }}>
