@@ -330,6 +330,8 @@
 
 /* ---------- live map picker (Leaflet) ---------- */
 .mp{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#E6F4EA;isolation:isolate}
+.mp-locked{cursor:pointer}
+.mp-locked .leaflet-container{cursor:pointer!important}
 .mp-canvas{position:absolute;inset:0;z-index:0}
 .mp .leaflet-container{font-family:inherit;background:#E6F4EA}
 .mp .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.75)}

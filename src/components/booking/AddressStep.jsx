@@ -594,44 +594,42 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
               </button>
             </div>
 
-            <div style={{ position: 'relative', height: '240px', width: '100%', background: '#F1F5F9' }}>
+            <div
+              style={{ position: 'relative', height: '240px', width: '100%', background: '#F1F5F9', cursor: 'pointer' }}
+              onClick={() => setDraft({ ...def })}
+              title="Click to adjust entrance location"
+            >
               <MapPicker
                 compact
+                interactive={false}
                 height={240}
                 zoom={17}
                 center={{
                   lat: def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat),
                   lon: def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon)
                 }}
-                onPlace={(p) => {
-                  if (p?.lat && p?.lon) {
-                    const dLat = Math.abs((def.lat || 0) - p.lat);
-                    const dLon = Math.abs((def.lon || 0) - p.lon);
-                    if (dLat < 0.00008 && dLon < 0.00008) return;
-
-                    const updated = addresses.map((addr) => {
-                      if (addr.id !== def.id) return addr;
-                      const nextPc = p.postcode ? formatPostcode(p.postcode) : addr.postalCode;
-                      const nextCity = p.admin_district ? toTitleCase(p.admin_district) : addr.city;
-                      const nextCounty = p.admin_county ? toTitleCase(p.admin_county) : addr.county;
-                      const nextLine1 = p.line1 && (!addr.line1 || addr.autoLine1 === addr.line1) ? p.line1 : addr.line1;
-                      const nextSummary = [nextLine1, addr.line2, [nextCity, nextPc].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-                      return {
-                        ...addr,
-                        lat: p.lat,
-                        lon: p.lon,
-                        latitude: p.lat,
-                        longitude: p.lon,
-                        postalCode: nextPc,
-                        city: nextCity,
-                        county: nextCounty,
-                        summary: nextSummary
-                      };
-                    });
-                    setAddresses(updated);
-                  }
-                }}
               />
+              <div style={{
+                position: 'absolute',
+                bottom: 10,
+                right: 10,
+                zIndex: 1000,
+                background: 'rgba(15, 23, 42, 0.82)',
+                color: '#fff',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                padding: '4px 10px',
+                borderRadius: '8px',
+                backdropFilter: 'blur(4px)',
+                pointerEvents: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.18)'
+              }}>
+                <MapPin size={12} color="#60A5FA" />
+                Tap to adjust entrance
+              </div>
             </div>
 
             <div style={{ padding: '0.65rem 1rem', background: '#F0FDF4', borderTop: '1px solid #DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: '#065F46' }}>
@@ -861,6 +859,7 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
       {draft.lat ? (
         <MapPicker
           compact
+          interactive={true}
           height={240}
           center={{ lat: draft.lat, lon: draft.lon }}
           zoom={17}
@@ -873,7 +872,17 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
             const nextPc = p.postcode ? formatPostcode(p.postcode) : d.postalCode;
             const nextCity = p.admin_district ? toTitleCase(p.admin_district) : (d.city || '');
             const nextCounty = p.admin_county ? toTitleCase(p.admin_county) : (d.county || '');
-            const nextLine1 = p.line1 && (!d.line1 || d.line1 === d.autoLine1) ? p.line1 : d.line1;
+
+            let nextLine1 = d.line1;
+            if (p.line1) {
+              const flatMatch = (d.line1 || '').match(/^(flat\s+[^,]+|apt\s+[^,]+|apartment\s+[^,]+|unit\s+[^,]+),\s*/i);
+              if (flatMatch && !p.line1.toLowerCase().startsWith('flat')) {
+                nextLine1 = `${flatMatch[1]}, ${p.line1}`;
+              } else {
+                nextLine1 = p.line1;
+              }
+            }
+
             const nextSummary = [nextLine1, d.line2, [nextCity, nextPc].filter(Boolean).join(' ')].filter(Boolean).join(', ');
             return {
               ...d,
@@ -881,6 +890,7 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
               lon: p.lon,
               latitude: p.lat,
               longitude: p.lon,
+              line1: nextLine1,
               postalCode: nextPc,
               city: nextCity,
               county: nextCounty,
