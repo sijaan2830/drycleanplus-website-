@@ -21,6 +21,10 @@ export default function FaqSection() {
       a: "We offer 6 comprehensive services: Wash & Fold (everyday casuals & towels), Wash & Iron (crisp shirts on hangers), 100% Perc-Free Eco Dry Cleaning (suits, silks & delicate knitwear), Ironing Only, Duvets & Bulky Bedding sanitization, and Tailoring & Alterations."
     },
     {
+      q: "Where is DryClean Plus available in the United Kingdom?",
+      a: "We currently provide free doorstep collection & delivery across 4 major UK regional operational hubs and all surrounding towns within a 0–20 mile radius: 1) Walsall (West Midlands) covering Birmingham, Wolverhampton, Dudley, West Bromwich, Solihull, Sutton Coldfield, Cannock, Lichfield, Coventry, Tamworth, Redditch, Telford; 2) Newark-on-Trent (Nottinghamshire) covering Nottingham, Newark, Lincoln, Grantham, Mansfield, West Bridgford, Arnold, Southwell, Hucknall, Worksop, Retford, Sleaford; 3) Barnsley (South Yorkshire) covering Sheffield, Leeds, Wakefield, Rotherham, Huddersfield, Doncaster, Bradford, Halifax, Dewsbury, Pontefract; 4) Stockton-on-Tees (Teesside & Durham) covering Middlesbrough, Stockton, Darlington, Hartlepool, Durham, Billingham, Thornaby, Yarm, Redcar, Newton Aycliffe, Bishop Auckland."
+    },
+    {
       q: "How much does laundry cost in United Kingdom?",
       a: "Our rates are transparent and affordable. Wash & Fold starts from £16.50 per 6kg bag (£3.00 per extra kg), Mix Ironing is £8.00/kg, and Wash & Iron is £10.00/kg. Everything is weighed right at your doorstep for fair, exact pricing. Orders over £30 receive FREE collection and delivery."
     },
