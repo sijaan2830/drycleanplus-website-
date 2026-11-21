@@ -11,7 +11,8 @@ import {
   samePostcode,
   lookupPostcoderAddresses,
   isFullPostcode,
-  formatPostcode
+  formatPostcode,
+  toTitleCase
 } from '../../utils/postcode';
 import { reverseAddress } from '../../utils/geo';
 
