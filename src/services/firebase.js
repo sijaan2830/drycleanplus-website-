@@ -345,8 +345,15 @@ export async function createWebsiteOrder({
     line2: '',
     city: formData.city || '',
     postalCode: formData.postcode || '',
+    latitude: formData.latitude ?? null,
+    longitude: formData.longitude ?? null,
     isDefault: true
   };
+
+  const geoCoords = (addressObj.latitude && addressObj.longitude) ? {
+    lat: Number(addressObj.latitude),
+    lng: Number(addressObj.longitude)
+  } : null;
 
   // Booking-flow details shared with the driver / facility / admin apps
   const flowDetails = {
@@ -374,6 +381,8 @@ export async function createWebsiteOrder({
     paymentMethod: formData.paymentMethod || 'card',
     paymentStatus: 'pay_on_delivery',
     source: 'website',
+    address: addressObj,
+    ...(geoCoords ? { geo: geoCoords } : {}),
     tipAmount: flowDetails.tipAmount,
     promoCode: flowDetails.promoCode,
     repeatOrder: flowDetails.repeatOrder,
@@ -391,6 +400,7 @@ export async function createWebsiteOrder({
       selectedAddress: addressObj,
       deliveryAddress: addressObj,
       addresses: [addressObj],
+      ...(geoCoords ? { geo: geoCoords, latitude: geoCoords.lat, longitude: geoCoords.lng } : {}),
       selectedItems: selectedItems,
       ...(bagBooking ? { selectedServices: services || [], serviceRequests: serviceRequests || {}, priceMode: services?.length ? 'estimate' : 'fixed' } : {}),
       ...(pack ? { prepaidPackName: pack.name } : {}),

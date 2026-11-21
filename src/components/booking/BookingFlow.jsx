@@ -142,11 +142,22 @@ export default function BookingFlow() {
       // Dev-only design preview (?preview) never writes to Firestore
       const isPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview');
       const r = isPreview ? { orderId: 'DC26000050' } : await createWebsiteOrder({
-        formData: { fullName: `${contact.firstName} ${contact.lastName}`.trim(), email: contact.email, phone, address: address?.summary || address?.line1 || '', postcode: (address?.postalCode || '').toUpperCase(), city: address?.city || '', paymentMethod: pay },
+        formData: {
+          fullName: `${contact.firstName} ${contact.lastName}`.trim(),
+          email: contact.email,
+          phone,
+          address: address?.summary || address?.line1 || '',
+          postcode: (address?.postalCode || '').toUpperCase(),
+          city: address?.city || '',
+          paymentMethod: pay,
+          latitude: address?.lat ?? address?.latitude ?? null,
+          longitude: address?.lon ?? address?.longitude ?? null,
+        },
         services: picked, serviceRequests: requests, pack,
         pickupDate: DAYS[t.cDate].full, pickupSlot: t.cSlot, deliveryDate: DAYS[t.dDate].full, deliverySlot: t.dSlot,
         preferences: { hypoallergenic: true, woodenHangers: true, gentleSteam: true, contactless: t.cHand === 'door' || t.dHand === 'door', buttonCheck: true },
-        specialNotes: notes, totalPrice: (pack?.price || 0) + tip, // bag order: the counted price is added at the facility; VIP / promo come off that userId: user?.uid || 'website_guest',
+        specialNotes: notes, totalPrice: (pack?.price || 0) + tip,
+        userId: user?.uid || 'website_guest',
         extra: {
           address: address ? {
             summary: address.summary || '',
@@ -158,6 +169,8 @@ export default function BookingFlow() {
             organisation: address.organisation || '',
             city: address.city || '',
             postalCode: address.postalCode,
+            latitude: address.lat ?? address.latitude ?? null,
+            longitude: address.lon ?? address.longitude ?? null,
             isDefault: true,
             buildingName: address.type
           } : null,

@@ -604,11 +604,25 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                 }}
                 onPlace={(p) => {
                   if (p?.lat && p?.lon) {
-                    const updated = addresses.map((addr) =>
-                      addr.id === def.id
-                        ? { ...addr, lat: p.lat, lon: p.lon }
-                        : addr
-                    );
+                    const updated = addresses.map((addr) => {
+                      if (addr.id !== def.id) return addr;
+                      const nextPc = p.postcode ? formatPostcode(p.postcode) : addr.postalCode;
+                      const nextCity = p.admin_district ? toTitleCase(p.admin_district) : addr.city;
+                      const nextCounty = p.admin_county ? toTitleCase(p.admin_county) : addr.county;
+                      const nextLine1 = p.line1 && (!addr.line1 || addr.autoLine1 === addr.line1) ? p.line1 : addr.line1;
+                      const nextSummary = [nextLine1, addr.line2, [nextCity, nextPc].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+                      return {
+                        ...addr,
+                        lat: p.lat,
+                        lon: p.lon,
+                        latitude: p.lat,
+                        longitude: p.lon,
+                        postalCode: nextPc,
+                        city: nextCity,
+                        county: nextCounty,
+                        summary: nextSummary
+                      };
+                    });
                     setAddresses(updated);
                   }
                 }}
@@ -843,13 +857,26 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
           height={240}
           center={{ lat: draft.lat, lon: draft.lon }}
           zoom={17}
-          onPlace={(p) => setDraft((d) => ({
-            ...d,
-            lat: p.lat,
-            lon: p.lon,
-            ...(p.postcode && isLondon(p) ? { postalCode: p.postcode, area: [p.admin_ward, p.admin_district].filter(Boolean).join(', ') } : {}),
-            ...(p.line1 && (!d.line1 || d.line1 === d.autoLine1) ? { line1: p.line1, autoLine1: p.line1 } : {})
-          }))}
+          onPlace={(p) => setDraft((d) => {
+            if (!p?.lat || !p?.lon) return d;
+            const nextPc = p.postcode ? formatPostcode(p.postcode) : d.postalCode;
+            const nextCity = p.admin_district ? toTitleCase(p.admin_district) : (d.city || '');
+            const nextCounty = p.admin_county ? toTitleCase(p.admin_county) : (d.county || '');
+            const nextLine1 = p.line1 && (!d.line1 || d.line1 === d.autoLine1) ? p.line1 : d.line1;
+            const nextSummary = [nextLine1, d.line2, [nextCity, nextPc].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+            return {
+              ...d,
+              lat: p.lat,
+              lon: p.lon,
+              latitude: p.lat,
+              longitude: p.lon,
+              postalCode: nextPc,
+              city: nextCity,
+              county: nextCounty,
+              area: [p.admin_ward, nextCity].filter(Boolean).join(', '),
+              summary: nextSummary
+            };
+          })}
         />
       ) : (
         <div className="bk-map" style={{ display: 'grid', placeItems: 'center', color: '#64748b' }}>Map unavailable</div>
