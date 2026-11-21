@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Check, MessageSquarePlus, Pencil, Info, Ticket, X } from 'lucide-react';
+import { Clock, Check, MessageSquarePlus, Pencil, Info, Ticket, X, Scale } from 'lucide-react';
 import { Sheet, NextBar } from './ui';
 
 const num = (p) => parseFloat(String(p ?? '').replace(/[^0-9.]/g, '')) || 0;
@@ -79,6 +79,11 @@ export default function ServicesStep({ services, picked, setPicked, requests, se
             </span>
           </div>); })}
         {!services.length && [0, 1, 2, 3].map((i) => <div key={i} className="dc-skel" style={{ height: 230, borderRadius: 22 }} />)}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#F0FDF4', border: '1.5px solid #86EFAC', borderRadius: '14px', padding: '12px 16px', margin: '14px 0 10px', color: '#166534', fontWeight: '700', fontSize: '0.88rem' }}>
+        <Scale size={20} color="#16A34A" style={{ flex: 'none' }} />
+        <span>Weighed right at your doorstep for fair, exact pricing.</span>
       </div>
 
       <div className="bk-note"><Info size={20} /><p>Not sure which to pick? Choose the closest — our team sorts everything at the facility, and you see the final price before you pay.</p></div>

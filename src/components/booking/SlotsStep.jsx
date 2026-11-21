@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Truck, Home, UserCheck, Sparkles, Clock } from 'lucide-react';
 import { Sheet, SelectRow, OptionList, Toggle, NextBar } from './ui';
 
-export const SLOTS = ['08:00 - 10:00', '10:00 - 12:00', '12:00 - 15:00', '15:00 - 18:00', '18:00 - 21:00'];
+export const SLOTS = ['12:00 - 17:00', '18:00 - 22:00'];
 export const HANDOFF = { collection: [['person', 'Collect from me in person'], ['door', 'Leave outside my door (contactless)'], ['reception', 'Collect from reception / concierge']], delivery: [['person', 'Deliver to me in person'], ['door', 'Leave outside my door (contactless)'], ['reception', 'Leave with reception / concierge']] };
 export const REPEAT = [['weekly', 'Every week'], ['fortnightly', 'Every 2 weeks'], ['monthly', 'Every 4 weeks']];
 export const handoffLabel = (kind, v) => HANDOFF[kind].find((h) => h[0] === v)?.[1] || '';

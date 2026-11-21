@@ -22,7 +22,7 @@ export default function FaqSection() {
     },
     {
       q: "How much does laundry cost in United Kingdom?",
-      a: "Our rates are transparent and affordable. Wash & Fold starts from £18.50 per 6kg bag, Wash & Iron shirts start from £2.95 on hanger, and Dry Cleaning starts from £3.50. Orders over £30 receive FREE collection and delivery."
+      a: "Our rates are transparent and affordable. Wash & Fold starts from £16.50 per 6kg bag (£3.00 per extra kg), Mix Ironing is £8.00/kg, and Wash & Iron is £10.00/kg. Everything is weighed right at your doorstep for fair, exact pricing. Orders over £30 receive FREE collection and delivery."
     },
     {
       q: "Is DryClean Plus safe and reliable?",

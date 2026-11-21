@@ -458,7 +458,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
             <div>
               <b style={{ font: '800 1.05rem Outfit' }}>We’re not in {outside} yet</b>
               <p style={{ margin: '.3rem 0 .8rem', color: '#475569', fontSize: '.92rem' }}>
-                DryClean Plus currently collects across Greater London. Leave your postcode and we’ll let you know the moment we launch there.
+                DryClean Plus currently collects across West Midlands, Nottinghamshire, South Yorkshire, and Teesside. Leave your postcode and we’ll let you know the moment we launch there.
               </p>
               <button className="bk-edit solid" onClick={notify}>Notify me</button>
             </div>

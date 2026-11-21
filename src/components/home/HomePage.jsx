@@ -8,7 +8,11 @@ import { visibleReviews } from '../../data/reviews';
 import { faqsData } from '../../data/servicesData';
 import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup, lookupPostcoderAddresses, formatPostcode, isFullPostcode } from '../../utils/postcode';
 
-const AREAS = ['Canary Wharf', 'Shoreditch', 'Kensington', 'Chelsea', 'Islington', 'Camden', 'Clapham', 'Battersea', 'Mayfair', 'Greenwich', 'Hackney', 'Notting Hill', 'Fulham', 'Wimbledon', 'Marylebone', 'Brixton'];
+const AREAS = [
+  'Birmingham', 'Nottingham', 'Sheffield', 'Leeds', 'Wolverhampton', 'Newark-on-Trent',
+  'Barnsley', 'Stockton-on-Tees', 'Middlesbrough', 'Darlington', 'Dudley', 'Walsall',
+  'Wakefield', 'Lincoln', 'Rotherham', 'Doncaster', 'Hartlepool', 'Durham', 'Solihull', 'Coventry'
+];
 const num = (p) => parseFloat(String(p ?? '').replace(/[^0-9.]/g, '')) || 0;
 const FALLBACK = [['Wash & Fold', 18.5], ['Laundry & Ironing', 3.5], ['Dry Cleaning', 9], ['Duvets & Bedding', 18]];
 
@@ -76,7 +80,7 @@ function PostcodeCheck() {
             setSearched(true);
             setShowDropdown(true);
           } else if (d && !isLondon(d)) {
-            setSearchError(`We’re not in ${d.postcode} yet. We currently collect across Greater London.`);
+            setSearchError(`We’re not in ${d.postcode} yet. We currently cover West Midlands, Nottinghamshire, South Yorkshire, and Teesside.`);
             setAddresses([]);
             setSearched(true);
             setShowDropdown(true);
@@ -265,7 +269,7 @@ function Reviews() {
   return (
     <div className="hm-revs">
       <div className="hm-revs-head">
-        <div><h3>What customers say</h3><p>Real feedback from people across London.</p></div>
+        <div><h3>What customers say</h3><p>Real feedback from people across our service areas.</p></div>
         <div className="hm-arrows"><button onClick={() => scroll(-1)} aria-label="Previous reviews"><ChevronLeft size={20} /></button><button onClick={() => scroll(1)} aria-label="Next reviews"><ChevronRight size={20} /></button></div>
       </div>
       <div className="hm-revs-track" ref={track}>
@@ -285,7 +289,7 @@ function Reviews() {
 const BBD = [
   [CalendarCheck, 'Book it', 'Choose a collection window in under a minute — today, tonight or tomorrow.'],
   [ShoppingBag, 'Bag it', 'Leave your bag at the door. Your driver collects it — you can watch them arrive live.'],
-  [Sparkles, 'Done', 'Cleaned at our London facility and delivered back to your door within 24 hours.'],
+  [Sparkles, 'Done', 'Cleaned at our eco facility and delivered back to your door within 24 hours.'],
 ];
 function BookBagDone({ onBook, onMore }) {
   const [step, setStep] = useState(0), [run, setRun] = useState(0);
@@ -343,7 +347,7 @@ export default function HomePage() {
       <section className="hm-hero">
         <div className="hm-c hm-hero-g">
           <div className="hm-hero-txt">
-            <span className="hm-live"><i />{site.heroBadge || 'Collections available today across London'}</span>
+            <span className="hm-live"><i />{site.heroBadge || 'Collections available today across West Midlands, Nottinghamshire, Yorkshire & Teesside'}</span>
             <h1>{site.heroTitle || 'Clean clothes,'}<br /><span>{site.heroHighlight || 'without the chores.'}</span></h1>
             <p className="hm-sub">{site.heroSubtitle || 'You get on with your day — we collect, clean and return your clothes in 24 hours, right to your door.'}</p>
             <div className="hm-ticks"><span><Check size={15} strokeWidth={3} />Free delivery over £{site.freeDeliveryThreshold ?? 30}</span><span><Check size={15} strokeWidth={3} />24h turnaround</span><span><Check size={15} strokeWidth={3} />Pay on delivery</span></div>
@@ -366,7 +370,7 @@ export default function HomePage() {
       <section className="hm-sec">
         <div className="hm-c"><div className="hm-panel">
           <div className="hm-panel-txt">
-            <h2>Premium care.<br />Fair London prices.</h2>
+            <h2>Premium care.<br />Fair, transparent prices.</h2>
             <p>We collect, clean and deliver your laundry for less than you’d spend at the local dry cleaner — and you never leave home.</p>
           </div>
           <div className="hm-svcs">
@@ -416,7 +420,7 @@ export default function HomePage() {
         <div className="hm-c">
           <h2 className="hm-lg hm-center">A laundry service you can count on</h2>
           <div className="hm-count">
-            {[[Clock, 'gold', '24-hour turnaround', 'Collected today, back tomorrow — with evening and weekend slots.'], [Leaf, 'green', 'Kinder to the planet', 'Eco solvents, low-temperature washes and electric vans across London.'], [ShieldCheck, 'blue', 'Cared for like our own', 'Every garment is checked, insured and quality-inspected before it’s returned.']].map(([I, c, h, d]) => (
+            {[[Clock, 'gold', '24-hour turnaround', 'Collected today, back tomorrow — with evening and weekend slots.'], [Leaf, 'green', 'Kinder to the planet', 'Eco solvents, low-temperature washes and electric vans.'], [ShieldCheck, 'blue', 'Cared for like our own', 'Every garment is checked, insured and quality-inspected before it’s returned.']].map(([I, c, h, d]) => (
               <div key={h} className={`hm-cc ${c}`}><i><I size={28} /></i><b>{h}</b><p>{d}</p></div>))}
           </div>
         </div>

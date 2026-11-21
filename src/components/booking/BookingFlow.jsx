@@ -78,7 +78,7 @@ export default function BookingFlow() {
   const [picked, setPicked] = useState(() => [...new Set(bookingServices || [])]);
   const [pack, setPack] = useState(() => bookingPack || null); // prepaid pack bought with this order
   const [requests, setRequests] = useState({}); // special cleaning request per service
-  const [t, setT] = useState({ cDate: 1, cSlot: SLOTS[4], cHand: 'person', dDate: 3, dSlot: SLOTS[4], dHand: 'person', note: '', repeat: '' });
+  const [t, setT] = useState({ cDate: 1, cSlot: SLOTS[0] || '12:00 - 17:00', cHand: 'person', dDate: 3, dSlot: SLOTS[0] || '12:00 - 17:00', dHand: 'person', note: '', repeat: '' });
   const [promo, setPromo] = useState({ code: '', pct: 0 });
   const [tip, setTip] = useState(0);
   const [vipAsk, setVipAsk] = useState(false);

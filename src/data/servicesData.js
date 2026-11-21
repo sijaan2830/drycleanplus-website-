@@ -20,7 +20,8 @@ export const servicesCategories = [
     badge: "Popular",
     turnaround: "24 Hours",
     description: "Casuals, shirts, gym wear, towels, and bedsheets washed with hypoallergenic detergents and neatly folded or pressed.",
-    startingPrice: "£18.85 / 6kg",
+    startingPrice: "£16.50 / 6kg",
+    hint: "Weighed right at your doorstep for fair, exact pricing",
     image: "https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=800&q=80"
   },
   {
@@ -73,7 +74,8 @@ export const servicesCategories = [
 
 export const priceCalculatorItems = [
   // Wash & Fold
-  { id: "wf-small", category: "wash-fold", name: "Standard Wash & Fold Bag (up to 6kg)", price: 18.50, unit: "bag", turnaround: "24h", icon: "Package", popular: true },
+  { id: "wf-small", category: "wash-fold", name: "Standard Wash & Fold Bag (up to 6kg)", price: 16.50, unit: "bag", note: "£3.00 per additional kg", hint: "Weighed right at your doorstep for fair, exact pricing", turnaround: "24h", icon: "Package", popular: true },
+  { id: "wf-extra-kg", category: "wash-fold", name: "Additional Weight (per extra kg)", price: 3.00, unit: "kg", turnaround: "24h", icon: "Scale" },
   { id: "wf-large", category: "wash-fold", name: "Family Wash & Fold Bag (up to 12kg)", price: 32.00, unit: "bag", turnaround: "24h", icon: "PackageCheck", popular: true },
   { id: "wf-towel", category: "wash-fold", name: "Bath & Spa Towels Pack (5 pcs)", price: 14.00, unit: "pack", turnaround: "24h", icon: "Sparkles" },
   { id: "wf-gym", category: "wash-fold", name: "Gym & Performance Wear Bag (4kg)", price: 16.00, unit: "bag", turnaround: "24h", icon: "Activity" },
@@ -88,8 +90,10 @@ export const priceCalculatorItems = [
   { id: "dc-sweater", category: "dry-clean", name: "Cashmere / Merino Knitwear", price: 12.50, unit: "item", turnaround: "24h", icon: "Feather" },
   { id: "dc-trousers", category: "dry-clean", name: "Dress Trousers / Slacks", price: 9.00, unit: "item", turnaround: "24h", icon: "Layers" },
 
-  // Wash & Iron
-  { id: "wi-shirt-hang", category: "wash-iron", name: "Dress Shirt (Washed & Hung)", price: 3.50, unit: "shirt", turnaround: "24h", icon: "Shirt", popular: true },
+  // Wash & Iron & Mix Ironing
+  { id: "wi-mix-ironing", category: "wash-iron", name: "Mix Ironing (per kg)", price: 8.00, unit: "kg", hint: "Weighed right at your doorstep for fair, exact pricing", turnaround: "24h", icon: "CheckCircle", popular: true },
+  { id: "wi-wash-and-iron", category: "wash-iron", name: "Wash & Iron (per kg)", price: 10.00, unit: "kg", hint: "Weighed right at your doorstep for fair, exact pricing", turnaround: "24h", icon: "Shirt", popular: true },
+  { id: "wi-shirt-hang", category: "wash-iron", name: "Dress Shirt (Washed & Hung)", price: 3.50, unit: "shirt", turnaround: "24h", icon: "Shirt" },
   { id: "wi-shirt-fold", category: "wash-iron", name: "Dress Shirt (Washed & Folded)", price: 4.20, unit: "shirt", turnaround: "24h", icon: "Folder" },
   { id: "wi-iron-only", category: "wash-iron", name: "Press & Steam Iron Only (Shirt/Top)", price: 2.80, unit: "item", turnaround: "24h", icon: "CheckCircle" },
   { id: "wi-trousers-press", category: "wash-iron", name: "Trousers / Chinos (Washed & Pressed)", price: 6.50, unit: "pair", turnaround: "24h", icon: "Sliders" },

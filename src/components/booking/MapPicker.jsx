@@ -97,7 +97,7 @@ export default function MapPicker({ center = LONDON, zoom = 12, height = 360, on
       <button type="button" className="mp-loc" onClick={locate} aria-label="Use my current location">{loc ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />}</button>
       <div className={`mp-chip ${place && !place.postcode ? 'bad' : ''} ${place?.postcode && !isLondon(place) ? 'out' : ''}`}>
         {busy ? <><Loader2 size={15} className="spin" /> Finding address…</>
-          : place?.postcode ? <><b>{place.postcode}</b><span>{addr || [place.admin_ward, place.admin_district].filter(Boolean).join(', ')}{isLondon(place) ? '' : ' · outside our London area'}</span></>
+          : place?.postcode ? <><b>{place.postcode}</b><span>{addr || [place.admin_ward, place.admin_district].filter(Boolean).join(', ')}{isLondon(place) ? '' : ' · outside our service area'}</span></>
           : <span>Drag the map to drop the pin on your building</span>}
       </div>
     </div>

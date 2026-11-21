@@ -175,8 +175,55 @@ export async function lookupPostcoderAddresses(pc) {
   return [];
 }
 
-// Coverage comes from the lookup itself: the ONS region for every Greater London postcode is "London".
-export const isLondon = (d) => !!d && d.region === 'London';
+// Active service hubs (Walsall, Newark-on-Trent, Barnsley, Stockton-on-Tees + surrounding 0-20 mi radius)
+export const COVERED_POSTCODE_PREFIXES = [
+  // 1. Walsall / West Midlands (WS, B, WV, DY, CV, ST, TF)
+  'WS', 'B', 'WV', 'DY', 'CV', 'ST', 'TF',
+  // 2. Newark-on-Trent / Nottinghamshire & Lincolnshire (NG, LN, DN)
+  'NG', 'LN', 'DN',
+  // 3. Barnsley / South & West Yorkshire (S, WF, LS, HD, HX, BD)
+  'S', 'WF', 'LS', 'HD', 'HX', 'BD',
+  // 4. Stockton-on-Tees / Teesside & County Durham (TS, DL, DH, SR)
+  'TS', 'DL', 'DH', 'SR'
+];
+
+export const COVERED_HUBS = [
+  {
+    name: 'Walsall & West Midlands',
+    hub: 'Walsall',
+    cities: 'Birmingham, Wolverhampton, Dudley, West Bromwich, Solihull, Sutton Coldfield, Cannock, Lichfield, Coventry, Tamworth'
+  },
+  {
+    name: 'Newark-on-Trent & Nottinghamshire',
+    hub: 'Newark-on-Trent',
+    cities: 'Nottingham, Lincoln, Grantham, Mansfield, West Bridgford, Arnold, Southwell, Hucknall, Worksop, Retford'
+  },
+  {
+    name: 'Barnsley & South Yorkshire',
+    hub: 'Barnsley',
+    cities: 'Sheffield, Leeds, Wakefield, Rotherham, Huddersfield, Doncaster, Bradford, Halifax, Dewsbury, Pontefract'
+  },
+  {
+    name: 'Stockton-on-Tees & Teesside',
+    hub: 'Stockton-on-Tees',
+    cities: 'Middlesbrough, Stockton, Darlington, Hartlepool, Durham, Billingham, Thornaby, Yarm, Redcar, Newton Aycliffe'
+  }
+];
+
+export function isCoveredArea(d) {
+  if (!d) return false;
+  const pc = (typeof d === 'string' ? d : (d.postcode || d.postalCode || '')).trim().toUpperCase();
+  if (!pc) return true; // allow by default if not yet parsed
+
+  // Extract outward letters: e.g. "NG1 1AA" -> "NG", "B1 1AA" -> "B", "S70" -> "S"
+  const match = pc.match(/^([A-Z]{1,2})\d/);
+  if (!match) return true;
+  const prefix = match[1];
+  return COVERED_POSTCODE_PREFIXES.includes(prefix);
+}
+
+// Backwards-compatible alias for existing call sites
+export const isLondon = (d) => isCoveredArea(d);
 
 // The fields the booking flow needs from a lookup result.
 export const placeFromLookup = (d) => ({
