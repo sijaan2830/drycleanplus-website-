@@ -604,6 +604,10 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                 }}
                 onPlace={(p) => {
                   if (p?.lat && p?.lon) {
+                    const dLat = Math.abs((def.lat || 0) - p.lat);
+                    const dLon = Math.abs((def.lon || 0) - p.lon);
+                    if (dLat < 0.00008 && dLon < 0.00008) return;
+
                     const updated = addresses.map((addr) => {
                       if (addr.id !== def.id) return addr;
                       const nextPc = p.postcode ? formatPostcode(p.postcode) : addr.postalCode;
@@ -686,6 +690,8 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
           const realCity = toTitleCase(d.admin_district || d.parish || d.region || '');
           const realCounty = toTitleCase(d.admin_county || d.region || '');
           setDraft((prev) => {
+            if (!prev) return prev;
+            if (prev.city && prev.city.toLowerCase() !== 'london' && prev.lat && prev.lon) return prev;
             const needCity = !prev.city || (prev.city.toLowerCase() === 'london' && !isLondon);
             const city = needCity ? realCity : prev.city;
             const county = needCity ? realCounty : prev.county;
@@ -859,6 +865,10 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
           zoom={17}
           onPlace={(p) => setDraft((d) => {
             if (!p?.lat || !p?.lon) return d;
+            const dLat = Math.abs((d.lat || 0) - p.lat);
+            const dLon = Math.abs((d.lon || 0) - p.lon);
+            if (dLat < 0.00008 && dLon < 0.00008) return d;
+
             const nextPc = p.postcode ? formatPostcode(p.postcode) : d.postalCode;
             const nextCity = p.admin_district ? toTitleCase(p.admin_district) : (d.city || '');
             const nextCounty = p.admin_county ? toTitleCase(p.admin_county) : (d.county || '');

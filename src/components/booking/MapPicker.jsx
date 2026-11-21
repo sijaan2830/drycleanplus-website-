@@ -46,7 +46,7 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
       loadGoogleMaps().then((g) => {
         if (cancelled || !box.current) return;
         const m = new g.Map(box.current, { center: { lat: start.lat, lng: start.lon }, zoom, disableDefaultUI: true, zoomControl: !compact, gestureHandling: 'greedy', clickableIcons: false });
-        const l = m.addListener('idle', () => { const c = m.getCenter(); resolve(c.lat(), c.lng()); });
+        const l = m.addListener('dragend', () => { const c = m.getCenter(); resolve(c.lat(), c.lng()); });
         api.current = { center: () => ({ lat: m.getCenter().lat(), lon: m.getCenter().lng() }), flyTo: (lat, lon, z = 17) => { m.panTo({ lat, lng: lon }); m.setZoom(z); } };
         cleanup = () => g.event.removeListener(l);
       }).catch(() => { if (!cancelled) setEngine('osm'); });
@@ -65,9 +65,18 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
         subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
         attribution: '&copy; Google Maps'
       }).addTo(m);
-      m.on('moveend', () => { const c = m.getCenter(); resolve(c.lat, c.lng); });
+
+      let isUserAction = false;
+      m.on('dragstart', () => { isUserAction = true; });
+      m.on('zoomstart', () => { isUserAction = true; });
+      m.on('moveend', () => {
+        if (isUserAction) {
+          isUserAction = false;
+          const c = m.getCenter();
+          resolve(c.lat, c.lng);
+        }
+      });
       api.current = { center: () => ({ lat: m.getCenter().lat, lon: m.getCenter().lng }), flyTo: (lat, lon, z = 17) => m.flyTo([lat, lon], z, { duration: 0.8 }) };
-      resolve(start.lat, start.lon);
       setTimeout(() => { if (!cancelled) m.invalidateSize(); }, 60);
       cleanup = () => m.remove();
     }
@@ -92,13 +101,20 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
     try {
       let d = await lookupPostcode(t);
       if (!d) { const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(t)}/autocomplete?limit=1`); const j = await r.json(); if (j.result?.[0]) d = await lookupPostcode(j.result[0]); }
-      if (d) flyTo(d.latitude, d.longitude, 17); else setBusy(false);
+      if (d) {
+        flyTo(d.latitude, d.longitude, 17);
+        resolve(d.latitude, d.longitude);
+      } else setBusy(false);
     } catch { setBusy(false); }
   };
   const locate = () => {
     if (!navigator.geolocation) return;
     setLoc(true);
-    navigator.geolocation.getCurrentPosition(({ coords }) => { setLoc(false); flyTo(coords.latitude, coords.longitude, 18); }, () => setLoc(false), { enableHighAccuracy: true, timeout: 10000 });
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      setLoc(false);
+      flyTo(coords.latitude, coords.longitude, 18);
+      resolve(coords.latitude, coords.longitude);
+    }, () => setLoc(false), { enableHighAccuracy: true, timeout: 10000 });
   };
 
   const addr = place?.line1 || place?.formatted;
