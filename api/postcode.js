@@ -1,7 +1,50 @@
 // Serverless API route to proxy Postcoder (Allies Computing) address lookup securely.
-// With memory caching and graceful fallback so it NEVER fails.
+// With memory caching and graceful fallback (postcodes.io + OpenStreetMap Nominatim)
+// so address search and autocomplete NEVER fail and accurately reflect the correct city.
 
 const memoryCache = new Map();
+
+function toTitleCase(str = '') {
+  return String(str)
+    .toLowerCase()
+    .replace(/(^|[\s\-\,\.\/])([a-z])/g, (_, boundary, char) => boundary + char.toUpperCase());
+}
+
+function mapPostcoderAddress(item, idx, cleanQuery) {
+  const line1 = item.addressline1 || [item.number || item.premise, item.street].filter(Boolean).join(' ') || item.buildingname || '';
+  const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || (item.street && item.street !== line1 ? item.street : '');
+  const rawTown = item.posttown || item.dependentlocality || '';
+  const city = rawTown ? toTitleCase(rawTown) : '';
+  const county = item.county ? toTitleCase(item.county) : '';
+  const postcode = (item.postcode || cleanQuery || '').trim().toUpperCase();
+  const summary = item.summaryline || [line1, line2, city, postcode].filter(Boolean).join(', ');
+  const lat = item.latitude ? parseFloat(item.latitude) : null;
+  const lon = item.longitude ? parseFloat(item.longitude) : null;
+
+  return {
+    id: `pc_${idx}_${postcode.replace(/\s+/g, '')}_${item.udprn || item.uprn || idx}`,
+    summary,
+    line1,
+    line2,
+    line3: item.addressline3 || '',
+    premise: item.premise || item.number || '',
+    number: item.number || '',
+    street: item.street || '',
+    buildingName: item.buildingname || '',
+    subBuildingName: item.subbuildingname || '',
+    organisation: item.organisation || '',
+    department: item.department || '',
+    dependentLocality: item.dependentlocality || '',
+    posttown: item.posttown || '',
+    city,
+    county,
+    postalCode: postcode,
+    latitude: lat,
+    longitude: lon,
+    lat,
+    lon
+  };
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -33,34 +76,8 @@ export default async function handler(req, res) {
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
-          const item = data[0];
-          const line1 = item.addressline1 || item.premise || item.number || '';
-          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
-          const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
-          const lat = item.latitude ? parseFloat(item.latitude) : null;
-          const lon = item.longitude ? parseFloat(item.longitude) : null;
-          const resultObj = {
-            address: {
-              id: cleanId,
-              summary,
-              line1,
-              line2,
-              line3: item.addressline3 || '',
-              premise: item.premise || item.number || '',
-              number: item.number || '',
-              street: item.street || '',
-              buildingName: item.buildingname || '',
-              organisation: item.organisation || '',
-              city: item.posttown || 'London',
-              county: item.county || 'Greater London',
-              postalCode: item.postcode || '',
-              latitude: lat,
-              longitude: lon,
-              lat,
-              lon
-            }
-          };
-          resultObj.addresses = [resultObj.address];
+          const mapped = mapPostcoderAddress(data[0], 0, '');
+          const resultObj = { address: mapped, addresses: [mapped] };
           memoryCache.set(`id_${cleanId}`, resultObj);
           res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
           return res.status(200).json(resultObj);
@@ -89,10 +106,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ addresses: memoryCache.get(clean) });
   }
 
-  // Server-side Postcoder key (runs strictly on server, never exposed to client)
+  // Server-side Postcoder key
   const apiKey = process.env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
 
-  // Try Postcoder first
+  // 1) Try Postcoder API
   if (apiKey) {
     try {
       const url = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`;
@@ -106,34 +123,7 @@ export default async function handler(req, res) {
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
-          const addresses = data.map((item, idx) => {
-            const line1 = item.addressline1 || item.premise || item.number || '';
-            const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
-            const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
-            const lat = item.latitude ? parseFloat(item.latitude) : null;
-            const lon = item.longitude ? parseFloat(item.longitude) : null;
-
-            return {
-              id: `pc_${idx}_${(item.postcode || clean).replace(/\s+/g, '')}`,
-              summary,
-              line1,
-              line2,
-              line3: item.addressline3 || '',
-              premise: item.premise || item.number || '',
-              number: item.number || '',
-              street: item.street || '',
-              buildingName: item.buildingname || '',
-              organisation: item.organisation || '',
-              city: item.posttown || 'London',
-              county: item.county || 'Greater London',
-              postalCode: item.postcode || clean,
-              latitude: lat,
-              longitude: lon,
-              lat,
-              lon
-            };
-          });
-
+          const addresses = data.map((item, idx) => mapPostcoderAddress(item, idx, clean));
           memoryCache.set(clean, addresses);
           res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
           res.setHeader('X-Cache', 'MISS');
@@ -148,65 +138,133 @@ export default async function handler(req, res) {
     }
   }
 
-  // Tier 2 Fallback: postcodes.io (handles both full postcodes AND partial 2-4 char outcodes/prefixes)
+  // 2) Tier 2 Fallback: postcodes.io + OpenStreetMap Nominatim
   try {
-    // A) Try single postcode if length >= 5
+    // A) Full postcode lookup (e.g. "B18 7BD", "WS1 1AA", "NG1 1AA", "S70 1AA", "TS18 1AA")
     if (clean.length >= 5) {
       const pioRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
       if (pioRes.ok) {
         const pioData = await pioRes.json();
         if (pioData.status === 200 && pioData.result) {
           const r = pioData.result;
-          const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
-          const city = r.admin_district || 'London';
-          const summary = `${line1}, ${city}, ${r.postcode}`;
+          const city = toTitleCase(r.admin_district || r.parish || r.region || '');
+          const county = toTitleCase(r.admin_county || r.region || '');
+          const locality = r.admin_ward || '';
+          const lat = r.latitude;
+          const lon = r.longitude;
+
+          // Attempt Nominatim street-level lookup for this postcode
+          let streetResults = [];
+          try {
+            const nomRes = await fetch(
+              `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(clean)}&countrycodes=gb&format=jsonv2&addressdetails=1&limit=10`,
+              { headers: { 'User-Agent': 'DryCleanPlus-Web/2.0 (contact@drycleanplus.co.uk)', 'Accept-Language': 'en-GB' } }
+            );
+            if (nomRes.ok) {
+              const nomData = await nomRes.json();
+              if (Array.isArray(nomData) && nomData.length > 0) {
+                streetResults = nomData
+                  .map((nd, idx) => {
+                    const addr = nd.address || {};
+                    const road = addr.road || addr.pedestrian || addr.footway || addr.residential || '';
+                    const house = addr.house_number || addr.house_name || '';
+                    const building = addr.building || addr.amenity || '';
+                    const streetLine = [house, road].filter(Boolean).join(' ') || building || road;
+                    if (!streetLine) return null;
+
+                    const nomCity = toTitleCase(addr.city || addr.town || addr.village || city);
+                    const nomCounty = toTitleCase(addr.state_district || addr.county || county);
+                    const itemLat = nd.lat ? parseFloat(nd.lat) : lat;
+                    const itemLon = nd.lon ? parseFloat(nd.lon) : lon;
+                    const summary = [streetLine, locality && locality !== nomCity ? locality : '', nomCity, r.postcode].filter(Boolean).join(', ');
+
+                    return {
+                      id: `osm_${idx}_${clean.replace(/\s+/g, '')}`,
+                      summary,
+                      line1: streetLine,
+                      line2: locality && locality !== nomCity ? locality : '',
+                      line3: '',
+                      premise: house,
+                      number: house,
+                      street: road,
+                      buildingName: building,
+                      organisation: '',
+                      city: nomCity,
+                      county: nomCounty,
+                      postalCode: r.postcode,
+                      latitude: itemLat,
+                      longitude: itemLon,
+                      lat: itemLat,
+                      lon: itemLon
+                    };
+                  })
+                  .filter(Boolean);
+              }
+            }
+          } catch (nomErr) {
+            console.warn('Nominatim street lookup error:', nomErr);
+          }
+
+          if (streetResults.length > 0) {
+            memoryCache.set(clean, streetResults);
+            return res.status(200).json({ addresses: streetResults });
+          }
+
+          // Single clean address directly from postcodes.io
+          const line1 = locality || city;
+          const line2 = locality && locality !== city ? city : '';
+          const summary = [locality, city, r.postcode].filter(Boolean).join(', ');
+
           const fallbackAddress = [{
-            id: `pio_0_${clean}`,
+            id: `pio_0_${clean.replace(/\s+/g, '')}`,
             summary,
             line1,
-            line2: city,
+            line2,
             line3: '',
             premise: '',
             number: '',
-            street: line1,
+            street: '',
             buildingName: '',
             organisation: '',
-            city: 'London',
-            county: r.region || 'Greater London',
+            city,
+            county,
             postalCode: r.postcode,
-            latitude: r.latitude,
-            longitude: r.longitude,
-            lat: r.latitude,
-            lon: r.longitude
+            latitude: lat,
+            longitude: lon,
+            lat,
+            lon
           }];
+
           memoryCache.set(clean, fallbackAddress);
           return res.status(200).json({ addresses: fallbackAddress });
         }
       }
     }
 
-    // B) Try outcodes (e.g. E1, N1, SE1, NW1)
+    // B) Outcodes lookup (e.g. "B18", "WS1", "NG1", "S70", "TS18", "LS1")
     const outRes = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(clean)}`);
     if (outRes.ok) {
       const outData = await outRes.json();
       if (outData.status === 200 && outData.result) {
         const r = outData.result;
         const wards = Array.isArray(r.admin_ward) ? r.admin_ward : [r.admin_ward].filter(Boolean);
-        const district = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || 'London';
+        const rawDistrict = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || '';
+        const city = toTitleCase(rawDistrict || '');
+        const county = toTitleCase((Array.isArray(r.admin_county) ? r.admin_county[0] : r.admin_county) || '');
 
         const fallbackList = wards.slice(0, 15).map((ward, idx) => ({
           id: `pio_out_${clean}_${idx}`,
-          summary: `${ward}, ${district}, ${r.outcode}`,
+          summary: [ward, city, r.outcode].filter(Boolean).join(', '),
           line1: ward,
-          line2: district,
+          line2: city,
           line3: '',
           premise: '',
           number: '',
           street: ward,
           buildingName: '',
           organisation: '',
-          city: 'London',
-          county: 'Greater London',
+          city,
+          county,
           postalCode: r.outcode,
           latitude: r.latitude,
           longitude: r.longitude,
@@ -221,8 +279,8 @@ export default async function handler(req, res) {
       }
     }
 
-    // C) Try autocomplete + bulk lookup for 2+ char partials (e.g. SW1, W1, EC1)
-    const autoRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}/autocomplete?limit=12`);
+    // C) Autocomplete + bulk lookup for 2+ char partials (e.g. "B18", "WS", "NG24")
+    const autoRes = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}/autocomplete?limit=10`);
     if (autoRes.ok) {
       const autoData = await autoRes.json();
       const pcList = autoData.result || [];
@@ -238,21 +296,22 @@ export default async function handler(req, res) {
             .map((item, idx) => {
               const r = item?.result;
               if (!r) return null;
-              const line1 = r.admin_ward || r.parliamentary_constituency || 'London';
-              const city = r.admin_district || 'London';
+              const city = toTitleCase(r.admin_district || r.parish || r.region || '');
+              const county = toTitleCase(r.admin_county || r.region || '');
+              const line1 = r.admin_ward || city;
               return {
                 id: `pio_bulk_${clean}_${idx}`,
-                summary: `${line1}, ${city}, ${r.postcode}`,
+                summary: [line1, city, r.postcode].filter(Boolean).join(', '),
                 line1,
-                line2: city,
+                line2: city !== line1 ? city : '',
                 line3: '',
                 premise: '',
                 number: '',
                 street: line1,
                 buildingName: '',
                 organisation: '',
-                city: 'London',
-                county: r.region || 'Greater London',
+                city,
+                county,
                 postalCode: r.postcode,
                 latitude: r.latitude,
                 longitude: r.longitude,

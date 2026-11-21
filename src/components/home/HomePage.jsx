@@ -6,7 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { themeOf } from '../booking/ServicesStep';
 import { visibleReviews } from '../../data/reviews';
 import { faqsData } from '../../data/servicesData';
-import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup, lookupPostcoderAddresses, formatPostcode, isFullPostcode } from '../../utils/postcode';
+import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup, lookupPostcoderAddresses, formatPostcode, isFullPostcode, toTitleCase } from '../../utils/postcode';
 
 const AREAS = [
   'Birmingham', 'Nottingham', 'Sheffield', 'Leeds', 'Wolverhampton', 'Newark-on-Trent',
@@ -67,14 +67,16 @@ function PostcodeCheck() {
         if (isFullPostcode(clean)) {
           const d = await lookupPostcode(clean);
           if (d && isLondon(d)) {
+            const city = toTitleCase(d.admin_district || d.parish || d.region || '');
+            const county = toTitleCase(d.admin_county || d.region || '');
             const fallbackAddr = {
               id: `addr_${clean}`,
-              summary: `${d.admin_district || 'London'}, ${d.postcode}`,
-              line1: d.admin_ward || d.admin_district || 'London',
+              summary: [d.admin_ward, city, d.postcode].filter(Boolean).join(', '),
+              line1: d.admin_ward || city,
               line2: '',
-              city: d.admin_district || 'London',
+              city,
               postalCode: d.postcode,
-              county: 'Greater London'
+              county
             };
             setAddresses([fallbackAddr]);
             setSearched(true);
@@ -144,9 +146,9 @@ function PostcodeCheck() {
       street: addr.street || '',
       buildingName: addr.buildingName || '',
       organisation: addr.organisation || '',
-      city: addr.city || 'London',
-      county: addr.county || 'Greater London',
-      summary: addr.summary || `${addr.line1}, ${addr.city} ${addr.postalCode}`,
+      city: addr.city || '',
+      county: addr.county || '',
+      summary: addr.summary || [addr.line1, addr.line2, [addr.city, addr.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', '),
       lat: addr.lat || addr.latitude || null,
       lon: addr.lon || addr.longitude || null,
       confirmed: true

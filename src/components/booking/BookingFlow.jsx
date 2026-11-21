@@ -21,7 +21,7 @@ const STEPS = [
 const storeKey = (uid) => `dc_addresses_${uid || 'guest'}`;
 const loadAddresses = (user) => {
   try { const s = JSON.parse(localStorage.getItem(storeKey(user?.uid)) || '[]'); if (Array.isArray(s) && s.length) return s; } catch { /* ignore */ }
-  if (user?.address && user?.postcode) return [{ id: 'profile', type: 'home', line1: user.address, line2: '', city: user.city || 'London', postalCode: user.postcode, isDefault: true }];
+  if (user?.address && user?.postcode) return [{ id: 'profile', type: 'home', line1: user.address, line2: '', city: user.city || '', postalCode: user.postcode, isDefault: true }];
   return [];
 };
 const splitName = (n = '') => { const p = n.trim().split(/\s+/); return [p[0] || '', p.slice(1).join(' ')]; };
@@ -44,10 +44,10 @@ export default function BookingFlow() {
         const item = {
           id: `addr_${Date.now()}`,
           type: 'home',
-          summary: bookingPrefill.summary || `${bookingPrefill.line1}, ${bookingPrefill.city || 'London'} ${bookingPrefill.postalCode}`,
+          summary: bookingPrefill.summary || [bookingPrefill.line1, bookingPrefill.line2, [bookingPrefill.city, bookingPrefill.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', '),
           line1: bookingPrefill.line1,
           line2: bookingPrefill.line2 || '',
-          city: bookingPrefill.city || 'London',
+          city: bookingPrefill.city || '',
           postalCode: bookingPrefill.postalCode,
           lat: bookingPrefill.lat,
           lon: bookingPrefill.lon,
@@ -118,7 +118,7 @@ export default function BookingFlow() {
       // Dev-only design preview (?preview) never writes to Firestore
       const isPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('preview');
       const r = isPreview ? { orderId: 'DC26000050' } : await createWebsiteOrder({
-        formData: { fullName: `${contact.firstName} ${contact.lastName}`.trim(), email: contact.email, phone, address: address?.summary || address?.line1 || '', postcode: (address?.postalCode || '').toUpperCase(), city: address?.city || 'London', paymentMethod: pay },
+        formData: { fullName: `${contact.firstName} ${contact.lastName}`.trim(), email: contact.email, phone, address: address?.summary || address?.line1 || '', postcode: (address?.postalCode || '').toUpperCase(), city: address?.city || '', paymentMethod: pay },
         services: picked, serviceRequests: requests, pack,
         pickupDate: DAYS[t.cDate].full, pickupSlot: t.cSlot, deliveryDate: DAYS[t.dDate].full, deliverySlot: t.dSlot,
         preferences: { hypoallergenic: true, woodenHangers: true, gentleSteam: true, contactless: t.cHand === 'door' || t.dHand === 'door', buttonCheck: true },
@@ -132,7 +132,7 @@ export default function BookingFlow() {
             premise: address.premise || '',
             street: address.street || '',
             organisation: address.organisation || '',
-            city: address.city || 'London',
+            city: address.city || '',
             postalCode: address.postalCode,
             isDefault: true,
             buildingName: address.type

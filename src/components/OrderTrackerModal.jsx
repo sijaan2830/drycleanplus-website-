@@ -71,7 +71,7 @@ export default function OrderTrackerModal() {
           orderId: liveDoc.orderId || id.toUpperCase(),
           customerName: `${bd.firstName || ''} ${bd.lastName || ''}`.trim() || 'Valued Customer',
           phone: bd.phone || 'Customer Phone',
-          address: `${addr.line1 || ''}, ${addr.city || ''} ${addr.postalCode || ''}`.trim() || 'London Delivery Address',
+          address: [addr.line1, addr.line2, [addr.city, addr.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') || 'Customer Delivery Address',
           pickupTime: `${bd.collectionDate || ''} (${bd.collectionTime || ''})`,
           deliveryTime: `${bd.deliveryDate || ''} (${bd.deliveryTime || ''})`,
           driverName: liveDoc.driverName || 'Electric Fleet Specialist',

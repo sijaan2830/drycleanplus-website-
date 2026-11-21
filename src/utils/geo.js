@@ -52,7 +52,7 @@ async function streetFromOSM(lat, lon, signal) {
   const road = a.road || a.pedestrian || a.footway || a.residential || '';
   const line1 = [a.house_number, road].filter(Boolean).join(' ') || a.building || a.amenity || '';
   const area = a.suburb || a.neighbourhood || a.quarter || a.city_district || '';
-  return { line1, postcode: a.postcode || '', formatted: [line1, area, a.city || a.town || 'London'].filter(Boolean).join(', ') };
+  return { line1, postcode: a.postcode || '', formatted: [line1, area, a.city || a.town || a.county || ''].filter(Boolean).join(', ') };
 }
 
 async function nearestPostcode(lat, lon, signal) {

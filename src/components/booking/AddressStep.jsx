@@ -25,9 +25,26 @@ const fromMap = (p) => ({
   autoLine1: p.line1 || ''
 });
 
+const fallbackCoords = (pc = '') => {
+  const p = String(pc).toUpperCase().trim();
+  if (p.startsWith('B') || p.startsWith('WS') || p.startsWith('WV') || p.startsWith('DY') || p.startsWith('CV') || p.startsWith('ST') || p.startsWith('TF')) {
+    return { lat: 52.4862, lon: -1.8904 }; // Birmingham / West Midlands Hub
+  }
+  if (p.startsWith('NG') || p.startsWith('LN') || p.startsWith('DN')) {
+    return { lat: 52.9548, lon: -1.1581 }; // Nottingham / Newark Hub
+  }
+  if (p.startsWith('S') || p.startsWith('WF') || p.startsWith('LS') || p.startsWith('HD') || p.startsWith('HX') || p.startsWith('BD')) {
+    return { lat: 53.5526, lon: -1.4797 }; // Barnsley / Yorkshire Hub
+  }
+  if (p.startsWith('TS') || p.startsWith('DL') || p.startsWith('DH') || p.startsWith('SR')) {
+    return { lat: 54.5694, lon: -1.3175 }; // Stockton / Teesside Hub
+  }
+  return { lat: 52.4862, lon: -1.8904 }; // Default to West Midlands operational hub
+};
+
 const TYPES = [['home', 'Home', Home], ['office', 'Office', Briefcase], ['hotel', 'Hotel', Hotel]];
 const typeLabel = (t) => TYPES.find((x) => x[0] === t)?.[1] || 'Home';
-export const fmtAddr = (a) => [a.line1, a.line2, `${a.city || 'London'} ${a.postalCode || ''}`.trim()].filter(Boolean).join(', ');
+export const fmtAddr = (a) => [a.line1, a.line2, [a.city, a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 
 /* Laundryheap-style: find address → confirm on map → add details → saved addresses */
 export default function AddressStep({ addresses, setAddresses, selectedId, setSelectedId, onNext, toast, prefill }) {
@@ -86,7 +103,8 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     type: 'home',
     line1: '',
     line2: '',
-    city: 'London',
+    city: base?.city || '',
+    county: base?.county || '',
     isDefault: !addresses.length,
     ...base
   });
@@ -126,7 +144,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
         setHits([]);
         setQ('');
       } else {
-        openDraft({ postalCode: cleanPc || pc, city: 'London' });
+        openDraft({ postalCode: cleanPc || pc, city: '' });
         setAddrList([]);
         setHits([]);
       }
@@ -154,10 +172,11 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
         const item = {
           id: `addr_${Date.now()}`,
           type: 'home',
-          summary: prefill.summary || `${prefill.line1}, ${prefill.city || 'London'} ${prefill.postalCode}`,
+          summary: prefill.summary || [prefill.line1, prefill.line2, [prefill.city, prefill.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', '),
           line1: prefill.line1,
           line2: prefill.line2 || '',
-          city: prefill.city || 'London',
+          city: prefill.city || '',
+          county: prefill.county || '',
           postalCode: prefill.postalCode,
           lat: prefill.lat,
           lon: prefill.lon,
@@ -197,11 +216,11 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
       number: addr.number || '',
       street: addr.street || '',
       organisation: addr.organisation || '',
-      city: addr.city || 'London',
-      county: addr.county || 'Greater London',
+      city: addr.city || addrPlace?.city || '',
+      county: addr.county || addrPlace?.county || '',
       postalCode: cleanPostcode,
-      lat: addr.lat || addr.latitude || addrPlace?.lat || 51.5074,
-      lon: addr.lon || addr.longitude || addrPlace?.lon || -0.1278,
+      lat: addr.lat ?? (addr.latitude ? parseFloat(addr.latitude) : (addrPlace?.lat ?? null)),
+      lon: addr.lon ?? (addr.longitude ? parseFloat(addr.longitude) : (addrPlace?.lon ?? null)),
       isDefault: true
     };
 
@@ -417,7 +436,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                   <div style={{ fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {addr.summary}
                   </div>
-                  <small>{addr.city || 'London'} {addr.postalCode || addrPostcode}</small>
+                  <small>{[addr.city, addr.postalCode || addrPostcode].filter(Boolean).join(' ')}</small>
                 </div>
               </button>
             ))}
@@ -532,8 +551,8 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                 height={220}
                 zoom={17}
                 center={{
-                  lat: def.lat || (def.latitude ? parseFloat(def.latitude) : 51.5074),
-                  lon: def.lon || (def.longitude ? parseFloat(def.longitude) : -0.1278)
+                  lat: def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat),
+                  lon: def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon)
                 }}
                 onPlace={(p) => {
                   if (p?.lat && p?.lon) {
@@ -580,7 +599,7 @@ function AddrCard({ a, on, onPick, onEdit }) {
       <Radio on={on} />
       <div className="tx">
         <b>Address ({typeLabel(a.type).toLowerCase()})</b>
-        <p style={{ fontWeight: 700, color: '#0F172A', marginTop: '.25rem' }}>{a.summary || `${a.line1}, ${a.city || 'London'} ${a.postalCode}`}</p>
+        <p style={{ fontWeight: 700, color: '#0F172A', marginTop: '.25rem' }}>{a.summary || [a.line1, a.line2, [a.city, a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ')}</p>
         {a.line2 && !a.summary && <div className="det">{a.line2}</div>}
       </div>
       <button className="bk-edit" onClick={(e) => { e.stopPropagation(); onEdit(); }}>Edit</button>
@@ -646,7 +665,8 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
                   premise: selected.premise || '',
                   street: selected.street || '',
                   organisation: selected.organisation || '',
-                  city: selected.city || d.city || 'London',
+                  city: selected.city || d.city || '',
+                  county: selected.county || d.county || '',
                   postalCode: selected.postalCode || d.postalCode
                 }));
               }

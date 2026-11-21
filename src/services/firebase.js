@@ -343,7 +343,7 @@ export async function createWebsiteOrder({
   const addressObj = extra.address || {
     line1: formData.address || '',
     line2: '',
-    city: formData.city || 'London',
+    city: formData.city || '',
     postalCode: formData.postcode || '',
     isDefault: true
   };
@@ -661,4 +661,93 @@ export async function approveOrderChanges(docId) {
  * ------------------------------------------------------------------------- */
 export function subscribeToWebsiteSettings(callback) {
   return onSnapshot(doc(db, 'settings', 'website'), (snap) => callback(snap.exists() ? snap.data() : {}), () => callback({}));
+}
+
+/**
+ * Realtime subscription to collection & delivery time slots set in Admin Panel.
+ * Listens to collection_slots and delivery_slots and their subcollections.
+ */
+export function subscribeToTimeSlots(callback) {
+  const daysList = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const state = {
+    collection: { days: {}, slotsByDay: {} },
+    delivery: { days: {}, slotsByDay: {} }
+  };
+
+  const unsubs = [];
+
+  const emit = () => {
+    callback({
+      collection: { ...state.collection },
+      delivery: { ...state.delivery }
+    });
+  };
+
+  const setupKind = (kind, targetKey) => {
+    try {
+      const daysRef = collection(db, kind);
+      const unsubDays = onSnapshot(daysRef, (snapshot) => {
+        snapshot.docs.forEach((d) => {
+          const dayId = d.id.toLowerCase();
+          const data = d.data();
+          state[targetKey].days[dayId] = {
+            id: dayId,
+            name: data.day_name || dayId,
+            isOpen: data.isOpen !== false,
+            order: data.order ?? daysList.indexOf(dayId) + 1
+          };
+        });
+        emit();
+      }, (err) => console.warn(`Error subscribing to ${kind} days:`, err));
+      unsubs.push(unsubDays);
+
+      daysList.forEach((dayId) => {
+        try {
+          const slotsRef = collection(db, kind, dayId, 'slots');
+          const unsubSlots = onSnapshot(slotsRef, (snapshot) => {
+            const slots = snapshot.docs.map((sd) => {
+              const data = sd.data();
+              const start = data.start || data.startTime || '';
+              const end = data.end || data.endTime || '';
+              const rawMax = data.max ?? data.maxBookings;
+              const max = rawMax != null ? Number(rawMax) : 15;
+              const rawCurrent = data.current ?? data.currentBookings ?? 0;
+              const current = Number(rawCurrent);
+              const isActive = data.isActive !== false;
+              const isOpen = data.isOpen !== false;
+              const isAvailable = isActive && isOpen && (max <= 0 || (max - current) > 0);
+              return {
+                id: sd.id,
+                start,
+                end,
+                timeRange: `${start} - ${end}`,
+                max,
+                current,
+                isActive,
+                isOpen,
+                isAvailable
+              };
+            });
+            slots.sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+            state[targetKey].slotsByDay[dayId] = slots;
+            emit();
+          }, (err) => console.warn(`Error subscribing to ${kind}/${dayId}/slots:`, err));
+          unsubs.push(unsubSlots);
+        } catch (e) {
+          console.warn(`Could not listen to ${kind}/${dayId}/slots:`, e);
+        }
+      });
+    } catch (e) {
+      console.warn(`Could not listen to ${kind}:`, e);
+    }
+  };
+
+  setupKind('collection_slots', 'collection');
+  setupKind('delivery_slots', 'delivery');
+
+  return () => {
+    unsubs.forEach((u) => {
+      try { u(); } catch {}
+    });
+  };
 }

@@ -13,7 +13,8 @@ import {
   subscribeToPrepaidPacks,
   subscribeToOffers,
   subscribeToServices,
-  subscribeToUserPrepaidPacks
+  subscribeToUserPrepaidPacks,
+  subscribeToTimeSlots
 } from '../services/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { subscribeToWebsiteSettings } from '../services/firebase';
@@ -276,6 +277,19 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     if (PREVIEW) return undefined;
     const unsub = subscribeToWebsiteSettings((saved) => setSite(mergeSite(saved)));
+    return () => { if (typeof unsub === 'function') unsub(); };
+  }, []);
+
+  // Realtime Time Slots from Admin Panel (collection_slots & delivery_slots)
+  const [timeSlotsData, setTimeSlotsData] = useState({
+    collection: { days: {}, slotsByDay: {} },
+    delivery: { days: {}, slotsByDay: {} }
+  });
+  useEffect(() => {
+    if (PREVIEW) return undefined;
+    const unsub = subscribeToTimeSlots((slots) => {
+      if (slots) setTimeSlotsData(slots);
+    });
     return () => { if (typeof unsub === 'function') unsub(); };
   }, []);
 
@@ -635,6 +649,7 @@ export const CartProvider = ({ children }) => {
       offers,
       servicesList,
       userPacks,
+      timeSlotsData,
       isDataLoading,
       isAuthChecking,
       loginUser,

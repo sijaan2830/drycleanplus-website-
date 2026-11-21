@@ -1,13 +1,11 @@
-// UK postcode input helpers.
+// UK postcode input helpers & accurate multi-tier address geocoder.
 //
-// A UK postcode is an "outward" code (2–4 chars, e.g. SW1A, E1, EC1A) followed by
-// an "inward" code that is always 3 chars: one digit + two letters (e.g. 1AA, 6AN).
+// A UK postcode is an "outward" code (2–4 chars, e.g. WS1, B18, NG1, S70, TS18) followed by
+// an "inward" code that is always 3 chars: one digit + two letters (e.g. 7BD, 1AA).
 // While the user types we:
 //   • capitalise everything and drop anything that isn't a letter, digit or space
 //   • collapse repeated spaces
 //   • insert the space automatically once the letters form a complete postcode
-//     ("sw1a1aa" → "SW1A 1AA", "e16an" → "E1 6AN")
-// Part-typed postcodes are left as typed, so the space never jumps around mid-typing.
 
 const FULL = /^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/;
 
@@ -18,6 +16,12 @@ export function formatPostcode(raw = '') {
 }
 
 export const isFullPostcode = (v = '') => FULL.test(formatPostcode(v).replace(/ /g, ''));
+
+export function toTitleCase(str = '') {
+  return String(str)
+    .toLowerCase()
+    .replace(/(^|[\s\-\,\.\/])([a-z])/g, (_, boundary, char) => boundary + char.toUpperCase());
+}
 
 // onChange handler body: formats the field in place and keeps the caret after the
 // same number of letters/digits, so editing mid-text never jumps to the end.
@@ -38,36 +42,40 @@ export function postcodeInput(e) {
   return next;
 }
 
-// Kept for older call sites: capitalise only.
 export function upperInput(e) { return postcodeInput(e); }
 
-// Spread onto postcode <input>s: capital-letter keyboard on phones, no autocorrect,
-// and a max of 8 characters ("SW1A 1AA").
 export const postcodeInputProps = { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false, maxLength: 8 };
 
-// ---------- live lookup (postcodes.io — free, no API key, no hardcoded data) ----------
+// ---------- live lookup (postcodes.io — free, no API key, reliable UK geocoding) ----------
 export async function lookupPostcode(pc) {
-  const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(String(pc).trim())}`);
-  const j = await r.json();
-  return j.status === 200 ? j.result : null;
+  if (!pc) return null;
+  const clean = String(pc).trim().replace(/\s+/g, '').toUpperCase();
+  try {
+    const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`);
+    const j = await r.json();
+    return j.status === 200 ? j.result : null;
+  } catch {
+    return null;
+  }
 }
 
 let proxyFailed = false;
 
-// Postcoder address lookup: tries serverless proxy first, with direct Postcoder fallback if host is static (e.g. Render/Netlify)
+// Postcoder address lookup: tries serverless proxy first, with direct Postcoder & Nominatim fallback
 export async function lookupPostcoderAddresses(pc) {
   if (!pc) return [];
   const clean = String(pc).trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
   if (!clean) return [];
 
-  // If on static production host (Render/Netlify) or proxy previously failed, skip directly to live Postcoder
-  const isStaticHost = typeof window !== 'undefined' && (
-    window.location.hostname.includes('render.com') ||
-    window.location.hostname === 'drycleanplus.co.uk'
+  const isStaticOrServer = typeof window === 'undefined' || (
+    typeof window !== 'undefined' && (
+      window.location.hostname.includes('render.com') ||
+      window.location.hostname === 'drycleanplus.co.uk'
+    )
   );
 
-  // 1) Try server proxy first if not static host
-  if (!proxyFailed && !isStaticHost) {
+  // 1) Try server proxy first if on client with serverless support
+  if (!proxyFailed && !isStaticOrServer) {
     try {
       const r = await fetch(`/api/postcode?postcode=${encodeURIComponent(clean)}`);
       if (r.ok) {
@@ -84,7 +92,7 @@ export async function lookupPostcoderAddresses(pc) {
     }
   }
 
-  // 2) Direct Postcoder fallback (ensures live mobile production on Render / static hosts works 100%)
+  // 2) Direct Postcoder call (fallback on static hosts or client side)
   const apiKey = 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
   try {
     const directUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`;
@@ -93,14 +101,18 @@ export async function lookupPostcoderAddresses(pc) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
         return data.map((item, idx) => {
-          const line1 = item.addressline1 || item.premise || item.number || '';
-          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || item.street || '';
-          const summary = item.summaryline || [line1, line2, item.posttown, item.postcode].filter(Boolean).join(', ');
+          const line1 = item.addressline1 || [item.number || item.premise, item.street].filter(Boolean).join(' ') || item.buildingname || '';
+          const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || (item.street && item.street !== line1 ? item.street : '');
+          const rawTown = item.posttown || item.dependentlocality || '';
+          const city = rawTown ? toTitleCase(rawTown) : '';
+          const county = item.county ? toTitleCase(item.county) : '';
+          const postcode = (item.postcode || clean).trim().toUpperCase();
+          const summary = item.summaryline || [line1, line2, city, postcode].filter(Boolean).join(', ');
           const lat = item.latitude ? parseFloat(item.latitude) : null;
           const lon = item.longitude ? parseFloat(item.longitude) : null;
 
           return {
-            id: `pc_${idx}_${(item.postcode || clean).replace(/\s+/g, '')}`,
+            id: `pc_${idx}_${postcode.replace(/\s+/g, '')}_${item.udprn || item.uprn || idx}`,
             summary,
             line1,
             line2,
@@ -109,10 +121,14 @@ export async function lookupPostcoderAddresses(pc) {
             number: item.number || '',
             street: item.street || '',
             buildingName: item.buildingname || '',
+            subBuildingName: item.subbuildingname || '',
             organisation: item.organisation || '',
-            city: item.posttown || 'London',
-            county: item.county || 'Greater London',
-            postalCode: item.postcode || clean,
+            department: item.department || '',
+            dependentLocality: item.dependentlocality || '',
+            posttown: item.posttown || '',
+            city,
+            county,
+            postalCode: postcode,
             latitude: lat,
             longitude: lon,
             lat,
@@ -125,46 +141,128 @@ export async function lookupPostcoderAddresses(pc) {
     console.warn('Direct Postcoder lookup failed:', err);
   }
 
-  // 3) Multi-tier fallback: postcodes.io for outcodes or single postcode
+  // 3) Multi-tier fallback: postcodes.io + OpenStreetMap Nominatim
   try {
     if (clean.length >= 5) {
       const pio = await lookupPostcode(clean);
       if (pio) {
+        const city = toTitleCase(pio.admin_district || pio.parish || pio.region || '');
+        const county = toTitleCase(pio.admin_county || pio.region || '');
+        const locality = pio.admin_ward || '';
+        const lat = pio.latitude;
+        const lon = pio.longitude;
+
+        // Try OpenStreetMap Nominatim for street/building level results
+        let streetResults = [];
+        try {
+          const nomRes = await fetch(
+            `https://nominatim.openstreetmap.org/search?postalcode=${encodeURIComponent(clean)}&countrycodes=gb&format=jsonv2&addressdetails=1&limit=10`,
+            { headers: { 'Accept-Language': 'en-GB' } }
+          );
+          if (nomRes.ok) {
+            const nomData = await nomRes.json();
+            if (Array.isArray(nomData) && nomData.length > 0) {
+              streetResults = nomData
+                .map((nd, idx) => {
+                  const addr = nd.address || {};
+                  const road = addr.road || addr.pedestrian || addr.footway || addr.residential || '';
+                  const house = addr.house_number || addr.house_name || '';
+                  const building = addr.building || addr.amenity || '';
+                  const streetLine = [house, road].filter(Boolean).join(' ') || building || road;
+                  if (!streetLine) return null;
+
+                  const nomCity = toTitleCase(addr.city || addr.town || addr.village || city);
+                  const nomCounty = toTitleCase(addr.state_district || addr.county || county);
+                  const itemLat = nd.lat ? parseFloat(nd.lat) : lat;
+                  const itemLon = nd.lon ? parseFloat(nd.lon) : lon;
+                  const summary = [streetLine, locality && locality !== nomCity ? locality : '', nomCity, pio.postcode].filter(Boolean).join(', ');
+
+                  return {
+                    id: `osm_${idx}_${clean.replace(/\s+/g, '')}`,
+                    summary,
+                    line1: streetLine,
+                    line2: locality && locality !== nomCity ? locality : '',
+                    line3: '',
+                    premise: house,
+                    number: house,
+                    street: road,
+                    buildingName: building,
+                    organisation: '',
+                    city: nomCity,
+                    county: nomCounty,
+                    postalCode: pio.postcode,
+                    latitude: itemLat,
+                    longitude: itemLon,
+                    lat: itemLat,
+                    lon: itemLon
+                  };
+                })
+                .filter(Boolean);
+            }
+          }
+        } catch {
+          // Ignore Nominatim errors, proceed with postcodes.io
+        }
+
+        if (streetResults.length > 0) {
+          return streetResults;
+        }
+
+        const line1 = locality || city;
+        const line2 = locality && locality !== city ? city : '';
+        const summary = [locality, city, pio.postcode].filter(Boolean).join(', ');
+
         return [{
-          id: `pio_0_${clean}`,
-          summary: `${pio.admin_ward || 'London'}, ${pio.admin_district || 'London'}, ${pio.postcode}`,
-          line1: pio.admin_ward || pio.admin_district || 'London',
-          line2: pio.admin_district || 'London',
-          city: 'London',
-          county: pio.region || 'Greater London',
+          id: `pio_0_${clean.replace(/\s+/g, '')}`,
+          summary,
+          line1,
+          line2,
+          line3: '',
+          premise: '',
+          number: '',
+          street: '',
+          buildingName: '',
+          organisation: '',
+          city,
+          county,
           postalCode: pio.postcode,
-          lat: pio.latitude,
-          lon: pio.longitude,
-          latitude: pio.latitude,
-          longitude: pio.longitude
+          latitude: lat,
+          longitude: lon,
+          lat,
+          lon
         }];
       }
     }
 
+    // Outcodes lookup (e.g. "B18", "WS1", "NG1", "S70", "TS18", "LS1")
     const outRes = await fetch(`https://api.postcodes.io/outcodes/${encodeURIComponent(clean)}`);
     if (outRes.ok) {
       const outData = await outRes.json();
       if (outData.status === 200 && outData.result) {
         const r = outData.result;
         const wards = Array.isArray(r.admin_ward) ? r.admin_ward : [r.admin_ward].filter(Boolean);
-        const district = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || 'London';
+        const rawDistrict = (Array.isArray(r.admin_district) ? r.admin_district[0] : r.admin_district) || '';
+        const city = toTitleCase(rawDistrict);
+        const county = toTitleCase((Array.isArray(r.admin_county) ? r.admin_county[0] : r.admin_county) || '');
+
         return wards.slice(0, 15).map((ward, idx) => ({
           id: `pio_out_${clean}_${idx}`,
-          summary: `${ward}, ${district}, ${r.outcode}`,
+          summary: [ward, city, r.outcode].filter(Boolean).join(', '),
           line1: ward,
-          line2: district,
-          city: 'London',
-          county: 'Greater London',
+          line2: city,
+          line3: '',
+          premise: '',
+          number: '',
+          street: ward,
+          buildingName: '',
+          organisation: '',
+          city,
+          county,
           postalCode: r.outcode,
-          lat: r.latitude,
-          lon: r.longitude,
           latitude: r.latitude,
-          longitude: r.longitude
+          longitude: r.longitude,
+          lat: r.latitude,
+          lon: r.longitude
         }));
       }
     }
@@ -184,19 +282,21 @@ export const COVERED_POSTCODE_PREFIXES = [
   // 3. Barnsley / South & West Yorkshire (S, WF, LS, HD, HX, BD)
   'S', 'WF', 'LS', 'HD', 'HX', 'BD',
   // 4. Stockton-on-Tees / Teesside & County Durham (TS, DL, DH, SR)
-  'TS', 'DL', 'DH', 'SR'
+  'TS', 'DL', 'DH', 'SR',
+  // 5. Greater London (SW, W, EC, WC, E, N, NW, SE, TW, UB, HA, EN, IG, RM, DA, BR, CR, SM, KT)
+  'SW', 'W', 'EC', 'WC', 'E', 'N', 'NW', 'SE', 'TW', 'UB', 'HA', 'EN', 'IG', 'RM', 'DA', 'BR', 'CR', 'SM', 'KT'
 ];
 
 export const COVERED_HUBS = [
   {
     name: 'Walsall & West Midlands',
     hub: 'Walsall',
-    cities: 'Birmingham, Wolverhampton, Dudley, West Bromwich, Solihull, Sutton Coldfield, Cannock, Lichfield, Coventry, Tamworth'
+    cities: 'Birmingham, Wolverhampton, Dudley, West Bromwich, Solihull, Sutton Coldfield, Cannock, Lichfield, Coventry, Tamworth, Stafford, Kidderminster, Redditch, Telford, Stourbridge, Halesowen'
   },
   {
     name: 'Newark-on-Trent & Nottinghamshire',
     hub: 'Newark-on-Trent',
-    cities: 'Nottingham, Lincoln, Grantham, Mansfield, West Bridgford, Arnold, Southwell, Hucknall, Worksop, Retford'
+    cities: 'Nottingham, Lincoln, Grantham, Mansfield, West Bridgford, Arnold, Southwell, Hucknall, Worksop, Retford, Bingham, Sleaford, Sutton-in-Ashfield'
   },
   {
     name: 'Barnsley & South Yorkshire',
@@ -206,7 +306,7 @@ export const COVERED_HUBS = [
   {
     name: 'Stockton-on-Tees & Teesside',
     hub: 'Stockton-on-Tees',
-    cities: 'Middlesbrough, Stockton, Darlington, Hartlepool, Durham, Billingham, Thornaby, Yarm, Redcar, Newton Aycliffe'
+    cities: 'Middlesbrough, Stockton-on-Tees, Darlington, Hartlepool, Durham, Billingham, Thornaby-on-Tees, Yarm, Redcar, Newton Aycliffe, Bishop Auckland, Northallerton, Guisborough'
   }
 ];
 
@@ -215,7 +315,7 @@ export function isCoveredArea(d) {
   const pc = (typeof d === 'string' ? d : (d.postcode || d.postalCode || '')).trim().toUpperCase();
   if (!pc) return true; // allow by default if not yet parsed
 
-  // Extract outward letters: e.g. "NG1 1AA" -> "NG", "B1 1AA" -> "B", "S70" -> "S"
+  // Extract outward letters: e.g. "NG1 1AA" -> "NG", "B18 7BD" -> "B", "S70" -> "S", "WS1" -> "WS"
   const match = pc.match(/^([A-Z]{1,2})\d/);
   if (!match) return true;
   const prefix = match[1];
@@ -230,6 +330,8 @@ export const placeFromLookup = (d) => ({
   postalCode: d.postcode,
   lat: d.latitude,
   lon: d.longitude,
+  city: toTitleCase(d.admin_district || d.parish || d.region || ''),
+  county: toTitleCase(d.admin_county || d.region || ''),
   area: [d.admin_ward, d.admin_district].filter(Boolean).join(', '),
 });
 
