@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, X, Navigation, MapPin, Home, Briefcase, Hotel, Plus, Check, LocateFixed, AlertCircle, Building2, ExternalLink } from 'lucide-react';
+import { Search, X, Navigation, MapPin, Home, Briefcase, Hotel, Plus, Check, LocateFixed, AlertCircle, Building2 } from 'lucide-react';
 import { Sheet, Radio, NextBar } from './ui';
 import MapPicker from './MapPicker';
 import {
@@ -583,58 +583,36 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                 <MapPin size={18} color="#1C61E4" />
                 <span>Exact address location on map</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    def.lat && def.lon
-                      ? `${def.lat},${def.lon}`
-                      : `${def.line1 || ''}, ${def.city || ''} ${def.postalCode || ''}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bk-link"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: '0.82rem',
-                    padding: '0.2rem 0.5rem',
-                    fontWeight: 700,
-                    color: '#1C61E4',
-                    textDecoration: 'none'
-                  }}
-                  title="Open location directly in Google Maps"
-                >
-                  <ExternalLink size={13} /> View on Google Maps
-                </a>
-                <button
-                  type="button"
-                  className="bk-link"
-                  style={{ fontSize: '0.82rem', padding: '0.2rem 0.5rem', fontWeight: 700 }}
-                  onClick={() => setDraft({ ...def })}
-                >
-                  Adjust entrance
-                </button>
-              </div>
+              <button
+                type="button"
+                className="bk-link"
+                style={{ fontSize: '0.82rem', padding: '0.2rem 0.5rem', fontWeight: 700 }}
+                onClick={() => setDraft({ ...def })}
+              >
+                Adjust entrance
+              </button>
             </div>
 
             <div style={{ position: 'relative', height: '240px', width: '100%', background: '#F1F5F9' }}>
-              {(() => {
-                const lat = def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat);
-                const lon = def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon);
-                return (
-                  <iframe
-                    title="Google Map Live Location"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0, display: 'block' }}
-                    loading="lazy"
-                    allowFullScreen
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={`https://maps.google.com/maps?q=${lat},${lon}&t=&z=17&ie=UTF8&iwloc=&output=embed`}
-                  />
-                );
-              })()}
+              <MapPicker
+                compact
+                height={240}
+                zoom={17}
+                center={{
+                  lat: def.lat || (def.latitude ? parseFloat(def.latitude) : fallbackCoords(def.postalCode).lat),
+                  lon: def.lon || (def.longitude ? parseFloat(def.longitude) : fallbackCoords(def.postalCode).lon)
+                }}
+                onPlace={(p) => {
+                  if (p?.lat && p?.lon) {
+                    const updated = addresses.map((addr) =>
+                      addr.id === def.id
+                        ? { ...addr, lat: p.lat, lon: p.lon }
+                        : addr
+                    );
+                    setAddresses(updated);
+                  }
+                }}
+              />
             </div>
 
             <div style={{ padding: '0.65rem 1rem', background: '#F0FDF4', borderTop: '1px solid #DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: '#065F46' }}>

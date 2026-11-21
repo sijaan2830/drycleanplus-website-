@@ -51,8 +51,20 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
         cleanup = () => g.event.removeListener(l);
       }).catch(() => { if (!cancelled) setEngine('osm'); });
     } else {
-      const m = L.map(box.current, { center: [start.lat, start.lon], zoom, zoomControl: !compact, attributionControl: true });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap contributors' }).addTo(m);
+      const m = L.map(box.current, {
+        center: [start.lat, start.lon],
+        zoom,
+        zoomControl: !compact,
+        attributionControl: false,
+        dragging: true,
+        tap: false,
+        touchZoom: true
+      });
+      L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+        attribution: '&copy; Google Maps'
+      }).addTo(m);
       m.on('moveend', () => { const c = m.getCenter(); resolve(c.lat, c.lng); });
       api.current = { center: () => ({ lat: m.getCenter().lat, lon: m.getCenter().lng }), flyTo: (lat, lon, z = 17) => m.flyTo([lat, lon], z, { duration: 0.8 }) };
       resolve(start.lat, start.lon);
@@ -91,16 +103,18 @@ export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, o
 
   const addr = place?.line1 || place?.formatted;
   return (
-    <div className="mp" style={{ height }}>
+    <div className={`mp ${compact ? 'mp-compact' : ''}`} style={{ height }}>
       <div ref={box} className="mp-canvas" />
-      <div className="mp-pin"><MapPin size={46} strokeWidth={2.2} fill="#073B1B" color="#fff" /><i /></div>
+      <div className="mp-pin"><MapPin size={42} strokeWidth={2} fill="#EA4335" color="#B31412" /><i /></div>
       {!compact && <form className="mp-search" onSubmit={search}><Search size={17} /><input {...postcodeInputProps} value={q} onChange={(e) => setQ(postcodeInput(e))} placeholder="Search postcode, e.g. NG24 1AA, WS1 1AA, S70 1AA" /><button type="submit" className="mp-go">Go</button></form>}
-      <button type="button" className="mp-loc" onClick={locate} aria-label="Use my current location">{loc ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />}</button>
-      <div className={`mp-chip ${place && !place.postcode ? 'bad' : ''} ${place?.postcode && !isLondon(place) ? 'out' : ''}`}>
-        {busy ? <><Loader2 size={15} className="spin" /> Finding address…</>
-          : place?.postcode ? <><b>{place.postcode}</b><span>{addr || [place.admin_ward, place.admin_district].filter(Boolean).join(', ')}{isLondon(place) ? '' : ' · outside our service area'}</span></>
-          : <span>Drag the map to drop the pin on your building</span>}
-      </div>
+      {!compact && <button type="button" className="mp-loc" onClick={locate} aria-label="Use my current location">{loc ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />}</button>}
+      {!compact && (
+        <div className={`mp-chip ${place && !place.postcode ? 'bad' : ''} ${place?.postcode && !isLondon(place) ? 'out' : ''}`}>
+          {busy ? <><Loader2 size={15} className="spin" /> Finding address…</>
+            : place?.postcode ? <><b>{place.postcode}</b><span>{addr || [place.admin_ward, place.admin_district].filter(Boolean).join(', ')}{isLondon(place) ? '' : ' · outside our service area'}</span></>
+            : <span>Drag the map to drop the pin on your building</span>}
+        </div>
+      )}
     </div>
   );
 }
