@@ -137,9 +137,9 @@
 .hm-hero-art img{position:relative;align-self:flex-end;width:100%;max-width:520px;height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
 
 /* ---------- areas marquee ---------- */
-.hm-areas{position:relative;z-index:10;display:flex;align-items:center;gap:1.5rem;background:#fff;border-bottom:1px solid var(--line);padding:1.3rem 0 1.3rem 1.5rem;overflow:hidden}
+.hm-areas{position:relative;z-index:10;display:flex;align-items:center;gap:1.5rem;background:#fff;border-bottom:1px solid var(--line);padding:1.3rem 0 1.3rem 1.5rem;overflow:hidden;max-width:100vw;box-sizing:border-box}
 .hm-areas-lbl{display:inline-flex;align-items:center;gap:.4rem;flex:none;font:800 .78rem 'Plus Jakarta Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--em2)}
-.hm-marquee{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hm-marquee{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .hm-marquee>div{display:flex;width:max-content;animation:hmscroll 45s linear infinite}
 .hm-marquee span{font:700 1.25rem 'Outfit',sans-serif;color:#94a3b8;padding:0 1.6rem;white-space:nowrap;position:relative}
 .hm-marquee span:after{content:"•";position:absolute;right:-.2rem;color:#CBD5E1}
@@ -302,9 +302,13 @@
   .hm-pc-dropdown-item .title{font-size:.9rem}
   .hm-pc-dropdown-item .sub{font-size:.76rem}
 
-  .hm-areas{padding:1rem 0 1rem 1.1rem;gap:1rem}
-  .hm-areas-lbl{font-size:.68rem}
-  .hm-marquee span{font-size:1.05rem;padding:0 1.1rem}
+  .hm-areas{padding:.8rem 0 .8rem .9rem;gap:.75rem;max-width:100vw;box-sizing:border-box}
+  .hm-areas-lbl{font-size:.68rem;letter-spacing:.05em;gap:.3rem;padding:.32rem .55rem;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:99px;white-space:nowrap}
+  .hm-areas-lbl svg{width:13px;height:13px}
+  .hm-marquee{mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .hm-marquee>div{animation-duration:32s}
+  .hm-marquee span{font-size:.98rem;padding:0 .85rem}
+  .hm-marquee span:after{right:-.1rem}
   .hm-xl{font-size:2.5rem}
   .hm-lg{font-size:1.85rem}
   .hm-how-g{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'map' 'list';row-gap:1.6rem}

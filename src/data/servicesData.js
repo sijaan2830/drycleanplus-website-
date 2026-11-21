@@ -242,12 +242,10 @@ export const testimonials = [
 ];
 
 export const coverageAreas = [
-  { city: "Central London", postcodes: "EC1, EC2, EC3, EC4, WC1, WC2, W1, SW1", turnaround: "24h Standard & 6h Express", status: "Active" },
-  { city: "North & West London", postcodes: "NW1, NW3, NW8, W2, W8, W11, W14", turnaround: "24h Standard", status: "Active" },
-  { city: "South & East London", postcodes: "SE1, SE11, SE16, E1, E14, SW3, SW7", turnaround: "24h Standard", status: "Active" },
-  { city: "Greater Manchester", postcodes: "M1, M2, M3, M4, M15, M50", turnaround: "24h Standard", status: "Active" },
-  { city: "Birmingham Metro", postcodes: "B1, B2, B3, B4, B5, B15", turnaround: "24h Standard", status: "Active" },
-  { city: "Edinburgh & Glasgow", postcodes: "EH1, EH2, EH3, G1, G2, G3", turnaround: "24h Standard", status: "Active" }
+  { city: "Walsall & West Midlands", postcodes: "WS, B, WV, DY, CV, ST, TF (Birmingham, Wolverhampton, Walsall, Dudley, Solihull, Sutton Coldfield)", turnaround: "24h Standard", status: "Active" },
+  { city: "Newark-on-Trent & Nottinghamshire", postcodes: "NG, LN, DN (Nottingham, Newark, Lincoln, Grantham, Mansfield, West Bridgford)", turnaround: "24h Standard", status: "Active" },
+  { city: "Barnsley & South Yorkshire", postcodes: "S, WF, LS, HD, HX, BD (Sheffield, Leeds, Wakefield, Barnsley, Doncaster, Rotherham)", turnaround: "24h Standard", status: "Active" },
+  { city: "Stockton-on-Tees & Teesside", postcodes: "TS, DL, DH, SR (Middlesbrough, Stockton, Darlington, Hartlepool, Durham)", turnaround: "24h Standard", status: "Active" }
 ];
 
 export const b2bIndustries = [

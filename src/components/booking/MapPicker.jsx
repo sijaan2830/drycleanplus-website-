@@ -7,7 +7,8 @@ import { loadGoogleMaps, googleUsable, reverseAddress } from '../../utils/geo';
 
 export { isLondon, lookupPostcode };
 
-export const LONDON = { lat: 51.5074, lon: -0.1278 };
+export const MIDLANDS = { lat: 52.9548, lon: -1.1581 };
+export const LONDON = MIDLANDS; // Centered on Midlands hub, keeping alias for existing callers
 
 /**
  * Live map picker. The pin stays in the centre; drag the map to move it.
@@ -15,7 +16,7 @@ export const LONDON = { lat: 51.5074, lon: -0.1278 };
  * onPlace({ lat, lon, postcode, region, admin_ward, admin_district, line1, formatted }).
  * Uses Google Maps when VITE_GOOGLE_MAPS_API_KEY is set, otherwise OpenStreetMap.
  */
-export default function MapPicker({ center = LONDON, zoom = 12, height = 360, onPlace, compact = false }) {
+export default function MapPicker({ center = MIDLANDS, zoom = 9, height = 360, onPlace, compact = false }) {
   const box = useRef(null), api = useRef(null), timer = useRef(null), ctrl = useRef(null), last = useRef(null);
   const [engine, setEngine] = useState(googleUsable() ? 'google' : 'osm');
   const [place, setPlace] = useState(null), [busy, setBusy] = useState(false), [q, setQ] = useState(''), [loc, setLoc] = useState(false);
@@ -93,7 +94,7 @@ export default function MapPicker({ center = LONDON, zoom = 12, height = 360, on
     <div className="mp" style={{ height }}>
       <div ref={box} className="mp-canvas" />
       <div className="mp-pin"><MapPin size={46} strokeWidth={2.2} fill="#073B1B" color="#fff" /><i /></div>
-      {!compact && <form className="mp-search" onSubmit={search}><Search size={17} /><input {...postcodeInputProps} value={q} onChange={(e) => setQ(postcodeInput(e))} placeholder="Search postcode, e.g. E1 6AN" /><button type="submit" className="mp-go">Go</button></form>}
+      {!compact && <form className="mp-search" onSubmit={search}><Search size={17} /><input {...postcodeInputProps} value={q} onChange={(e) => setQ(postcodeInput(e))} placeholder="Search postcode, e.g. NG24 1AA, WS1 1AA, S70 1AA" /><button type="submit" className="mp-go">Go</button></form>}
       <button type="button" className="mp-loc" onClick={locate} aria-label="Use my current location">{loc ? <Loader2 size={20} className="spin" /> : <LocateFixed size={20} />}</button>
       <div className={`mp-chip ${place && !place.postcode ? 'bad' : ''} ${place?.postcode && !isLondon(place) ? 'out' : ''}`}>
         {busy ? <><Loader2 size={15} className="spin" /> Finding address…</>

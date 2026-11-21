@@ -9,10 +9,11 @@ export default function CoverageChecker() {
   const [validatedArea, setValidatedArea] = useState(null);
 
   const quickPills = [
-    { label: "Central London", code: "EC1" },
-    { label: "Manchester", code: "M1" },
     { label: "Birmingham", code: "B1" },
-    { label: "Edinburgh", code: "EH1" }
+    { label: "Nottingham", code: "NG1" },
+    { label: "Sheffield", code: "S1" },
+    { label: "Walsall", code: "WS1" },
+    { label: "Stockton-on-Tees", code: "TS18" }
   ];
 
   const handleSearch = (e) => {

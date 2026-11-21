@@ -293,7 +293,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     <div className="bk-main">
       <span className="bk-kicker">Step 1 · Address</span>
       <h1>Find your address</h1>
-      <p className="lead">Enter your London postcode and we’ll find all addresses matching your building.</p>
+      <p className="lead">Enter your UK postcode and we’ll find all addresses matching your building.</p>
 
       {/* Postcode & Address Search Input */}
       <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(q); }} className="bk-search">
@@ -307,7 +307,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
             setQ(nextVal);
             setOutside(null);
           }}
-          placeholder="Enter your postcode, e.g. E1 6AN"
+          placeholder="Enter your postcode, e.g. WS1 1AA, NG1 1AA, S1 1AA"
           inputMode="text"
           autoComplete="postal-code"
         />
@@ -345,7 +345,7 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
               <i><MapPin size={17} /></i>
               <div>
                 <b>{h}</b>
-                <small>London, United Kingdom · Tap to view addresses</small>
+                <small>United Kingdom · Tap to view addresses</small>
               </div>
             </button>
           ))}
@@ -610,7 +610,7 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <small style={{ display: 'block', color: '#64748b', fontWeight: 700, fontSize: '.78rem' }}>Postcode</small>
           <b style={{ font: '800 1.1rem Outfit' }}>{draft.postalCode}</b>
-          {draft.area && <div className="dc-mut" style={{ fontSize: '.82rem' }}>{draft.area}, London</div>}
+          {draft.area && <div className="dc-mut" style={{ fontSize: '.82rem' }}>{draft.area}{draft.city ? `, ${draft.city}` : ''}</div>}
         </div>
         <MapPin size={22} color="#1C61E4" />
       </div>
@@ -701,8 +701,8 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
         <div>
           <p className="bk-sect" style={{ margin: '0 0 0.35rem' }}>Town / City</p>
           <label className={`bk-field ${draft.city ? 'has' : ''}`}>
-            <input value={draft.city || 'London'} onChange={(e) => set('city', e.target.value)} placeholder=" " autoComplete="address-level2" />
-            <span>London</span>
+            <input value={draft.city || ''} onChange={(e) => set('city', e.target.value)} placeholder=" " autoComplete="address-level2" />
+            <span>Town or City</span>
           </label>
         </div>
         <div>
