@@ -20,6 +20,8 @@ const fromMap = (p) => ({
   postalCode: p.postcode,
   lat: p.lat,
   lon: p.lon,
+  city: toTitleCase(p.admin_district || p.parish || p.city || ''),
+  county: toTitleCase(p.admin_county || p.region || p.county || ''),
   area: [p.admin_ward, p.admin_district].filter(Boolean).join(', '),
   line1: p.line1 || '',
   autoLine1: p.line1 || ''
@@ -98,16 +100,27 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     return () => clearTimeout(timer.current);
   }, [q]);
 
-  const openDraft = (base) => setDraft({
-    id: `a${Date.now()}`,
-    type: 'home',
-    line1: '',
-    line2: '',
-    city: base?.city || '',
-    county: base?.county || '',
-    isDefault: !addresses.length,
-    ...base
-  });
+  const openDraft = (base) => {
+    const pc = (base?.postalCode || addrPostcode || '').trim().toUpperCase();
+    const isLondon = /^(SW|W|EC|WC|E|N|NW|SE|TW|UB|HA|EN|IG|RM|DA|BR|CR|SM|KT)\d/i.test(pc);
+    let city = base?.city || '';
+    let county = base?.county || '';
+    if (city.toLowerCase() === 'london' && !isLondon && pc) {
+      city = '';
+      county = '';
+    }
+    setDraft({
+      id: `a${Date.now()}`,
+      type: 'home',
+      line1: '',
+      line2: '',
+      isDefault: !addresses.length,
+      ...base,
+      city: city || base?.city || '',
+      county: county || base?.county || '',
+      postalCode: pc
+    });
+  };
 
   // Fetch full addresses for a postcode via secure Postcoder proxy
   const pick = async (pc) => {
@@ -122,6 +135,15 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
       if (addrs && addrs.length > 0) {
         setAddrList(addrs);
         setAddrPostcode(cleanPc || pc);
+        const first = addrs[0];
+        setAddrPlace({
+          postalCode: first.postalCode || cleanPc || pc,
+          city: first.city || '',
+          county: first.county || '',
+          lat: first.lat || first.latitude,
+          lon: first.lon || first.longitude,
+          area: [first.dependentLocality, first.city].filter(Boolean).join(', ')
+        });
         setHits([]);
         setQ('');
         return;
@@ -306,6 +328,30 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
       });
     }
   }, [selectedId, def?.id, def?.postalCode]);
+
+  // Proactively repair any saved addresses that had empty city or stale legacy London
+  useEffect(() => {
+    if (!addresses.length) return;
+    addresses.forEach((a) => {
+      const pc = (a.postalCode || '').trim().toUpperCase();
+      const isLondon = /^(SW|W|EC|WC|E|N|NW|SE|TW|UB|HA|EN|IG|RM|DA|BR|CR|SM|KT)\d/i.test(pc);
+      const isBadLondon = a.city && a.city.toLowerCase() === 'london' && !isLondon;
+      if (!a.city || isBadLondon) {
+        lookupPostcode(pc).then((d) => {
+          if (d) {
+            const realCity = toTitleCase(d.admin_district || d.parish || d.region || '');
+            const realCounty = toTitleCase(d.admin_county || d.region || '');
+            setAddresses((prev) => prev.map((x) => x.id === a.id ? {
+              ...x,
+              city: realCity,
+              county: realCounty,
+              summary: (x.summary || '').replace(/,\s*London\b/gi, realCity ? `, ${realCity}` : '')
+            } : x));
+          }
+        });
+      }
+    });
+  }, [addresses.length]);
 
   /* ---------- search view ---------- */
   if (view === 'search') return (
@@ -613,14 +659,34 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
   const detailPh = draft.type === 'hotel' ? 'Enter hotel room number' : draft.type === 'office' ? 'Company name, floor, reception' : 'Flat, floor, building name (optional)';
 
   useEffect(() => {
-    if ((!draft.lat || !draft.lon) && draft.postalCode) {
-      lookupPostcode(draft.postalCode).then((d) => {
-        if (d?.latitude && d?.longitude) {
-          setDraft((prev) => ({ ...prev, lat: d.latitude, lon: d.longitude }));
+    if (!draft?.postalCode) return;
+    const pc = draft.postalCode.trim().toUpperCase();
+    const isLondon = /^(SW|W|EC|WC|E|N|NW|SE|TW|UB|HA|EN|IG|RM|DA|BR|CR|SM|KT)\d/i.test(pc);
+    const isLegacyBadLondon = draft.city && draft.city.toLowerCase() === 'london' && !isLondon;
+
+    if (!draft.city || isLegacyBadLondon || !draft.lat || !draft.lon) {
+      lookupPostcode(pc).then((d) => {
+        if (d) {
+          const realCity = toTitleCase(d.admin_district || d.parish || d.region || '');
+          const realCounty = toTitleCase(d.admin_county || d.region || '');
+          setDraft((prev) => {
+            const needCity = !prev.city || (prev.city.toLowerCase() === 'london' && !isLondon);
+            const city = needCity ? realCity : prev.city;
+            const county = needCity ? realCounty : prev.county;
+            const summary = (prev.summary || '').replace(/,\s*London\b/gi, city ? `, ${city}` : '');
+            return {
+              ...prev,
+              lat: prev.lat || d.latitude,
+              lon: prev.lon || d.longitude,
+              city,
+              county,
+              summary: summary || [prev.line1, prev.line2, [city, pc].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+            };
+          });
         }
       });
     }
-  }, [draft.postalCode]);
+  }, [draft?.postalCode]);
 
   return (
     <Sheet open title="Add address" onClose={onClose} wide
@@ -728,7 +794,32 @@ function DraftSheet({ draft, setDraft, onClose, onSave, addressOptions = [] }) {
         <div>
           <p className="bk-sect" style={{ margin: '0 0 0.35rem' }}>Postcode</p>
           <label className={`bk-field ${draft.postalCode ? 'has' : ''}`}>
-            <input value={draft.postalCode || ''} onChange={(e) => set('postalCode', e.target.value)} placeholder=" " autoComplete="postal-code" />
+            <input
+              value={draft.postalCode || ''}
+              onChange={(e) => {
+                const pc = postcodeInput(e);
+                set('postalCode', pc);
+                if (isFullPostcode(pc)) {
+                  lookupPostcode(pc).then((d) => {
+                    if (d) {
+                      const realCity = toTitleCase(d.admin_district || d.parish || d.region || '');
+                      const realCounty = toTitleCase(d.admin_county || d.region || '');
+                      setDraft((prev) => ({
+                        ...prev,
+                        postalCode: pc,
+                        city: realCity || prev.city,
+                        county: realCounty || prev.county,
+                        lat: d.latitude || prev.lat,
+                        lon: d.longitude || prev.lon,
+                        summary: [prev.line1, prev.line2, [realCity, pc].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+                      }));
+                    }
+                  });
+                }
+              }}
+              placeholder=" "
+              autoComplete="postal-code"
+            />
             <span>Postcode</span>
           </label>
         </div>

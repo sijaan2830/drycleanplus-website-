@@ -19,8 +19,32 @@ const STEPS = [
   { id: 'review', label: 'Review', icon: ClipboardCheck },
 ];
 const storeKey = (uid) => `dc_addresses_${uid || 'guest'}`;
+const isLondonPc = (pc = '') => /^(SW|W|EC|WC|E|N|NW|SE|TW|UB|HA|EN|IG|RM|DA|BR|CR|SM|KT)\d/i.test(String(pc).trim().toUpperCase());
+
+const cleanLegacyAddress = (a) => {
+  if (!a) return a;
+  const pc = (a.postalCode || '').trim().toUpperCase();
+  if (a.city && a.city.toLowerCase() === 'london' && !isLondonPc(pc) && pc) {
+    return {
+      ...a,
+      city: '',
+      county: a.county && a.county.toLowerCase().includes('london') ? '' : a.county,
+      summary: (a.summary || '').replace(/,\s*London\b/gi, '').replace(/,\s*Greater London\b/gi, '')
+    };
+  }
+  return a;
+};
+
 const loadAddresses = (user) => {
-  try { const s = JSON.parse(localStorage.getItem(storeKey(user?.uid)) || '[]'); if (Array.isArray(s) && s.length) return s; } catch { /* ignore */ }
+  try {
+    const raw = localStorage.getItem(storeKey(user?.uid));
+    const s = JSON.parse(raw || '[]');
+    if (Array.isArray(s) && s.length) {
+      const sanitized = s.map(cleanLegacyAddress);
+      try { localStorage.setItem(storeKey(user?.uid), JSON.stringify(sanitized)); } catch {}
+      return sanitized;
+    }
+  } catch { /* ignore */ }
   if (user?.address && user?.postcode) return [{ id: 'profile', type: 'home', line1: user.address, line2: '', city: user.city || '', postalCode: user.postcode, isDefault: true }];
   return [];
 };
