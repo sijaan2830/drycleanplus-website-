@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, X, Navigation, MapPin, Home, Briefcase, Hotel, Plus, Check, LocateFixed, AlertCircle, Building2 } from 'lucide-react';
+import { Search, X, Navigation, MapPin, Home, Briefcase, Hotel, Plus, Check, LocateFixed, AlertCircle, Building2, ExternalLink } from 'lucide-react';
 import { Sheet, Radio, NextBar } from './ui';
 import MapPicker from './MapPicker';
 import {
@@ -583,14 +583,39 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
                 <MapPin size={18} color="#1C61E4" />
                 <span>Exact address location on map</span>
               </div>
-              <button
-                type="button"
-                className="bk-link"
-                style={{ fontSize: '0.82rem', padding: '0.2rem 0.5rem', fontWeight: 700 }}
-                onClick={() => setDraft({ ...def })}
-              >
-                Adjust entrance
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    def.lat && def.lon
+                      ? `${def.lat},${def.lon}`
+                      : `${def.line1 || ''}, ${def.city || ''} ${def.postalCode || ''}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bk-link"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontSize: '0.82rem',
+                    padding: '0.2rem 0.5rem',
+                    fontWeight: 700,
+                    color: '#1C61E4',
+                    textDecoration: 'none'
+                  }}
+                  title="Open location directly in Google Maps"
+                >
+                  <ExternalLink size={13} /> View on Google Maps
+                </a>
+                <button
+                  type="button"
+                  className="bk-link"
+                  style={{ fontSize: '0.82rem', padding: '0.2rem 0.5rem', fontWeight: 700 }}
+                  onClick={() => setDraft({ ...def })}
+                >
+                  Adjust entrance
+                </button>
+              </div>
             </div>
 
             <div style={{ position: 'relative', height: '220px', width: '100%' }}>
