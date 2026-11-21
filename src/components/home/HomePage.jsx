@@ -56,13 +56,35 @@ function PostcodeCheck() {
     setSearchError(null);
 
     try {
-      // 1) Fetch matching addresses from Postcoder proxy
-      const list = await lookupPostcoderAddresses(query);
-      if (list && list.length > 0) {
-        setAddresses(list);
-        setSearched(true);
-        setShowDropdown(true);
-      } else {
+      // 1) If user entered a full postcode, fetch matching addresses from Postcoder
+      if (isFullPostcode(clean)) {
+        const list = await lookupPostcoderAddresses(query);
+        if (list && list.length > 0) {
+          setAddresses(list);
+          setSearched(true);
+          setShowDropdown(true);
+          return;
+        }
+      }
+
+      // 2) While typing partially, use free postcodes.io autocomplete (0 credits used)
+      if (clean.length >= 2) {
+        const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}/autocomplete?limit=6`);
+        const j = await r.json();
+        if (Array.isArray(j.result) && j.result.length > 0) {
+          const suggestions = j.result.map((h) => ({
+            id: `sug_${h}`,
+            isSuggestion: true,
+            postalCode: h,
+            summary: `${h} · Tap to see addresses`,
+            line1: h
+          }));
+          setAddresses(suggestions);
+          setSearched(true);
+          setShowDropdown(true);
+          return;
+        }
+      }
         // Fallback check if full postcode
         if (isFullPostcode(clean)) {
           const d = await lookupPostcode(clean);
@@ -96,7 +118,6 @@ function PostcodeCheck() {
           setAddresses([]);
           setSearched(true);
         }
-      }
     } catch (err) {
       console.warn('Address search failed:', err);
       setSearchError('Could not check postcode right now.');
@@ -135,6 +156,12 @@ function PostcodeCheck() {
   // Immediate 1-click select and proceed to booking (no check button needed!)
   const selectAndBook = (addr) => {
     setShowDropdown(false);
+
+    if (addr.isSuggestion && addr.postalCode) {
+      setPc(addr.postalCode);
+      runAddressSearch(addr.postalCode);
+      return;
+    }
 
     const fullPlace = {
       postalCode: addr.postalCode || pc.toUpperCase().trim(),

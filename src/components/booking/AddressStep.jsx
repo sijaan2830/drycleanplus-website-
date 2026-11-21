@@ -78,16 +78,18 @@ export default function AddressStep({ addresses, setAddresses, selectedId, setSe
     setSearching(true);
     timer.current = setTimeout(async () => {
       try {
-        // Query live Postcoder addresses directly
-        const postcoderResults = await lookupPostcoderAddresses(term);
-        if (postcoderResults && postcoderResults.length > 0) {
-          setAddrList(postcoderResults);
-          setAddrPostcode(term.toUpperCase());
-          setHits([]);
-          return;
+        // Only call Postcoder if user has typed a COMPLETE full postcode (saves credits)
+        if (isFullPostcode(term)) {
+          const postcoderResults = await lookupPostcoderAddresses(term);
+          if (postcoderResults && postcoderResults.length > 0) {
+            setAddrList(postcoderResults);
+            setAddrPostcode(formatPostcode(term));
+            setHits([]);
+            return;
+          }
         }
 
-        // Fallback to postcodes.io autocomplete
+        // For partial typing, use free postcodes.io autocomplete (0 credits used)
         const r = await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(term)}/autocomplete?limit=8`);
         const j = await r.json();
         setHits(j.result || []);

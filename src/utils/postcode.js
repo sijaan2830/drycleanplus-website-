@@ -60,12 +60,48 @@ export async function lookupPostcode(pc) {
 }
 
 let proxyFailed = false;
+const clientPostcodeCache = new Map();
+
+function getCachedAddresses(clean) {
+  if (clientPostcodeCache.has(clean)) {
+    return clientPostcodeCache.get(clean);
+  }
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      const raw = sessionStorage.getItem(`pc_cache_${clean}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          clientPostcodeCache.set(clean, parsed);
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function setCachedAddresses(clean, list) {
+  if (!Array.isArray(list) || list.length === 0) return;
+  clientPostcodeCache.set(clean, list);
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      sessionStorage.setItem(`pc_cache_${clean}`, JSON.stringify(list));
+    } catch {}
+  }
+}
 
 // Postcoder address lookup: tries serverless proxy first, with direct Postcoder & Nominatim fallback
 export async function lookupPostcoderAddresses(pc) {
   if (!pc) return [];
   const clean = String(pc).trim().replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').toUpperCase();
   if (!clean) return [];
+
+  // Check cache first to save Postcoder credits
+  const cached = getCachedAddresses(clean);
+  if (cached && cached.length > 0) {
+    return cached;
+  }
 
   const isStaticOrServer = typeof window === 'undefined' || (
     typeof window !== 'undefined' && (
@@ -81,6 +117,7 @@ export async function lookupPostcoderAddresses(pc) {
       if (r.ok) {
         const j = await r.json();
         if (Array.isArray(j?.addresses) && j.addresses.length > 0) {
+          setCachedAddresses(clean, j.addresses);
           return j.addresses;
         }
       } else {
@@ -93,14 +130,14 @@ export async function lookupPostcoderAddresses(pc) {
   }
 
   // 2) Direct Postcoder call (fallback on static hosts or client side)
-  const apiKey = 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
+  const apiKey = 'PCW77-79WWM-3NFEZ-PTNG9';
   try {
     const directUrl = `https://ws.postcoder.com/pcw/${encodeURIComponent(apiKey)}/address/uk/${encodeURIComponent(clean)}?format=json&lines=3&addtags=latitude,longitude,uprn,udprn`;
     const res = await fetch(directUrl);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        return data.map((item, idx) => {
+        const results = data.map((item, idx) => {
           const line1 = item.addressline1 || [item.number || item.premise, item.street].filter(Boolean).join(' ') || item.buildingname || '';
           const line2 = [item.addressline2, item.addressline3].filter(Boolean).join(', ') || (item.street && item.street !== line1 ? item.street : '');
           const rawTown = item.posttown || item.dependentlocality || '';
@@ -135,6 +172,8 @@ export async function lookupPostcoderAddresses(pc) {
             lon
           };
         });
+        setCachedAddresses(clean, results);
+        return results;
       }
     }
   } catch (err) {

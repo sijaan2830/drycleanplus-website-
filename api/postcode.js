@@ -64,7 +64,7 @@ export default async function handler(req, res) {
       return res.status(200).json(memoryCache.get(`id_${cleanId}`));
     }
 
-    const apiKey = process.env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
+    const apiKey = process.env.POSTCODER_API_KEY || 'PCW77-79WWM-3NFEZ-PTNG9';
     try {
       const retUrl = `https://ws.postcoder.com/pcw/autocomplete/retrieve?id=${encodeURIComponent(cleanId)}&country=uk&apikey=${encodeURIComponent(apiKey)}&format=json&addtags=latitude,longitude,uprn,udprn`;
       const response = await fetch(retUrl, {
@@ -107,7 +107,7 @@ export default async function handler(req, res) {
   }
 
   // Server-side Postcoder key
-  const apiKey = process.env.POSTCODER_API_KEY || 'PCWCR-RNJ3T-ZFB4U-8F9Q5';
+  const apiKey = process.env.POSTCODER_API_KEY || 'PCW77-79WWM-3NFEZ-PTNG9';
 
   // 1) Try Postcoder API
   if (apiKey) {
