@@ -1,5 +1,6 @@
 // Serverless API endpoint to send DryClean Plus emails securely via Resend
 // Can be called by the Website, Admin Panel, and Driver App without requiring any Google Cloud billing.
+import { generateInvoicePdfBuffer } from './invoicePdf.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || 're_EvLS5uNq_8W87SwpL22k35f6foWQS4Ct3';
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'DryClean Plus <orders@drycleanplus.co.uk>';
@@ -82,26 +83,11 @@ function buildItemsRowsHtml(items, fallbackTotal) {
                 </tr>`).join('');
 }
 
-/** Signature logo matching website DrycleanPlusLogo.jsx (email-safe HTML) */
+/** Signature logo ONLY matching website DrycleanPlusLogo.jsx (without DC+ green box) */
 function buildSignatureLogoHtml() {
   return `
-                    <a href="${SITE_URL}" style="text-decoration: none; display: inline-block;">
-                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                        <tr>
-                          <td valign="middle" style="padding-right: 9px;">
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                              <tr>
-                                <td align="center" valign="middle" width="34" height="34" bgcolor="#064e3b" style="width: 34px; height: 34px; background-color: #064e3b; border-radius: 10px 22px 22px 10px; border: 1.5px solid #4ade80; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.5px;">
-                                  DC<span style="color: #EF4444;">+</span>
-                                </td>
-                              </tr>
-                            </table>
-                          </td>
-                          <td valign="middle" style="white-space: nowrap;">
-                            <span style="font-family: 'Satisfy', 'Brush Script MT', 'Segoe Script', cursive, Georgia, serif; font-size: 24px; font-weight: bold; font-style: italic; color: #1B5E20; letter-spacing: 0.2px;">Dryclean</span><span style="font-family: 'Satisfy', 'Brush Script MT', 'Segoe Script', cursive, Georgia, serif; font-size: 24px; font-weight: bold; font-style: italic; color: #EF4444; margin-left: 2px;">Plus</span><span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 19px; font-weight: 900; color: #EF4444; margin-left: 2px;">+</span><span style="color: #FACC15; font-size: 14px; margin-left: 4px; vertical-align: middle;">&#10022;</span>
-                          </td>
-                        </tr>
-                      </table>
+                    <a href="${SITE_URL}" style="text-decoration: none; display: inline-block; white-space: nowrap;">
+                      <span style="font-family: 'Satisfy', 'Brush Script MT', 'Segoe Script', cursive, Georgia, serif; font-size: 26px; font-weight: bold; font-style: italic; color: #1B5E20; letter-spacing: 0.2px;">Dryclean</span><span style="font-family: 'Satisfy', 'Brush Script MT', 'Segoe Script', cursive, Georgia, serif; font-size: 26px; font-weight: bold; font-style: italic; color: #EF4444; margin-left: 3px;">Plus</span><span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 20px; font-weight: 900; color: #EF4444; margin-left: 2px;">+</span><span style="color: #FACC15; font-size: 14px; margin-left: 4px; vertical-align: middle;">&#10022;</span>
                     </a>`;
 }
 
@@ -641,6 +627,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: `Unknown email type "${type}"` });
     }
 
+    // Attach professional A4 PDF invoice on delivered receipt & approval bill emails
+    let attachments = [];
+    if (type === 'delivered' || type === 'awaiting_approval') {
+      try {
+        const pdfBuffer = await generateInvoicePdfBuffer(order, id);
+        attachments.push({
+          filename: `Invoice-INV-${id}.pdf`,
+          content: pdfBuffer.toString('base64')
+        });
+      } catch (pdfErr) {
+        console.warn('[send-email] PDF generation warning:', pdfErr.message);
+      }
+    }
+
     const resendRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -652,7 +652,8 @@ export default async function handler(req, res) {
         to: [targetEmail.trim()],
         reply_to: REPLY_TO,
         subject,
-        html
+        html,
+        ...(attachments.length > 0 ? { attachments } : {})
       })
     });
 
