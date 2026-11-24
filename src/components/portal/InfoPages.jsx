@@ -68,6 +68,7 @@ export function VipPage() {
           type="button"
           className={`vip-plan ${plan === 'm' ? 'on' : ''}`}
           onClick={() => setPlan('m')}
+          aria-pressed={plan === 'm'}
         >
           <div className="vip-plan-header">
             <span className="tit">Monthly Plan</span>
@@ -89,6 +90,7 @@ export function VipPage() {
           type="button"
           className={`vip-plan ${plan === 'a' ? 'on' : ''}`}
           onClick={() => setPlan('a')}
+          aria-pressed={plan === 'a'}
         >
           <span className="save-tag">SAVE £12/YR</span>
           <div className="vip-plan-header">

@@ -892,19 +892,20 @@
 .vip-plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1.3rem;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0 0 1.6rem;
 }
 .vip-plan {
   position: relative;
   background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
-  border-radius: 18px;
-  padding: 0.75rem 0.9rem;
+  border-radius: 20px;
+  padding: 1rem 1.1rem;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   appearance: none;
   -webkit-appearance: none;
@@ -913,16 +914,18 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 84px;
+  min-height: 112px;
+  overflow: visible;
 }
 .vip-plan:hover {
   border-color: #3B82F6;
   transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(19, 80, 209, 0.1);
 }
 .vip-plan.on {
-  border: 2.5px solid #FFD25E;
-  background: #FFFFFF;
-  box-shadow: 0 4px 18px rgba(19, 80, 209, 0.12), 0 0 0 1px #FFD25E;
+  border: 2px solid #FFD25E;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF5 100%);
+  box-shadow: 0 12px 30px rgba(19, 80, 209, 0.12), 0 0 0 3px rgba(255, 210, 94, 0.14);
 }
 .vip-plan-header {
   display: flex;
@@ -959,14 +962,14 @@
   z-index: 2;
 }
 .vip-plan .tit {
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: #091E5B;
   margin: 0;
   line-height: 1.2;
 }
 .vip-plan .pr {
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   font-weight: 900;
   color: #1350D1;
   display: flex;
@@ -1242,10 +1245,10 @@
 
 @media(max-width: 640px) {
   .vip-hero-title { font-size: 1.6rem; }
-  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 1.1rem; }
-  .vip-plan { padding: 0.7rem 0.65rem; border-radius: 14px; min-height: 78px; }
-  .vip-plan .tit { font-size: 0.8rem; }
-  .vip-plan .pr { font-size: 1.25rem; }
+  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.25rem; }
+  .vip-plan { padding: 0.85rem 0.75rem; border-radius: 16px; min-height: 96px; }
+  .vip-plan .tit { font-size: 0.84rem; }
+  .vip-plan .pr { font-size: 1.35rem; }
   .vip-plan .pr small { font-size: 0.7rem; }
   .vip-plan .sub { font-size: 0.64rem; }
   .vip-plan .save-tag { font-size: 0.56rem; padding: 1.5px 6px; top: -7px; right: 6px; }
@@ -1278,8 +1281,12 @@
   .prepaid-pack-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; }
 }
 
-@media(max-width: 360px) {
+@media(max-width: 480px) {
   .vip-plans { grid-template-columns: 1fr; gap: 0.6rem; }
+  .vip-plan { min-height: 104px; padding: 0.95rem 1rem; }
+  .vip-plan .tit { font-size: 0.92rem; }
+  .vip-plan .pr { font-size: 1.45rem; }
+  .vip-plan .sub { font-size: 0.68rem; }
 }
 
 /* ==========================================================================
