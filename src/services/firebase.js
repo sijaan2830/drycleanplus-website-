@@ -421,6 +421,23 @@ export async function createWebsiteOrder({
   const ordersRef = collection(db, 'orders');
   const docRef = await addDoc(ordersRef, orderPayload);
 
+  // Send automated booking confirmation email via Resend (100% Free)
+  if (formData.email && formData.email.includes('@')) {
+    try {
+      fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'order_confirmed',
+          order: { orderId, ...orderPayload },
+          recipientEmail: formData.email
+        })
+      }).catch(err => console.warn('Could not dispatch confirmation email:', err));
+    } catch (e) {
+      console.warn('Confirmation email dispatch error:', e);
+    }
+  }
+
   // If logged in, also bump orderCount in user doc
   if (effectiveUserId !== 'website_guest') {
     try {
