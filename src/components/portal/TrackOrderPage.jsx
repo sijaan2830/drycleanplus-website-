@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Search, Loader2, MapPin, Phone, MessageSquare, AlertTriangle, ArrowLeft, Link2, Check, CalendarClock, Truck, Package, Pencil, ChevronRight, Receipt, Radio } from 'lucide-react';
+import { Search, Loader2, MapPin, Phone, MessageSquare, AlertTriangle, ArrowLeft, Link2, Check, CalendarClock, Truck, Package, Pencil, ChevronRight, Receipt, Radio, Clock, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { getOrderById, subscribeToOrderDoc, subscribeToLiveTracking, subscribeToOrderHistory, subscribeToIntake, approveOrderChanges, updateHandoff } from '../../services/firebase';
 import TrackStepper from './TrackStepper';
@@ -16,25 +16,119 @@ const when = (ts) => {
 };
 const WHO = { driver: 'Driver', intake: 'Facility', dispatch: 'Our team', admin: 'Our team', customer: 'You', system: '' };
 
-/* Facility found extra items / damage → customer approves the new total. */
-function ApprovalCard({ order, canApprove, phone }) {
-  const [busy, setBusy] = useState(false), [err, setErr] = useState('');
+/* Facility counted items or found damage → customer reviews and approves the new bill */
+function ApprovalCard({ order, intake, phone, onApproved }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
   const a = order.approval || {};
-  const extras = Array.isArray(a.extras) ? a.extras : [];
-  const approve = async () => { setBusy(true); setErr(''); try { await approveOrderChanges(order.id); } catch { setErr('Couldn’t send your approval — please call us.'); } finally { setBusy(false); } };
-  const why = [extras.length && `We found ${extras.length} extra item${extras.length === 1 ? '' : 's'} in your bag`, a.damageCount && `${a.damageCount} item${a.damageCount === 1 ? '' : 's'} with stains or damage were photographed`].filter(Boolean).join(', and ');
+  const newTotal = Number(a.amount ?? order.transactionAmount ?? order.totalAmount ?? order.pricing?.final ?? 0);
+  const prevTotal = Number(a.previousAmount ?? order.pricing?.estimated ?? order.bookingData?.totalPrice ?? 0);
+  const delta = newTotal - prevTotal;
+
+  // Extract counted items from order.items, intake, or approval extras
+  const rawList = (Array.isArray(order.items) && order.items.length) ? order.items :
+                 (Array.isArray(intake?.lines) && intake.lines.length) ? intake.lines :
+                 (Array.isArray(a.extras) && a.extras.length) ? a.extras : [];
+
+  const items = rawList.map(itm => ({
+    name: itm.name || itm.itemType || itm.category || 'Item',
+    qty: Number(itm.qty || itm.quantity || itm.actual || 1),
+    price: Number(itm.unitPrice || itm.price || 0),
+  })).filter(it => it.qty > 0);
+
+  const approve = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      await approveOrderChanges(order.id);
+      if (onApproved) onApproved();
+    } catch {
+      setErr('Couldn’t send your approval — please call us.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const note = a.notes || a.note;
+
   return (
-    <div className="trk-appr">
-      <div className="trk-appr-h"><span><AlertTriangle size={20} /></span><b>Please approve before we clean</b></div>
-      <p>{why || 'Our team found something that changes your order'}.</p>
-      {extras.map((e, i) => <div className="dc-row" key={i}><span>{e.qty || 1} × {e.name}</span><b>{money(e.price)}</b></div>)}
-      {a.amount != null && <div className="trk-appr-total"><span>New total</span>{a.previousAmount != null && a.previousAmount !== a.amount && <s>{money(a.previousAmount)}</s>}<b>{money(a.amount)}</b></div>}
-      <div className="trk-appr-btns">
-        <a className="trk-ghost" href={telHref(phone)}><Phone size={16} />Call us</a>
-        {canApprove && <button className="trk-ok" disabled={busy} onClick={approve}>{busy ? <Loader2 size={16} className="spin" /> : null}Approve &amp; clean</button>}
+    <div className="trk-appr-pro">
+      {/* Top Banner */}
+      <div className="trk-appr-top">
+        <div className="trk-appr-icon">
+          <Clock size={18} />
+        </div>
+        <div className="trk-appr-titles">
+          <span className="trk-appr-kicker">ACTION REQUIRED</span>
+          <span className="trk-appr-main">Review &amp; Approve Counted Items</span>
+        </div>
+        {delta !== 0 && (
+          <span className={`trk-delta-badge ${delta > 0 ? 'plus' : 'minus'}`}>
+            {delta > 0 ? '+' : ''}{money(delta)}
+          </span>
+        )}
       </div>
-      {!canApprove && <p className="dc-mut" style={{ marginTop: '.6rem' }}>Sign in with the account that placed this order to approve online, or call us.</p>}
-      {err && <p className="trk-err">{err}</p>}
+
+      <div className="trk-appr-body">
+        <p className="trk-appr-desc">
+          Our facility team has counted and inspected your clothes. Please check the itemized breakdown below:
+        </p>
+
+        {note && (
+          <div className="trk-appr-note">
+            <b>Inspector note:</b> {note}
+          </div>
+        )}
+
+        {items.length > 0 && (
+          <div className="trk-items-box">
+            <span className="trk-items-hdr">COUNTED GARMENTS ({items.length})</span>
+            {items.map((it, i) => (
+              <div className="trk-item-row" key={i}>
+                <span className="trk-item-name">{it.name}</span>
+                <span className="trk-item-qty">x{it.qty}</span>
+                <span className="trk-item-price">{money(it.price * it.qty)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Pricing breakdown */}
+        <div className="trk-summary-box">
+          {prevTotal > 0 && prevTotal !== newTotal && (
+            <div className="trk-sum-row">
+              <span>Original estimate</span>
+              <s>{money(prevTotal)}</s>
+            </div>
+          )}
+          {delta !== 0 && (
+            <div className="trk-sum-row">
+              <span>Adjustment</span>
+              <span className={delta > 0 ? 'text-warn' : 'text-ok'}>
+                {delta > 0 ? '+' : ''}{money(delta)}
+              </span>
+            </div>
+          )}
+          <div className="trk-sum-row total">
+            <span>New Total</span>
+            <b>{money(newTotal)}</b>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="trk-appr-actions">
+          <button className="trk-btn-approve" disabled={busy} onClick={approve}>
+            {busy ? <Loader2 size={16} className="spin" /> : <Check size={16} strokeWidth={2.5} />}
+            Approve &amp; Clean
+          </button>
+          <a className="trk-btn-call" href={telHref(phone)}>
+            <Phone size={15} />
+            Call us
+          </a>
+        </div>
+        {err && <p className="trk-err">{err}</p>}
+      </div>
     </div>
   );
 }
@@ -72,27 +166,88 @@ function HandoffRow({ order, kind, canEdit }) {
 export default function TrackOrderPage() {
   const { activeTrackingOrderId, setActiveTrackingOrderId, openBookingWizard, user, site, userOrders = [], showToast } = useCart();
   const [id, setId] = useState(activeTrackingOrderId || '');
-  const [order, setOrder] = useState(null);
+
+  // Instant synchronous cache retrieval for zero-flash render
+  const [order, setOrder] = useState(() => {
+    try {
+      if (activeTrackingOrderId) {
+        const cached = sessionStorage.getItem(`dc_track_${String(activeTrackingOrderId).replace(/[\s-]+/g, '').toUpperCase()}`);
+        if (cached) return JSON.parse(cached);
+      }
+    } catch {}
+    return null;
+  });
+
   const [live, setLive] = useState(null);
   const [history, setHistory] = useState([]);
   const [intake, setIntake] = useState(null);
-  const [state, setState] = useState(activeTrackingOrderId ? 'loading' : 'idle'); // idle | loading | missing
+  const [state, setState] = useState(() => order ? 'idle' : activeTrackingOrderId ? 'loading' : 'idle'); // idle | loading | missing
 
   const load = useCallback(async (v) => {
     const clean = (v || '').trim().toUpperCase();
     if (!clean) return;
-    setState('loading');
-    // a signed-in customer's own orders are already loaded — no need to look them up
+
+    // 1. Instant cache hit
+    try {
+      const cached = sessionStorage.getItem(`dc_track_${clean.replace(/[\s-]+/g, '')}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        setOrder(parsed);
+        setId(parsed.orderId || clean);
+        setState('idle');
+      } else if (!order) {
+        setState('loading');
+      }
+    } catch {
+      if (!order) setState('loading');
+    }
+
+    // 2. Real-time fetch & sync
     const mine = userOrders.find((o) => String(o.orderId || '').toUpperCase().replace(/[\s-]+/g, '') === clean.replace(/[\s-]+/g, ''));
     const doc = mine || await getOrderById(clean);
-    if (doc) { setOrder(doc); setId(doc.orderId); setState('idle'); setActiveTrackingOrderId(doc.orderId); window.scrollTo({ top: 0 }); }
-    else { setOrder(null); setState('missing'); }
-  }, [setActiveTrackingOrderId, userOrders]);
+    if (doc) {
+      setOrder(doc);
+      setId(doc.orderId || clean);
+      setState('idle');
+      setActiveTrackingOrderId(doc.orderId || clean);
+      try {
+        sessionStorage.setItem(`dc_track_${clean.replace(/[\s-]+/g, '')}`, JSON.stringify(doc));
+      } catch {}
+      window.scrollTo({ top: 0 });
+    } else {
+      if (!order) {
+        setOrder(null);
+        setState('missing');
+      }
+    }
+  }, [setActiveTrackingOrderId, userOrders, order]);
+
   const back = () => { setOrder(null); setActiveTrackingOrderId(null); setId(''); setState('idle'); };
 
   useEffect(() => { if (activeTrackingOrderId) load(activeTrackingOrderId); }, []); // eslint-disable-line
+
+  // Cache updates whenever order changes
+  useEffect(() => {
+    if (order?.orderId) {
+      try {
+        sessionStorage.setItem(`dc_track_${String(order.orderId).replace(/[\s-]+/g, '').toUpperCase()}`, JSON.stringify(order));
+      } catch {}
+    }
+  }, [order]);
+
   // real time: the order, its history, what the facility counted, and the driver while on the way
-  useEffect(() => { if (!order?.id) return undefined; return subscribeToOrderDoc(order.id, (d) => d && setOrder(d)); }, [order?.id]);
+  useEffect(() => {
+    if (!order?.id) return undefined;
+    return subscribeToOrderDoc(order.id, (d) => {
+      if (d) {
+        setOrder(d);
+        try {
+          sessionStorage.setItem(`dc_track_${String(d.orderId || '').replace(/[\s-]+/g, '').toUpperCase()}`, JSON.stringify(d));
+        } catch {}
+      }
+    });
+  }, [order?.id]);
+
   useEffect(() => { setHistory([]); if (!order?.id) return undefined; return subscribeToOrderHistory(order.id, setHistory); }, [order?.id]);
   useEffect(() => { setIntake(null); if (!order?.id) return undefined; return subscribeToIntake(order.id, setIntake); }, [order?.id]);
   useEffect(() => { setLive(null); if (!order?.orderId) return undefined; return subscribeToLiveTracking(order.orderId, setLive); }, [order?.orderId]);
@@ -136,7 +291,12 @@ export default function TrackOrderPage() {
   const owner = !!user?.uid && user.uid === order.userId;
   const items = Object.entries(bd.selectedItems || {}).filter(([k]) => k !== 'quick_bag').map(([, v]) => v);
   const services = Array.isArray(bd.selectedServices) ? bd.selectedServices : [];
-  const counted = (intake?.lines || []).filter((l) => Number(l.actual) > 0);
+  const counted = (Array.isArray(order.items) && order.items.length ? order.items :
+                   Array.isArray(intake?.lines) && intake.lines.length ? intake.lines : []).map((l) => ({
+    name: l.name || l.itemType || l.category || 'Item',
+    actual: Number(l.actual || l.qty || l.quantity || 1),
+    price: Number(l.unitPrice || l.price || 0),
+  })).filter((l) => l.actual > 0);
   const priced = order.pricing?.final != null;
   const total = priced ? order.pricing.final : Number(order.transactionAmount || bd.totalPrice || 0);
   const bagPending = order.type === 'quick_bag' && !priced;
@@ -164,12 +324,19 @@ export default function TrackOrderPage() {
           <h1>{labelOf(st)}</h1>
           <p>{descOf(st)}</p>
         </div>
-        {onWay && <span className="tk-badge"><i />Live</span>}
+        {onWay && st !== 'cancelled' && <span className="tk-badge"><i />Live</span>}
         <TrackStepper step={step} />
       </section>
 
-      {onWay && <LiveDriverMap big data={live} order={order} phone={phone} />}
-      {st === 'awaiting_approval' && <ApprovalCard order={order} phone={phone} canApprove={owner} />}
+      {onWay && st !== 'cancelled' && <LiveDriverMap big data={live} order={order} phone={phone} />}
+      {st === 'awaiting_approval' && (
+        <ApprovalCard
+          order={order}
+          intake={intake}
+          phone={phone}
+          onApproved={() => setOrder((prev) => prev ? ({ ...prev, status: 'cleaning', approval: { ...prev.approval, status: 'approved' } }) : null)}
+        />
+      )}
 
       <div className="tk-grid">
         {/* timeline */}

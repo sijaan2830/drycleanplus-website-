@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CreditCard, Banknote, Crown, Check, AlertCircle } from 'lucide-react';
+import { CreditCard, Banknote, Crown, Check, AlertCircle, ShieldCheck, UserCheck, Lock } from 'lucide-react';
 import { Radio, NextBar } from './ui';
 import { themeOf } from './ServicesStep';
 import { DAYS, handoffLabel, REPEAT } from './SlotsStep';
@@ -11,8 +11,48 @@ export const TIPS = [0, 2, 3, 5];
 // promo codes come from the admin panel's offers (same as the app)
 
 export default function ReviewStep({ services = [], picked, requests, pack, address, contact, t, promo, setPromo, tip, setTip, vipAsk, setVipAsk, isPlusMember, pay, setPay, goto, onConfirm, busy, err }) {
-  const { offers = [] } = useCart();
+  const { offers = [], isLoggedIn, user, signInWithGoogle, signInWithEmail, showToast } = useCart();
   const [promoOpen, setPromoOpen] = useState(!!promo.code), [code, setCode] = useState(promo.code || ''), [promoErr, setPromoErr] = useState('');
+
+  // Inline auth state
+  const [showAuthBox, setShowAuthBox] = useState(false);
+  const [authEmail, setAuthEmail] = useState(contact?.email || '');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authErr, setAuthErr] = useState('');
+
+  const handleEmailLogin = async () => {
+    if (!authEmail.trim() || !authPassword) {
+      setAuthErr('Please enter both email and password.');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthErr('');
+    try {
+      await signInWithEmail(authEmail.trim(), authPassword);
+      setShowAuthBox(false);
+      showToast?.('Signed in! Your order is linked to your account.', 'success');
+    } catch (e) {
+      setAuthErr(e.message?.replace('Firebase: ', '') || 'Incorrect email or password.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setAuthBusy(true);
+    setAuthErr('');
+    try {
+      await signInWithGoogle();
+      setShowAuthBox(false);
+      showToast?.('Signed in with Google! Order linked to account.', 'success');
+    } catch (e) {
+      setAuthErr(e.message?.replace('Firebase: ', '') || 'Google sign in failed.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   const apply = () => {
     const o = findOffer(offers, code);
     if (!o) return setPromoErr('That code isn’t valid or has ended.');
@@ -78,6 +118,92 @@ export default function ReviewStep({ services = [], picked, requests, pack, addr
         <div className="bk-card-h"><b>Contact details</b><button className="bk-edit" onClick={() => goto(1)}>Edit</button></div>
         <div className="bk-kv">{contact.firstName} {contact.lastName?.[0] ? contact.lastName[0] + '.' : ''}, +44 {contact.phone.replace(/^0/, '')}<br /><span className="dc-mut">{contact.email}</span>{contact.customerType === 'company' && <><br />{contact.companyName}</>}</div>
       </div>
+
+      {/* Account & Live Tracking Auth Box */}
+      {isLoggedIn && user ? (
+        <div className="bk-card bk-account-card">
+          <div className="bk-card-h">
+            <b>Customer Account</b>
+            <span className="bk-tag verified"><Check size={13} strokeWidth={3} /> Signed In</span>
+          </div>
+          <div className="bk-account-info">
+            <span className="bk-account-email">{user.email || user.displayName || contact.email}</span>
+            <span className="bk-account-sub">This order will automatically link to your live tracking dashboard and notifications.</span>
+          </div>
+        </div>
+      ) : (
+        <div className="bk-card bk-account-card guest">
+          <div className="bk-card-h">
+            <b>Account &amp; Live Tracking</b>
+            <span className="bk-tag guest-tag">Guest Checkout</span>
+          </div>
+          <div className="bk-account-desc">
+            We'll send your live order tracking link to <b>{contact.email || 'your email'}</b> and SMS to <b>{contact.phone || 'your phone'}</b>.
+          </div>
+
+          {!showAuthBox ? (
+            <div className="bk-auth-prompt-row">
+              <span className="bk-auth-prompt-text">Have an account or want to link this order?</span>
+              <button
+                type="button"
+                className="bk-edit solid"
+                onClick={() => setShowAuthBox(true)}
+              >
+                Sign In / Link Account
+              </button>
+            </div>
+          ) : (
+            <div className="bk-auth-inline-form">
+              <div className="bk-auth-inline-tabs">
+                <b>Sign in to link order</b>
+                <button type="button" className="bk-auth-close-btn" onClick={() => setShowAuthBox(false)}>Cancel</button>
+              </div>
+
+              <div className="bk-auth-inputs">
+                <input
+                  type="email"
+                  className="dc-in"
+                  style={{ margin: '0 0 .5rem' }}
+                  value={authEmail}
+                  onChange={(e) => { setAuthEmail(e.target.value); setAuthErr(''); }}
+                  placeholder="Account email"
+                />
+                <input
+                  type="password"
+                  className="dc-in"
+                  style={{ margin: '0 0 .5rem' }}
+                  value={authPassword}
+                  onChange={(e) => { setAuthPassword(e.target.value); setAuthErr(''); }}
+                  placeholder="Password"
+                  onKeyDown={(e) => e.key === 'Enter' && handleEmailLogin()}
+                />
+              </div>
+
+              {authErr && <p className="trk-err" style={{ margin: '0 0 .5rem', fontSize: '.84rem' }}>{authErr}</p>}
+
+              <div className="bk-auth-btns-row">
+                <button
+                  type="button"
+                  className="bk-btn-submit"
+                  disabled={authBusy}
+                  onClick={handleEmailLogin}
+                >
+                  {authBusy ? 'Signing in...' : 'Sign in & link'}
+                </button>
+                <button
+                  type="button"
+                  className="bk-btn-google"
+                  disabled={authBusy}
+                  onClick={handleGoogleLogin}
+                >
+                  Google Sign-In
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="bk-card">
         <div className="bk-card-h"><b>Payment</b><span className="bk-free" style={{ background: '#E0ECFF', color: '#1245B5' }}>Pay on delivery</span></div>
         <div className="bk-pay">

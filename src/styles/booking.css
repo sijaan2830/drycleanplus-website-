@@ -492,6 +492,124 @@
 .ok-svc{width:28px;height:28px;border-radius:9px;object-fit:contain;padding:4px;vertical-align:middle;margin-right:.5rem}
 .ok-req{display:block;color:#64748b;font-size:.8rem;margin:.15rem 0 0 2.25rem}
 @media(max-width:560px){.bk-svc .tx{flex:1;align-self:stretch}}
+
+/* ---------- Review Step Account & Auth Card ---------- */
+.bk-account-card {
+  border-left: 4px solid #073B1B;
+}
+.bk-account-card.guest {
+  border-left: 4px solid #F59E0B;
+}
+.bk-tag.verified {
+  background: #DCFCE7;
+  color: #15803D;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.bk-tag.guest-tag {
+  background: #FEF3C7;
+  color: #B45309;
+}
+.bk-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+}
+.bk-account-email {
+  font-weight: 800;
+  color: #0F172A;
+  font-size: 0.95rem;
+}
+.bk-account-sub {
+  font-size: 0.82rem;
+  color: #64748B;
+  font-weight: 500;
+}
+.bk-account-desc {
+  font-size: 0.86rem;
+  color: #475569;
+  line-height: 1.45;
+  margin-bottom: 0.75rem;
+}
+.bk-auth-prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: #F8FAFC;
+  border-radius: 12px;
+  border: 1px dashed #CBD5E1;
+  flex-wrap: wrap;
+}
+.bk-auth-prompt-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #334155;
+  flex: 1;
+  min-width: 180px;
+}
+.bk-auth-inline-form {
+  padding: 0.9rem;
+  background: #F8FAFC;
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  margin-top: 0.5rem;
+}
+.bk-auth-inline-tabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.bk-auth-inline-tabs b {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+.bk-auth-close-btn {
+  background: transparent;
+  border: none;
+  color: #64748B;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bk-auth-close-btn:hover {
+  color: #0F172A;
+}
+.bk-auth-btns-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.bk-btn-submit {
+  flex: 1;
+  min-width: 130px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: #073B1B;
+  color: #FFFFFF;
+  border: none;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.bk-btn-submit:disabled {
+  opacity: 0.6;
+}
+.bk-btn-google {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #CBD5E1;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
 .bk-pack{display:flex;align-items:center;gap:.8rem;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:2px solid #FCD34D;border-radius:18px;padding:.85rem 1rem;margin:0 0 1rem}
 .bk-pack .ic{width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;color:#B45309;flex:none}
 .bk-pack b{display:block;font:800 1rem Outfit;color:#78350F}.bk-pack small{color:#92400E;font-weight:700;font-size:.8rem}

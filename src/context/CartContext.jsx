@@ -204,16 +204,24 @@ const PREVIEW_PACKS = [
 // Direct order link: /track/DC26000050 (or ?track=DC26000050) — used in emails and texts
 const DEEP_TRACK = (() => {
   try {
-    const m = window.location.pathname.match(/^\/track\/([A-Za-z0-9-]+)\/?$/);
+    const m = window.location.pathname.match(/^\/track\/([A-Za-z0-9_-]+)\/?$/);
     const q = new URLSearchParams(window.location.search).get('track');
-    return (m?.[1] || q || '').toUpperCase() || null;
+    const fromPath = (m?.[1] || q || '').toUpperCase() || null;
+    if (fromPath) {
+      try { localStorage.setItem('dryclean_last_track_id', fromPath); } catch {}
+      return fromPath;
+    }
+    if (window.location.pathname.startsWith('/track')) {
+      return localStorage.getItem('dryclean_last_track_id') || null;
+    }
+    return null;
   } catch { return null; }
 })();
 
 export const CartProvider = ({ children }) => {
   // Synchronous restoration from localStorage to eliminate 1s home flash on refresh
   const [currentPage, setCurrentPage] = useState(() => {
-    if (DEEP_TRACK) return 'track-order';
+    if (DEEP_TRACK || (typeof window !== 'undefined' && window.location.pathname.startsWith('/track'))) return 'track-order';
     try {
       const isAuth = PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
       if (isAuth) return 'dashboard';
@@ -231,13 +239,22 @@ export const CartProvider = ({ children }) => {
   const [toastMessage, setToastMessage] = useState(null);
   const [isPlusMember, setIsPlusMember] = useState(false);
   const [activeTrackingData, setActiveTrackingData] = useState(null);
-  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(DEEP_TRACK);
+  const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(() => {
+    return DEEP_TRACK || (typeof window !== 'undefined' ? localStorage.getItem('dryclean_last_track_id') : null);
+  });
   // keep the address bar on /track/<number> while tracking, so it can be shared or refreshed
   useEffect(() => {
     try {
+      if (activeTrackingOrderId) {
+        localStorage.setItem('dryclean_last_track_id', activeTrackingOrderId);
+      }
       const keep = window.location.search.replace(/([?&])track=[^&]*&?/, '$1').replace(/[?&]$/, '');
-      const want = currentPage === 'track-order' && activeTrackingOrderId ? `/track/${activeTrackingOrderId}` : '/';
-      if (window.location.pathname !== want && (want !== '/' || window.location.pathname.startsWith('/track'))) window.history.replaceState(null, '', want + keep);
+      const want = currentPage === 'track-order'
+        ? (activeTrackingOrderId ? `/track/${activeTrackingOrderId}` : '/track')
+        : '/';
+      if (window.location.pathname !== want && (want !== '/' || window.location.pathname.startsWith('/track'))) {
+        window.history.replaceState(null, '', want + keep);
+      }
     } catch { /* ignore */ }
   }, [currentPage, activeTrackingOrderId]);
   const [isPageLoading, setIsPageLoading] = useState(false);

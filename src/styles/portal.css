@@ -295,6 +295,214 @@
 @media(max-width:600px){.ldm-map{height:250px}.ldm-driver{width:100%}.ldm-driver .tx{flex:1}}
 @media(prefers-reduced-motion:reduce){.ldm-live i{animation:none}.ldm-van{transition:none}}
 
+/* ---------- Modern Professional Approval Card (Track page) ---------- */
+.trk-appr-pro {
+  margin-top: 1.2rem;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid #FDBA74;
+  overflow: hidden;
+  box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.12), 0 8px 10px -6px rgba(249, 115, 22, 0.08);
+}
+.trk-appr-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-bottom: 1px solid #FED7AA;
+}
+.trk-appr-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #F97316;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.trk-appr-titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.trk-appr-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #C2410C;
+}
+.trk-appr-main {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #431407;
+}
+.trk-delta-badge {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+}
+.trk-delta-badge.plus {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid #FCA5A5;
+}
+.trk-delta-badge.minus {
+  background: #F0FDF4;
+  color: #16A34A;
+  border: 1px solid #86EFAC;
+}
+.trk-appr-body {
+  padding: 1.2rem;
+}
+.trk-appr-desc {
+  margin: 0 0 0.9rem;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.trk-appr-note {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border-left: 3px solid #F59E0B;
+  font-size: 0.85rem;
+  color: #78350F;
+  margin-bottom: 0.9rem;
+}
+.trk-items-box {
+  background: #F8FAFC;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  border: 1px solid #E2E8F0;
+  margin-bottom: 1rem;
+}
+.trk-items-hdr {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  margin-bottom: 0.6rem;
+}
+.trk-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed #E2E8F0;
+  font-size: 0.9rem;
+}
+.trk-item-row:last-child {
+  border-bottom: none;
+}
+.trk-item-name {
+  flex: 1;
+  font-weight: 700;
+  color: #1E293B;
+}
+.trk-item-qty {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: #E2E8F0;
+  color: #475569;
+  margin: 0 0.75rem;
+}
+.trk-item-price {
+  font-weight: 800;
+  color: #0F172A;
+}
+.trk-summary-box {
+  border-top: 1px solid #E2E8F0;
+  padding-top: 0.75rem;
+  margin-bottom: 1rem;
+}
+.trk-sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  color: #64748B;
+  padding: 0.25rem 0;
+}
+.trk-sum-row s {
+  color: #94A3B8;
+  font-size: 0.95rem;
+}
+.trk-sum-row.total {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0F172A;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #CBD5E1;
+  margin-top: 0.35rem;
+}
+.trk-sum-row.total b {
+  color: #073B1B;
+  font-size: 1.3rem;
+}
+.text-warn {
+  color: #DC2626;
+  font-weight: 800;
+}
+.text-ok {
+  color: #16A34A;
+  font-weight: 800;
+}
+.trk-appr-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.trk-btn-approve {
+  flex: 1;
+  min-width: 160px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 12px;
+  background: #073B1B;
+  color: #FFFFFF;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.trk-btn-approve:hover:not(:disabled) {
+  background: #0A4F25;
+}
+.trk-btn-approve:disabled {
+  opacity: 0.6;
+}
+.trk-btn-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.85rem 1.2rem;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px solid #CBD5E1;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.trk-btn-call:hover {
+  background: #F8FAFC;
+}
+
 /* ---------- approval card (Track page) ---------- */
 .trk-appr{margin-top:1.2rem;padding:1.1rem 1.2rem;border-radius:20px;background:#FFFBEB;box-shadow:inset 0 0 0 1.5px #FCD34D}
 .trk-appr-h{display:flex;align-items:center;gap:.7rem}
