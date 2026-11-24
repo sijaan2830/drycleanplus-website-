@@ -892,20 +892,22 @@
 .vip-plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-items: stretch;
+  align-items: start !important;
+  justify-items: stretch;
   gap: 1rem;
   margin: 0 0 1.6rem;
+  height: auto !important;
 }
 .vip-plan {
   position: relative;
   background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
-  border-radius: 20px;
-  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  padding: 0.9rem 1.1rem !important;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   appearance: none;
   -webkit-appearance: none;
@@ -913,8 +915,11 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: 112px;
+  justify-content: flex-start !important;
+  height: auto !important;
+  min-height: 96px !important;
+  max-height: 110px !important;
+  align-self: start !important;
   overflow: visible;
 }
 .vip-plan:hover {
@@ -1245,8 +1250,8 @@
 
 @media(max-width: 640px) {
   .vip-hero-title { font-size: 1.6rem; }
-  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.25rem; }
-  .vip-plan { padding: 0.85rem 0.75rem; border-radius: 16px; min-height: 96px; }
+  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.25rem; align-items: start !important; height: auto !important; }
+  .vip-plan { padding: 0.85rem 0.75rem !important; border-radius: 16px; min-height: 96px !important; max-height: 110px !important; height: auto !important; align-self: start !important; }
   .vip-plan .tit { font-size: 0.84rem; }
   .vip-plan .pr { font-size: 1.35rem; }
   .vip-plan .pr small { font-size: 0.7rem; }
@@ -1282,8 +1287,8 @@
 }
 
 @media(max-width: 480px) {
-  .vip-plans { grid-template-columns: 1fr; gap: 0.6rem; }
-  .vip-plan { min-height: 104px; padding: 0.95rem 1rem; }
+  .vip-plans { grid-template-columns: 1fr; gap: 0.6rem; align-items: start !important; height: auto !important; }
+  .vip-plan { min-height: 96px !important; max-height: 110px !important; height: auto !important; align-self: start !important; padding: 0.85rem 1rem !important; }
   .vip-plan .tit { font-size: 0.92rem; }
   .vip-plan .pr { font-size: 1.45rem; }
   .vip-plan .sub { font-size: 0.68rem; }

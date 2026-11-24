@@ -63,12 +63,13 @@ export function VipPage() {
       </div>
 
       {/* Plan Selector with Executive Compact Cards matching Mobile App */}
-      <div className="vip-plans">
+      <div className="vip-plans" style={{ alignItems: 'start', height: 'auto' }}>
         <button
           type="button"
           className={`vip-plan ${plan === 'm' ? 'on' : ''}`}
           onClick={() => setPlan('m')}
           aria-pressed={plan === 'm'}
+          style={{ height: 'auto', maxHeight: '108px', alignSelf: 'start' }}
         >
           <div className="vip-plan-header">
             <span className="tit">Monthly Plan</span>
@@ -91,6 +92,7 @@ export function VipPage() {
           className={`vip-plan ${plan === 'a' ? 'on' : ''}`}
           onClick={() => setPlan('a')}
           aria-pressed={plan === 'a'}
+          style={{ height: 'auto', maxHeight: '108px', alignSelf: 'start' }}
         >
           <span className="save-tag">SAVE £12/YR</span>
           <div className="vip-plan-header">

@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: drycleanplus-website
-    env: static
+    name: drycleanplus-website-
+    runtime: static
     buildCommand: npm run build
-    staticPublishPath: ./dist
+    staticPublishPath: dist
     routes:
       - type: rewrite
         source: /*

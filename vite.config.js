@@ -327,9 +327,31 @@ export default defineConfig(({ mode }) => {
             const notFoundPath = path.join(distPath, '404.html')
             if (fs.existsSync(indexPath)) {
               fs.copyFileSync(indexPath, notFoundPath)
+
+              // Pre-generate static HTML folders so Render serves 200 even without custom rewrites
+              const routes = [
+                'vip',
+                'prepaid-packs',
+                'promotions',
+                'track',
+                'new-order',
+                'how-it-works',
+                'services-directory',
+                'pricing',
+                'help',
+                'support',
+                'about'
+              ]
+              for (const r of routes) {
+                const routeDir = path.join(distPath, r)
+                if (!fs.existsSync(routeDir)) {
+                  fs.mkdirSync(routeDir, { recursive: true })
+                }
+                fs.copyFileSync(indexPath, path.join(routeDir, 'index.html'))
+              }
             }
           } catch (e) {
-            console.error('Failed to copy 404.html:', e)
+            console.error('Failed to copy 404.html / route fallbacks:', e)
           }
         }
       }
