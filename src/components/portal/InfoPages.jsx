@@ -72,7 +72,7 @@ export function VipPage() {
           <div className="vip-plan-header">
             <div className="tit">Monthly Plan</div>
             <div className="vip-radio">
-              {plan === 'm' ? <CheckCircle size={22} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+              {plan === 'm' ? <CheckCircle size={18} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
             </div>
           </div>
           <div className="pr">£3.99 <small>/ month</small></div>
@@ -88,7 +88,7 @@ export function VipPage() {
           <div className="vip-plan-header">
             <div className="tit">Annual Plan</div>
             <div className="vip-radio">
-              {plan === 'a' ? <CheckCircle size={22} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+              {plan === 'a' ? <CheckCircle size={18} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
             </div>
           </div>
           <div className="pr">£2.99 <small>/ month</small></div>
