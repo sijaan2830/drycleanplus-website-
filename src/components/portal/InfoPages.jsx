@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Percent, Crown, Phone, Mail, Copy, Check, CheckCircle, HelpCircle, Tag, Clock, Gift, Sparkles, ArrowRight, ShieldCheck, Star } from 'lucide-react';
+import { Percent, Crown, Phone, Mail, Copy, Check, CheckCircle, HelpCircle, Tag, Clock, Gift, Sparkles, ArrowRight, ArrowLeft, ShieldCheck, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { offerAmount, offerEnds } from './offerLook';
 import { money, telHref } from '../../data/siteDefaults';
@@ -37,231 +37,250 @@ export function VipPage() {
   const netSavings = Math.max(0, totalSaved - planCost);
 
   return (
-    <div className="dc-wrap" style={{ maxWidth: 780, paddingBottom: '5rem' }}>
-      <Head t="VIP Club Membership" s="Everything you love about DrycleanPlus, for less." />
-
-      {/* Hero Card matching Mobile App */}
-      <div className="vip-hero-card">
-        <div className="vip-hero-top">
-          <DrycleanPlusLogo size="md" isDark={true} />
-          <span className="vip-badge">
-            <Crown size={13} color="#FFC73A" /> {isPlusMember ? 'ACTIVE MEMBER' : 'VIP CLUB'}
-          </span>
+    <div className="vip-page-screen">
+      <div className="vip-page-container">
+        {/* Top Header / Bar */}
+        <div className="vip-page-nav">
+          <button type="button" className="vip-nav-back" onClick={() => navigateTo('home')} aria-label="Go back">
+            <ArrowLeft size={18} />
+          </button>
+          <div className="vip-nav-center">
+            <Crown size={22} color="#FFD25E" />
+            <span>DrycleanPlus+ VIP</span>
+          </div>
+          <div style={{ width: 38 }} />
         </div>
 
-        <h2 className="vip-hero-title">Skip the service fee, every order.</h2>
-        <p className="vip-hero-sub">Free doorstep collection & delivery on every order, 15% VIP discount, and priority electric van slots.</p>
-
-        <div className="vip-gold-chip">
-          <div className="coin">
-            <Sparkles size={20} color="#0A2468" />
-          </div>
-          <div className="txt">
-            Save <b>£2.99</b> on every order + <b>15% off</b> all services
-          </div>
-        </div>
-      </div>
-
-      {/* Plan Selector with Executive Compact Cards matching Mobile App */}
-      <div className="vip-plans" style={{ alignItems: 'start', height: 'auto' }}>
-        <button
-          type="button"
-          className={`vip-plan ${plan === 'm' ? 'on' : ''}`}
-          onClick={() => setPlan('m')}
-          aria-pressed={plan === 'm'}
-          style={{ height: 'auto', maxHeight: '108px', alignSelf: 'start' }}
-        >
-          <div className="vip-plan-header">
-            <span className="tit">Monthly Plan</span>
-            <div className="vip-radio">
-              {plan === 'm' ? (
-                <CheckCircle size={17} color="#1350D1" fill="#EEF2FF" />
-              ) : (
-                <div className="vip-radio-dot" />
-              )}
+        {/* Hero Card matching Mobile App _buildHeroCard */}
+        <div className="vip-hero-card">
+          <div className="vip-hero-top">
+            <div className="vip-hero-brand">
+              <span>Dryclean</span><span className="gold">Plus+</span>
             </div>
-          </div>
-          <div className="pr">
-            £3.99 <small>/ month</small>
-          </div>
-          <div className="sub">Billed monthly · Cancel anytime</div>
-        </button>
-
-        <button
-          type="button"
-          className={`vip-plan ${plan === 'a' ? 'on' : ''}`}
-          onClick={() => setPlan('a')}
-          aria-pressed={plan === 'a'}
-          style={{ height: 'auto', maxHeight: '108px', alignSelf: 'start' }}
-        >
-          <span className="save-tag">SAVE £12/YR</span>
-          <div className="vip-plan-header">
-            <span className="tit">Annual Plan</span>
-            <div className="vip-radio">
-              {plan === 'a' ? (
-                <CheckCircle size={17} color="#1350D1" fill="#EEF2FF" />
-              ) : (
-                <div className="vip-radio-dot" />
-              )}
-            </div>
-          </div>
-          <div className="pr">
-            £2.99 <small>/ month</small>
-          </div>
-          <div className="sub">£35.88 billed annually</div>
-        </button>
-      </div>
-
-      {/* "What you get" Benefits Card */}
-      <div className="vip-card">
-        <h3 className="vip-sec-title">What you get</h3>
-        <div className="vip-benefits">
-          <div className="vip-benefit">
-            <div className="icon" style={{ background: 'linear-gradient(135deg, #0B6E64, #12A38A)' }}>
-              <Tag size={20} color="#fff" />
-            </div>
-            <div>
-              <b>No service fee</b>
-              <p>Skip the £2.99 delivery & service fee on every order</p>
+            <div className="vip-pass-pill">
+              <Star size={13} fill="#07194A" color="#07194A" />
+              <span>VIP PASS</span>
             </div>
           </div>
 
-          <div className="vip-benefit">
-            <div className="icon" style={{ background: 'linear-gradient(135deg, #E26A00, #FFB400)' }}>
-              <Percent size={20} color="#fff" />
-            </div>
-            <div>
-              <b>15% VIP discount</b>
-              <p>Automatic 15% off across all dry cleaning, laundry & alterations</p>
-            </div>
-          </div>
+          <h2 className="vip-hero-title">
+            Skip the service fee.<br />Save on every order.
+          </h2>
+          <p className="vip-hero-sub">
+            Unlimited collections, priority booking slots, and 10% bonus credit on all prepaid packages.
+          </p>
 
-          <div className="vip-benefit">
-            <div className="icon" style={{ background: 'linear-gradient(135deg, #4338CA, #6D4AFF)' }}>
-              <Clock size={20} color="#fff" />
+          <div className="vip-stat-chip">
+            <div className="coin">
+              <Sparkles size={19} color="#091E5B" />
             </div>
-            <div>
-              <b>Priority van slots</b>
-              <p>Pick prime morning and evening collection slots first</p>
-            </div>
-          </div>
-
-          <div className="vip-benefit">
-            <div className="icon" style={{ background: 'linear-gradient(135deg, #E11D48, #F43F5E)' }}>
-              <Gift size={20} color="#fff" />
-            </div>
-            <div>
-              <b>Member offers & perks</b>
-              <p>Exclusive seasonal bundles, prepaid pack deals & direct hotline</p>
-            </div>
-          </div>
-
-          <div className="vip-benefit">
-            <div className="icon" style={{ background: 'linear-gradient(135deg, #1553D6, #3B82F6)' }}>
-              <Phone size={20} color="#fff" />
-            </div>
-            <div>
-              <b>Dedicated VIP concierge</b>
-              <p>Direct priority line to our dispatchers & 24h express turnaround</p>
+            <div className="txt">
+              Save <span className="gold-text">£2.99 fee</span> automatically every single time!
             </div>
           </div>
         </div>
-      </div>
 
-      {/* "How much will you save?" Interactive Calculator Card */}
-      <div className="vip-card">
-        <h3 className="vip-sec-title">How much will you save?</h3>
-        <p className="dc-mut" style={{ margin: '0 0 1.2rem', fontSize: '.88rem' }}>
-          Drag the slider to see your estimated annual savings based on your monthly orders.
-        </p>
-
-        <div className="vip-calc">
-          <div className="vip-calc-header">
-            <span>Monthly dry cleaning & laundry orders:</span>
-            <b>{orders} order{orders > 1 ? 's' : ''} / month</b>
-          </div>
-
-          <input
-            type="range"
-            min="1"
-            max="8"
-            value={orders}
-            onChange={(e) => setOrders(Number(e.target.value))}
-            className="vip-slider"
-          />
-
-          <div className="vip-slider-labels">
-            <span>1 / mo</span>
-            <span>3 / mo (Average)</span>
-            <span>8 / mo</span>
-          </div>
-
-          <div className="vip-savings-box">
-            <div className="row">
-              <span>Service fees saved (12 mo):</span>
-              <b>£{feesSaved.toFixed(2)}</b>
-            </div>
-            <div className="row">
-              <span>15% VIP discount savings (est):</span>
-              <b>£{discountSaved.toFixed(2)}</b>
-            </div>
-            <div className="row">
-              <span>Plan cost ({plan === 'a' ? 'Annual £2.99/mo' : 'Monthly £3.99/mo'}):</span>
-              <span style={{ color: '#64748b' }}>−£{planCost.toFixed(2)}</span>
-            </div>
-            <div className="total-savings">
-              <div>
-                <small>Estimated Net Annual Savings</small>
-                <b>£{netSavings.toFixed(2)}</b>
+        {/* Plan Selector matching Mobile App _buildPlanSelector: ALWAYS 2 COLUMNS SIDE-BY-SIDE */}
+        <div className="vip-plans-grid">
+          {/* Monthly Plan */}
+          <button
+            type="button"
+            className={`vip-plan-tile ${plan === 'm' ? 'is-selected' : 'is-glass'}`}
+            onClick={() => setPlan('m')}
+            aria-pressed={plan === 'm'}
+          >
+            <div className="vip-tile-head">
+              <span className="tit">Monthly Plan</span>
+              <div className="vip-tile-radio">
+                {plan === 'm' ? (
+                  <CheckCircle size={18} color="#1350D1" fill="#EEF2FF" />
+                ) : (
+                  <div className="vip-radio-glass-dot" />
+                )}
               </div>
-              <span className="save-badge">
-                <Sparkles size={14} /> You save £{(netSavings / 12).toFixed(2)} / mo
-              </span>
+            </div>
+            <div className="vip-tile-price">
+              £3.99 <small>/ month</small>
+            </div>
+            <div className="vip-tile-sub">
+              Billed monthly · Cancel anytime
+            </div>
+          </button>
+
+          {/* Annual Plan */}
+          <button
+            type="button"
+            className={`vip-plan-tile ${plan === 'a' ? 'is-selected' : 'is-glass'}`}
+            onClick={() => setPlan('a')}
+            aria-pressed={plan === 'a'}
+          >
+            <span className="vip-tile-badge">SAVE £12/YR</span>
+            <div className="vip-tile-head">
+              <span className="tit">Annual Plan</span>
+              <div className="vip-tile-radio">
+                {plan === 'a' ? (
+                  <CheckCircle size={18} color="#1350D1" fill="#EEF2FF" />
+                ) : (
+                  <div className="vip-radio-glass-dot" />
+                )}
+              </div>
+            </div>
+            <div className="vip-tile-price">
+              £2.99 <small>/ month</small>
+            </div>
+            <div className="vip-tile-sub">
+              £35.88 billed annually
+            </div>
+          </button>
+        </div>
+
+        {/* Interactive Savings Calculator matching Mobile App _buildInteractiveCalculator */}
+        <div className="vip-app-card">
+          <div className="vip-calc-title-row">
+            <div className="vip-calc-ic-box">
+              <Sparkles size={20} color="#1350D1" />
+            </div>
+            <div>
+              <h3 className="vip-app-card-title">Interactive Savings Calculator</h3>
+              <p className="vip-app-card-sub">Drag the slider to see your yearly return</p>
+            </div>
+          </div>
+
+          <div className="vip-slider-wrap">
+            <div className="vip-slider-head">
+              <span>Orders per month:</span>
+              <b>{orders} order{orders > 1 ? 's' : ''} / month</b>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="8"
+              value={orders}
+              onChange={(e) => setOrders(Number(e.target.value))}
+              className="vip-app-slider"
+            />
+            <div className="vip-slider-marks">
+              <span>1 / mo</span>
+              <span>3 / mo (Average)</span>
+              <span>8 / mo</span>
+            </div>
+          </div>
+
+          <div className="vip-calc-results">
+            <div className="vip-roi-head">
+              <span className="vip-roi-label">ESTIMATED NET SAVINGS</span>
+              <span className="vip-roi-badge">ROI POSITIVE</span>
+            </div>
+            <div className="vip-roi-amount">
+              £{netSavings.toFixed(2)} <small>/ year</small>
+            </div>
+            <p className="vip-roi-desc">
+              {orders >= 2 ? (
+                <>You avoid <b>£{feesSaved.toFixed(2)}</b> in booking fees and pay only <b>£{planCost.toFixed(2)}</b> for membership.</>
+              ) : (
+                <>At 1 order/month you already break even and unlock all VIP priority benefits for free!</>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* VIP Privileges matching Mobile App _buildPrivilegesSection */}
+        <div className="vip-app-card">
+          <h3 className="vip-app-card-title">DrycleanPlus+ VIP Privileges</h3>
+          <p className="vip-app-card-sub">Included automatically across all services and items</p>
+
+          <div className="vip-privilege-list">
+            <div className="vip-privilege-item">
+              <div className="vip-privilege-ic" style={{ background: 'linear-gradient(135deg, #0B6E64 0%, #14B89A 100%)' }}>
+                <Tag size={20} color="#fff" />
+              </div>
+              <div className="vip-privilege-info">
+                <b>£0 Service Fees Always</b>
+                <p>Save £2.99 on every booking with no order limit or caps.</p>
+              </div>
+            </div>
+
+            <div className="vip-privilege-item">
+              <div className="vip-privilege-ic" style={{ background: 'linear-gradient(135deg, #E26A00 0%, #FFB400 100%)' }}>
+                <Percent size={20} color="#fff" />
+              </div>
+              <div className="vip-privilege-info">
+                <b>15% VIP Member Discount</b>
+                <p>Automatic 15% discount applied across all dry cleaning & laundry.</p>
+              </div>
+            </div>
+
+            <div className="vip-privilege-item">
+              <div className="vip-privilege-ic" style={{ background: 'linear-gradient(135deg, #4338CA 0%, #6D4AFF 100%)' }}>
+                <Clock size={20} color="#fff" />
+              </div>
+              <div className="vip-privilege-info">
+                <b>Priority Van Routing</b>
+                <p>Pick prime morning and evening doorstep collection slots first.</p>
+              </div>
+            </div>
+
+            <div className="vip-privilege-item">
+              <div className="vip-privilege-ic" style={{ background: 'linear-gradient(135deg, #E11D48 0%, #F43F5E 100%)' }}>
+                <Gift size={20} color="#fff" />
+              </div>
+              <div className="vip-privilege-info">
+                <b>VIP Perks & Free Items</b>
+                <p>Exclusive seasonal bundles, prepaid pack deals & VIP bonus credits.</p>
+              </div>
+            </div>
+
+            <div className="vip-privilege-item">
+              <div className="vip-privilege-ic" style={{ background: 'linear-gradient(135deg, #1553D6 0%, #3B82F6 100%)' }}>
+                <Phone size={20} color="#fff" />
+              </div>
+              <div className="vip-privilege-info">
+                <b>Concierge Dispatch Line</b>
+                <p>Direct priority line to our dispatchers & 24h express turnaround.</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Action CTA Card */}
-      <div className="vip-action-dock">
-        {isPlusMember ? (
-          <div className="vip-active-box">
-            <div className="icon"><Check size={24} color="#059669" /></div>
-            <div style={{ flex: 1 }}>
-              <b>You are a DrycleanPlus+ VIP Member!</b>
-              <p>Your 15% discount and free delivery are applied automatically at checkout.</p>
-            </div>
-            <button
-              type="button"
-              className="dc-btn gold"
-              onClick={() => openBookingWizard()}
-            >
-              Book with VIP perks
-            </button>
-          </div>
-        ) : (
-          <div className="vip-join-box">
-            <div style={{ flex: 1 }}>
-              <b>Join DrycleanPlus+ VIP Club</b>
-              <p>{plan === 'a' ? 'Annual Plan · £2.99/mo · £35.88 billed once a year' : 'Monthly Plan · £3.99/mo · cancel anytime'}</p>
-            </div>
-            <div className="vip-join-btns">
+        {/* Subscribe CTA Section */}
+        <div className="vip-cta-box">
+          {isPlusMember ? (
+            <div style={{ textAlign: 'center', color: '#D1FAE5' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: '1.05rem', color: '#6EE7B7' }}>
+                <Check size={20} /> Active VIP Plus+ Member
+              </div>
+              <p style={{ margin: '4px 0 12px', fontSize: '.84rem', color: 'rgba(255,255,255,.85)' }}>
+                Your 15% discount and £0 delivery fee are active on all orders.
+              </p>
               <button
                 type="button"
-                className="dc-btn gold"
+                className="vip-cta-btn"
+                onClick={() => openBookingWizard()}
+              >
+                Book with VIP perks
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="vip-cta-btn"
                 onClick={() => {
                   setIsPlusMember?.(true);
-                  showToast?.('Welcome to DrycleanPlus+ VIP Club! 15% discount active.', 'success');
+                  showToast?.(plan === 'a' ? "🎉 Welcome to DrycleanPlus VIP Annual Member!" : "🎉 Welcome to DrycleanPlus VIP Monthly Member!", 'success');
+                  openBookingWizard?.();
                 }}
               >
-                <Crown size={16} /> Activate VIP Now
+                <Crown size={20} color="#07194A" />
+                <span>Join DrycleanPlus+ VIP ({plan === 'a' ? '£2.99/mo' : '£3.99/mo'})</span>
               </button>
-              <a href="tel:+447424866802" className="dc-btn glass">
-                <Phone size={15} /> Call to join
-              </a>
-            </div>
-          </div>
-        )}
+              <div className="vip-cta-sub">
+                <ShieldCheck size={15} color="#A7F3D0" />
+                <span>Cancel anytime with 1-click in your account · No lock-in</span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

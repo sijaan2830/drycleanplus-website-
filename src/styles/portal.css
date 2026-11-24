@@ -800,414 +800,467 @@
 @media(max-width:340px){.rf-btns{grid-template-columns:1fr}.rf h3{font-size:1.3rem}}
 
 /* ==========================================================================
-   VIP Club Membership Page Styles (Executive Luxury Design)
+   VIP Club Membership Page (Full Royal Blue Experience matching Mobile App)
    ========================================================================== */
+.vip-page-screen {
+  background: linear-gradient(180deg, #1E5FD8 0%, #1346BA 45%, #0B2E86 100%);
+  min-height: 100vh;
+  width: 100%;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+  padding: 1.2rem 1rem 5rem;
+}
+.vip-page-container {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Top Nav */
+.vip-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.2rem 0.6rem;
+}
+.vip-nav-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.vip-nav-back:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.05);
+}
+.vip-nav-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+/* Hero Card */
 .vip-hero-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #0B1F5B 0%, #152C75 50%, #081640 100%);
+  background: linear-gradient(135deg, #091E5B 0%, #13368E 50%, #1B4ABF 100%);
   border-radius: 26px;
-  padding: 2.2rem 2rem;
+  padding: 1.5rem 1.3rem;
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 45px rgba(11, 31, 91, 0.28);
-  margin-bottom: 1.6rem;
-}
-.vip-hero-card::before {
-  content: '';
-  position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(253, 224, 71, 0.22) 0%, rgba(253, 224, 71, 0) 70%);
-  pointer-events: none;
+  border: 2px solid rgba(255, 210, 94, 0.85);
+  box-shadow: 0 16px 36px rgba(2, 16, 76, 0.4);
 }
 .vip-hero-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1rem;
 }
-.vip-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 199, 58, 0.18);
-  border: 1px solid rgba(255, 199, 58, 0.5);
-  color: #FFC73A;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-}
-.vip-hero-title {
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  font-size: 2.1rem;
+.vip-hero-brand {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.35rem;
   font-weight: 900;
   color: #FFFFFF;
-  line-height: 1.15;
-  margin: 0 0 0.7rem;
   letter-spacing: -0.4px;
 }
-.vip-hero-sub {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.98rem;
-  line-height: 1.55;
-  margin: 0 0 1.6rem;
-  max-width: 560px;
+.vip-hero-brand .gold {
+  color: #FFD25E;
 }
-.vip-gold-chip {
+.vip-pass-pill {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  background: linear-gradient(90deg, #FDE68A 0%, #F59E0B 100%);
-  border-radius: 18px;
-  padding: 10px 18px;
-  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFD25E 0%, #FFAE19 100%);
+  color: #07194A;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 12px rgba(255, 174, 25, 0.4);
 }
-.vip-gold-chip .coin {
-  width: 38px;
-  height: 38px;
+.vip-hero-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.5px;
+}
+.vip-hero-sub {
+  color: #D2E1FF;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin: 0 0 1.1rem;
+  font-weight: 500;
+}
+.vip-stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 8px 12px;
+}
+.vip-stat-chip .coin {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: radial-gradient(circle, #FFF0B8 0%, #FFC73A 50%, #D69400 100%);
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
-.vip-gold-chip .txt {
-  color: #0F172A;
-  font-size: 0.94rem;
-  font-weight: 700;
+.vip-stat-chip .txt {
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
-.vip-gold-chip .txt b {
-  color: #0B1F5B;
+.vip-stat-chip .gold-text {
+  color: #FFD25E;
   font-weight: 900;
 }
 
-/* Plan Selector with Executive Compact Cards matching Flutter App */
-.vip-plans {
+/* Plan Selector Grid: ALWAYS 2 COLUMNS SIDE BY SIDE */
+.vip-plans-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  align-items: start !important;
-  justify-items: stretch;
-  gap: 1rem;
-  margin: 0 0 1.6rem;
-  height: auto !important;
+  gap: 0.75rem;
+  align-items: stretch;
 }
-.vip-plan {
+.vip-plan-tile {
   position: relative;
-  background: #FFFFFF;
-  border: 1.5px solid #E2E8F0;
-  border-radius: 18px;
-  padding: 0.9rem 1.1rem !important;
+  border-radius: 20px;
+  padding: 0.95rem 0.9rem;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start !important;
-  height: auto !important;
-  min-height: 96px !important;
-  max-height: 110px !important;
-  align-self: start !important;
-  overflow: visible;
+  justify-content: flex-start;
+  min-height: 102px;
+  border: 1.5px solid transparent;
 }
-.vip-plan:hover {
-  border-color: #3B82F6;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(19, 80, 209, 0.1);
+.vip-plan-tile.is-selected {
+  background: #FFFFFF;
+  border: 3px solid #FFD25E;
+  box-shadow: 0 10px 28px rgba(2, 16, 76, 0.35);
+  color: #091E5B;
 }
-.vip-plan.on {
-  border: 2px solid #FFD25E;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF5 100%);
-  box-shadow: 0 12px 30px rgba(19, 80, 209, 0.12), 0 0 0 3px rgba(255, 210, 94, 0.14);
+.vip-plan-tile.is-selected .tit {
+  color: #091E5B;
+  font-weight: 800;
 }
-.vip-plan-header {
+.vip-plan-tile.is-selected .vip-tile-price {
+  color: #1350D1;
+  font-weight: 900;
+}
+.vip-plan-tile.is-selected .vip-tile-price small {
+  color: #5B6B9A;
+}
+.vip-plan-tile.is-selected .vip-tile-sub {
+  color: #5B6B9A;
+  font-weight: 500;
+}
+.vip-plan-tile.is-glass {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+}
+.vip-plan-tile.is-glass:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.vip-plan-tile.is-glass .tit {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.vip-plan-tile.is-glass .vip-tile-price {
+  color: #FFFFFF;
+  font-weight: 900;
+}
+.vip-plan-tile.is-glass .vip-tile-price small {
+  color: rgba(255, 255, 255, 0.75);
+}
+.vip-plan-tile.is-glass .vip-tile-sub {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+.vip-tile-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
-.vip-radio {
+.vip-tile-head .tit {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+.vip-tile-radio {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
-.vip-radio-dot {
-  width: 16px;
-  height: 16px;
+.vip-radio-glass-dot {
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  border: 1.5px solid #CBD5E1;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
   background: transparent;
 }
-.vip-plan .save-tag {
-  position: absolute;
-  top: -8px;
-  right: 10px;
-  background: linear-gradient(135deg, #FFD25E 0%, #FFAC1C 100%);
-  color: #07194A;
-  font-size: 0.62rem;
-  font-weight: 900;
-  padding: 2px 7px;
-  border-radius: 999px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-  line-height: 1.2;
-  z-index: 2;
-}
-.vip-plan .tit {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #091E5B;
-  margin: 0;
-  line-height: 1.2;
-}
-.vip-plan .pr {
-  font-size: 1.55rem;
-  font-weight: 900;
-  color: #1350D1;
+.vip-tile-price {
+  font-size: 1.45rem;
   display: flex;
   align-items: baseline;
   gap: 3px;
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.3px;
   margin: 1px 0;
-  line-height: 1.15;
-}
-.vip-plan .pr small {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: #5B6B9A;
-  letter-spacing: 0;
-}
-.vip-plan .sub {
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: #6C7C99;
-  margin: 0;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.vip-tile-price small {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.vip-tile-sub {
+  font-size: 0.66rem;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+.vip-tile-badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  background: linear-gradient(135deg, #FFD25E 0%, #FFAE19 100%);
+  color: #07194A;
+  font-size: 0.6rem;
+  font-weight: 900;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  line-height: 1.2;
+  z-index: 2;
 }
 
-/* Benefits Card */
-.vip-card {
+/* White App Cards */
+.vip-app-card {
   background: #FFFFFF;
   border-radius: 24px;
-  padding: 2rem 1.8rem;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
-  margin-bottom: 1.6rem;
+  padding: 1.4rem 1.3rem;
+  color: #091E5B;
+  box-shadow: 0 12px 32px rgba(2, 16, 76, 0.28);
 }
-.vip-sec-title {
-  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.35rem;
-  font-weight: 900;
-  color: #0F172A;
-  margin: 0 0 1.2rem;
+.vip-app-card-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #091E5B;
+  margin: 0;
+  letter-spacing: -0.3px;
 }
-.vip-benefits {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+.vip-app-card-sub {
+  color: #5B6B9A;
+  font-size: 0.8rem;
+  margin: 3px 0 0;
+  font-weight: 500;
 }
-.vip-benefit {
+
+/* Calculator Section */
+.vip-calc-title-row {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 12px;
+  margin-bottom: 1.1rem;
 }
-.vip-benefit .icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
+.vip-calc-ic-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #EEF4FF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
 }
-.vip-benefit b {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #0F172A;
-  display: block;
-  margin-bottom: 3px;
+.vip-slider-wrap {
+  margin-bottom: 1.1rem;
 }
-.vip-benefit p {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #64748B;
-  margin: 0;
-  line-height: 1.45;
-}
-
-/* Calculator Card */
-.vip-calc {
-  display: flex;
-  flex-direction: column;
-}
-.vip-calc-header {
+.vip-slider-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.6rem;
+}
+.vip-slider-head b {
+  color: #091E5B;
+  font-weight: 800;
   font-size: 0.95rem;
-  font-weight: 700;
-  color: #334155;
-  margin-bottom: 1rem;
 }
-.vip-calc-header b {
-  color: #0B1F5B;
-  font-size: 1.15rem;
-  font-weight: 900;
-}
-.vip-slider {
+.vip-app-slider {
   width: 100%;
-  height: 8px;
+  height: 7px;
   border-radius: 4px;
   background: #E2E8F0;
-  accent-color: #1C61E4;
+  accent-color: #1350D1;
   cursor: pointer;
 }
-.vip-slider-labels {
+.vip-slider-marks {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: #94A3B8;
   font-weight: 600;
-  margin: 0.6rem 0 1.4rem;
+  margin-top: 0.4rem;
 }
-.vip-savings-box {
+.vip-calc-results {
   background: #F8FAFC;
   border-radius: 18px;
-  padding: 1.4rem;
+  padding: 1.1rem;
   border: 1px solid #E2E8F0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
 }
-.vip-savings-box .row {
+.vip-roi-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.92rem;
-  color: #475569;
-}
-.vip-savings-box .row b {
-  color: #0F172A;
-  font-weight: 800;
-}
-.vip-savings-box .total-savings {
-  margin-top: 0.6rem;
-  padding-top: 1rem;
-  border-top: 1px dashed #CBD5E1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-}
-.vip-savings-box .total-savings small {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: #059669;
-}
-.vip-savings-box .total-savings b {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #059669;
-  letter-spacing: -0.5px;
-}
-.vip-savings-box .save-badge {
-  background: #ECFDF5;
-  border: 1px solid #A7F3D0;
-  color: #059669;
-  font-weight: 800;
-  font-size: 0.86rem;
-  padding: 8px 14px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* VIP Action Dock */
-.vip-action-dock {
-  margin-top: 1.4rem;
-}
-.vip-join-box {
-  background: #FFFFFF;
-  border-radius: 22px;
-  padding: 1.6rem 1.8rem;
-  border: 2px solid #E2E8F0;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-}
-.vip-join-box b {
-  font-size: 1.15rem;
-  font-weight: 900;
-  color: #0F172A;
-  display: block;
   margin-bottom: 4px;
 }
-.vip-join-box p {
-  font-size: 0.86rem;
+.vip-roi-label {
+  font-size: 0.68rem;
+  font-weight: 800;
   color: #64748B;
+  letter-spacing: 0.5px;
+}
+.vip-roi-badge {
+  background: #DCFCE7;
+  color: #086846;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+.vip-roi-amount {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #086846;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  margin: 2px 0 6px;
+}
+.vip-roi-amount small {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1E6C52;
+}
+.vip-roi-desc {
+  font-size: 0.78rem;
+  color: #1E6C52;
   margin: 0;
+  line-height: 1.4;
+  font-weight: 500;
 }
-.vip-join-btns {
+
+/* VIP Privileges List */
+.vip-privilege-list {
   display: flex;
-  gap: 0.8rem;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 1.1rem;
 }
-.vip-active-box {
-  background: #ECFDF5;
-  border-radius: 22px;
-  padding: 1.6rem;
-  border: 2px solid #A7F3D0;
+.vip-privilege-item {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
-  flex-wrap: wrap;
+  gap: 12px;
 }
-.vip-active-box .icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #D1FAE5;
+.vip-privilege-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
-.vip-active-box b {
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #065F46;
+.vip-privilege-info b {
   display: block;
-  margin-bottom: 2px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #091E5B;
+  margin-bottom: 1px;
 }
-.vip-active-box p {
-  font-size: 0.88rem;
-  color: #047857;
+.vip-privilege-info p {
+  font-size: 0.78rem;
+  color: #5B6B9A;
   margin: 0;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+/* Bottom CTA */
+.vip-cta-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+.vip-cta-btn {
+  width: 100%;
+  padding: 1rem 1.4rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FFD25E 0%, #FFAE19 100%);
+  color: #07194A;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(255, 174, 25, 0.45);
+  transition: all 0.2s ease;
+}
+.vip-cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(255, 174, 25, 0.55);
+}
+.vip-cta-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #D2E1FF;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Shared Executive Button Component */
@@ -1249,19 +1302,6 @@
 }
 
 @media(max-width: 640px) {
-  .vip-hero-title { font-size: 1.6rem; }
-  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-bottom: 1.25rem; align-items: start !important; height: auto !important; }
-  .vip-plan { padding: 0.85rem 0.75rem !important; border-radius: 16px; min-height: 96px !important; max-height: 110px !important; height: auto !important; align-self: start !important; }
-  .vip-plan .tit { font-size: 0.84rem; }
-  .vip-plan .pr { font-size: 1.35rem; }
-  .vip-plan .pr small { font-size: 0.7rem; }
-  .vip-plan .sub { font-size: 0.64rem; }
-  .vip-plan .save-tag { font-size: 0.56rem; padding: 1.5px 6px; top: -7px; right: 6px; }
-  .vip-hero-card { padding: 1.5rem 1.2rem; border-radius: 20px; }
-  .vip-card { padding: 1.35rem 1.15rem; border-radius: 20px; }
-  .vip-join-box { flex-direction: column; align-items: stretch; text-align: center; padding: 1.35rem 1.15rem; }
-  .vip-join-btns { justify-content: center; width: 100%; flex-direction: column; gap: 0.6rem; }
-  .vip-join-btns > * { width: 100%; }
 
   .prepaid-hero-card { padding: 1.4rem 1.15rem; border-radius: 20px; margin-bottom: 1.2rem; }
   .prepaid-hero-title { font-size: 1.55rem; }
@@ -1286,13 +1326,6 @@
   .prepaid-pack-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; }
 }
 
-@media(max-width: 480px) {
-  .vip-plans { grid-template-columns: 1fr; gap: 0.6rem; align-items: start !important; height: auto !important; }
-  .vip-plan { min-height: 96px !important; max-height: 110px !important; height: auto !important; align-self: start !important; padding: 0.85rem 1rem !important; }
-  .vip-plan .tit { font-size: 0.92rem; }
-  .vip-plan .pr { font-size: 1.45rem; }
-  .vip-plan .sub { font-size: 0.68rem; }
-}
 
 /* ==========================================================================
    Prepaid Packs Page & Discount Maker Section (Matching Mobile App)
