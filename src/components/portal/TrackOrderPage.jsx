@@ -22,9 +22,6 @@ function ApprovalCard({ order, intake, phone, onApproved }) {
   const [err, setErr] = useState('');
 
   const a = order.approval || {};
-  const newTotal = Number(a.amount ?? order.transactionAmount ?? order.totalAmount ?? order.pricing?.final ?? 0);
-  const prevTotal = Number(a.previousAmount ?? order.pricing?.estimated ?? order.bookingData?.totalPrice ?? 0);
-  const delta = newTotal - prevTotal;
 
   // Extract counted items from order.items, intake, or approval extras
   const rawList = (Array.isArray(order.items) && order.items.length) ? order.items :
@@ -36,6 +33,17 @@ function ApprovalCard({ order, intake, phone, onApproved }) {
     qty: Number(itm.qty || itm.quantity || itm.actual || 1),
     price: Number(itm.unitPrice || itm.price || 0),
   })).filter(it => it.qty > 0);
+
+  const subtotal = items.reduce((sum, it) => sum + (it.price * it.qty), 0);
+  const serviceFeeEnabled = order.serviceFeeEnabled !== false;
+  const serviceFee = serviceFeeEnabled ? Number(order.serviceFee ?? a.serviceFee ?? order.pricing?.serviceFee ?? 2.99) : 0;
+  const deliveryFeeEnabled = order.deliveryFeeEnabled === true;
+  const deliveryFee = deliveryFeeEnabled ? Number(order.deliveryFee ?? a.deliveryFee ?? order.pricing?.deliveryFee ?? 0) : 0;
+
+  const computedTotal = subtotal + serviceFee + deliveryFee;
+  const newTotal = Number(a.amount ?? order.transactionAmount ?? order.totalAmount ?? (computedTotal > 0 ? computedTotal : subtotal));
+  const prevTotal = Number(a.previousAmount ?? order.pricing?.estimated ?? order.bookingData?.totalPrice ?? 0);
+  const delta = newTotal - prevTotal;
 
   const approve = async () => {
     setBusy(true);
@@ -96,6 +104,24 @@ function ApprovalCard({ order, intake, phone, onApproved }) {
 
         {/* Pricing breakdown */}
         <div className="trk-summary-box">
+          {items.length > 0 && (
+            <div className="trk-sum-row">
+              <span>Garments Subtotal</span>
+              <b>{money(subtotal)}</b>
+            </div>
+          )}
+          {serviceFeeEnabled && serviceFee > 0 && (
+            <div className="trk-sum-row">
+              <span>Service Fee</span>
+              <b>{money(serviceFee)}</b>
+            </div>
+          )}
+          {deliveryFeeEnabled && deliveryFee > 0 && (
+            <div className="trk-sum-row">
+              <span>Delivery Fee</span>
+              <b>{money(deliveryFee)}</b>
+            </div>
+          )}
           {prevTotal > 0 && prevTotal !== newTotal && (
             <div className="trk-sum-row">
               <span>Original estimate</span>
@@ -268,7 +294,25 @@ export default function TrackOrderPage() {
           </button>
         </form>
       </div>
-      {state === 'loading' && !id && <div className="dc-card" style={{ marginTop: '1.2rem', textAlign: 'center' }}><Loader2 className="spin" /></div>}
+      {state === 'loading' && (
+        <div style={{ marginTop: '1.2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="dc-skeleton-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="dc-skeleton" style={{ width: '130px', height: '22px' }} />
+              <div className="dc-skeleton" style={{ width: '80px', height: '22px', borderRadius: '999px' }} />
+            </div>
+            <div className="dc-skeleton" style={{ width: '65%', height: '14px' }} />
+            <div className="dc-skeleton" style={{ width: '100%', height: '54px', borderRadius: '14px' }} />
+          </div>
+          <div className="dc-skeleton-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="dc-skeleton" style={{ width: '110px', height: '22px' }} />
+              <div className="dc-skeleton" style={{ width: '70px', height: '22px', borderRadius: '999px' }} />
+            </div>
+            <div className="dc-skeleton" style={{ width: '50%', height: '14px' }} />
+          </div>
+        </div>
+      )}
       {state === 'missing' && <div className="dc-card" style={{ marginTop: '1.2rem', textAlign: 'center' }}><h3 className="dc-h2">No order found</h3><p className="dc-mut">Check the number and try again. It looks like DC26000050.</p></div>}
       {active.length > 0 && <>
         <h2 className="tk-h">Your active orders</h2>
@@ -285,7 +329,8 @@ export default function TrackOrderPage() {
 
   /* ------------------------------------------------------------- one order */
   const bd = order.bookingData || {};
-  const st = norm(order.status), step = stepOf(st), onWay = !!live || isLive(st);
+  const st = norm(order.status), step = stepOf(st);
+  const onWay = isLive(st) && !['awaiting_approval', 'cleaning', 'at_facility', 'inspecting', 'cancelled'].includes(st);
   const delivery = step >= 3 || st.includes('deliver');
   const addr = (delivery ? bd.deliveryAddress : bd.selectedAddress) || bd.selectedAddress || {};
   const owner = !!user?.uid && user.uid === order.userId;
@@ -328,7 +373,6 @@ export default function TrackOrderPage() {
         <TrackStepper step={step} />
       </section>
 
-      {onWay && st !== 'cancelled' && <LiveDriverMap big data={live} order={order} phone={phone} />}
       {st === 'awaiting_approval' && (
         <ApprovalCard
           order={order}
@@ -337,6 +381,8 @@ export default function TrackOrderPage() {
           onApproved={() => setOrder((prev) => prev ? ({ ...prev, status: 'cleaning', approval: { ...prev.approval, status: 'approved' } }) : null)}
         />
       )}
+
+      {onWay && !isProblem(st) && <LiveDriverMap big data={live} order={order} phone={phone} />}
 
       <div className="tk-grid">
         {/* timeline */}

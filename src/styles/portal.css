@@ -619,20 +619,146 @@
 .tk-hero .dc-st.now b{background:rgba(255,255,255,.18);border-color:#fff;color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.15)}
 .tk-hero .dc-st b{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.75)}
 
-/* ---------- Track page steps (white icons, no glow) ---------- */
-.stp{list-style:none;display:flex;margin:1.2rem 0 1rem;padding:1rem .4rem .85rem;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
-.stp li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:.5rem;min-width:0}
-.stp li:not(:first-child)::before{content:'';position:absolute;top:17px;right:calc(50% + 22px);left:calc(-50% + 22px);height:2px;border-radius:2px;background:rgba(255,255,255,.22)}
-.stp li.done::before,.stp li.now::before{background:#fff}
-.stp .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:transparent;transition:background .3s,border-color .3s}
-.stp .dot svg{opacity:.55}
-.stp li.done .dot{background:rgba(255,255,255,.22);border-color:transparent}
-.stp li.done .dot svg,.stp li.now .dot svg{opacity:1}
-.stp li.now .dot{background:rgba(255,255,255,.16);border:2px solid #fff}
-.stp .lbl{font:700 .74rem 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,.62);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.stp li.done .lbl{color:rgba(255,255,255,.88)}
-.stp li.now .lbl{color:#fff;font-weight:800}
-@media(max-width:480px){.stp{padding:.85rem .2rem .7rem}.stp .dot{width:32px;height:32px}.stp .dot svg{width:15px;height:15px}.stp li:not(:first-child)::before{top:15px;right:calc(50% + 19px);left:calc(-50% + 19px)}.stp .lbl{font-size:.64rem}}
+/* ---------- Track page steps (Executive Luxury Styling) ---------- */
+.stp {
+  list-style: none;
+  display: flex;
+  margin: 1.4rem 0 0.8rem;
+  padding: 1.1rem 0.8rem 1rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+.stp li {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  z-index: 1;
+}
+.stp li:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  right: calc(50% + 22px);
+  left: calc(-50% + 22px);
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  z-index: -1;
+  transition: background 0.3s ease;
+}
+.stp li.done::before {
+  background: #FFFFFF;
+}
+.stp li.now::before {
+  background: linear-gradient(90deg, #FFFFFF, rgba(255, 255, 255, 0.3));
+}
+.stp .dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.stp .dot svg {
+  opacity: 0.75;
+}
+.stp li.done .dot {
+  background: #FFFFFF;
+  color: #059669;
+  border-color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.stp li.done .dot svg {
+  opacity: 1;
+}
+.stp li.now .dot {
+  background: #FFFFFF;
+  color: #0B1F5B;
+  border: 3px solid #FDE047;
+  box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.35), 0 6px 16px rgba(0, 0, 0, 0.18);
+  transform: scale(1.08);
+}
+.stp li.now .dot svg {
+  opacity: 1;
+}
+.stp .lbl {
+  font: 700 0.76rem 'Plus Jakarta Sans', sans-serif;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  letter-spacing: 0.1px;
+}
+.stp li.done .lbl {
+  color: #FFFFFF;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.stp li.now .lbl {
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+@media(max-width:480px){
+  .stp {
+    padding: 0.9rem 0.3rem 0.8rem;
+  }
+  .stp .dot {
+    width: 34px;
+    height: 34px;
+  }
+  .stp .dot svg {
+    width: 16px;
+    height: 16px;
+  }
+  .stp li:not(:first-child)::before {
+    top: 17px;
+    right: calc(50% + 18px);
+    left: calc(-50% + 18px);
+    height: 2.5px;
+  }
+  .stp .lbl {
+    font-size: 0.65rem;
+  }
+}
+
+/* ---------- Skeleton Shimmer Loaders ---------- */
+@keyframes dc-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.dc-skeleton {
+  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 37%, #F1F5F9 63%);
+  background-size: 400% 100%;
+  animation: dc-shimmer 1.4s ease infinite;
+  border-radius: 8px;
+}
+.dc-skeleton-card {
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 1.4rem;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
 .tk-badge i{animation:none}
 
 /* ---------- live map, cleaner ---------- */

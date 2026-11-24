@@ -278,6 +278,7 @@ export const CartProvider = ({ children }) => {
     }
   });
   const [userOrders, setUserOrders] = useState(PREVIEW ? PREVIEW_ORDERS : []);
+  const [isOrdersLoading, setIsOrdersLoading] = useState(true);
   const [isAuthChecking, setIsAuthChecking] = useState(!PREVIEW);
 
   // Realtime Firestore Services & Prepaid Packs
@@ -403,6 +404,7 @@ export const CartProvider = ({ children }) => {
         // 3. Subscribe to real orders from Firestore `orders` collection
         unsubOrders = subscribeToUserOrders(fbUser.uid, fbUser.email, (orders) => {
           setUserOrders(orders);
+          setIsOrdersLoading(false);
         });
 
         // 4. Subscribe to user's purchased prepaid packs
@@ -417,6 +419,7 @@ export const CartProvider = ({ children }) => {
         setUser(null);
         setUserOrders([]);
         setUserPacks([]);
+        setIsOrdersLoading(false);
       }
       setIsAuthChecking(false);
     });
@@ -662,6 +665,7 @@ export const CartProvider = ({ children }) => {
       setUser,
       userOrders,
       setUserOrders,
+      isOrdersLoading,
       prepaidPacks,
       offers,
       servicesList,
