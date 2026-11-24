@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronRight, CalendarCheck, Truck, Sparkles, Ticket, Crown, Gift } from 'lucide-react';
 import { FaApple, FaGooglePlay } from 'react-icons/fa';
 import { useCart } from '../../context/CartContext';
-import OrderCard from './OrderCard';
+import OrderCard, { OrderCardSkeleton } from './OrderCard';
 import ReferralCard from './ReferralCard';
 import { isDone } from './orderStatus';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
@@ -46,7 +46,7 @@ export function StoreBadges({ dark = true }) {
 
 // Home: "My orders" on the left, offers rail on the right — DryClean Plus brand (forest · blue · mint · gold).
 export default function DashboardHome() {
-  const { userOrders = [], prepaidPacks = [], offers = [], navigateTo, openBookingWizard, showToast, isPlusMember } = useCart();
+  const { userOrders = [], isOrdersLoading, prepaidPacks = [], offers = [], navigateTo, openBookingWizard, showToast, isPlusMember } = useCart();
   // live offers from the admin panel first, then our perks
   const promos = [
     ...offers.map((o, i) => ({ cls: offerColour(i), code: o.discountCode || '', title: o.title || offerAmount(o), sub: [o.description, offerEnds(o)].filter(Boolean).join(' · '), img: offerImage(o, i), cta: o.discountCode ? 'Claim now' : 'Book now', icon: Ticket, tag: o.tag || offerAmount(o) || 'Promotion', id: o.id })),
@@ -66,18 +66,27 @@ export default function DashboardHome() {
       {/* ================= LEFT: orders ================= */}
       <div className="dh-left">
         <h1>My orders</h1>
-        {active.length ? active.map((o, i) => <OrderCard key={o.id || i} ord={o} />)
-          : <p className="dh-none">You don’t have any active orders. <button onClick={() => openBookingWizard()}>Book now</button></p>}
+        {isOrdersLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <OrderCardSkeleton />
+            <OrderCardSkeleton compact />
+          </div>
+        ) : (
+          <>
+            {active.length ? active.map((o, i) => <OrderCard key={o.id || i} ord={o} />)
+              : <p className="dh-none">You don’t have any active orders. <button onClick={() => openBookingWizard()}>Book now</button></p>}
 
-        {past.length > 0 && <>
-          <div className="dh-sub"><h3>Past orders</h3><a href="#" onClick={(e) => { e.preventDefault(); navigateTo('my-orders'); }}>See all</a></div>
-          {past.slice(0, 2).map((o, i) => <OrderCard key={o.id || i} ord={o} compact reorder />)}
-        </>}
+            {past.length > 0 && <>
+              <div className="dh-sub"><h3>Past orders</h3><a href="#" onClick={(e) => { e.preventDefault(); navigateTo('my-orders'); }}>See all</a></div>
+              {past.slice(0, 2).map((o, i) => <OrderCard key={o.id || i} ord={o} compact reorder />)}
+            </>}
 
-        {!userOrders.length && <div className="dh-steps">
-          {[[CalendarCheck, 'Book a slot', 'Pick a collection and delivery time that suits you — 7 days a week.'], [Truck, 'We collect', 'Your driver picks up from your door and texts you on the way.'], [Sparkles, 'Clean & return', 'Eco-cleaned, pressed and delivered back in 24 hours.']].map(([I, t, d]) => (
-            <div className="dh-step" key={t}><i><I size={22} /></i><b>{t}</b><p>{d}</p></div>))}
-        </div>}
+            {!userOrders.length && <div className="dh-steps">
+              {[[CalendarCheck, 'Book a slot', 'Pick a collection and delivery time that suits you — 7 days a week.'], [Truck, 'We collect', 'Your driver picks up from your door and texts you on the way.'], [Sparkles, 'Clean & return', 'Eco-cleaned, pressed and delivered back in 24 hours.']].map(([I, t, d]) => (
+                <div className="dh-step" key={t}><i><I size={22} /></i><b>{t}</b><p>{d}</p></div>))}
+            </div>}
+          </>
+        )}
       </div>
 
       {/* ================= RIGHT: offers rail ================= */}

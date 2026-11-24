@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Package } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
-import OrderCard from './OrderCard';
+import OrderCard, { OrderCardSkeleton } from './OrderCard';
 import { stepOf, isDone } from './orderStatus';
 
 // mode="repeat" shows past orders with a one-tap Reorder button
@@ -19,20 +19,7 @@ export default function MyOrdersPage({ mode }) {
         {isOrdersLoading ? (
           <>
             {[1, 2, 3].map((n) => (
-              <div key={n} className="dc-skeleton-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div className="dc-skeleton" style={{ width: '130px', height: '22px' }} />
-                  <div className="dc-skeleton" style={{ width: '80px', height: '24px', borderRadius: '999px' }} />
-                </div>
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                  <div className="dc-skeleton" style={{ width: '180px', height: '14px' }} />
-                  <div className="dc-skeleton" style={{ width: '90px', height: '14px' }} />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.4rem' }}>
-                  <div className="dc-skeleton" style={{ width: '70px', height: '24px' }} />
-                  <div className="dc-skeleton" style={{ width: '100px', height: '36px', borderRadius: '12px' }} />
-                </div>
-              </div>
+              <OrderCardSkeleton key={n} />
             ))}
           </>
         ) : (

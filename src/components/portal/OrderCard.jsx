@@ -64,3 +64,42 @@ export default function OrderCard({ ord, compact, reorder }) {
     </article>
   );
 }
+
+export function OrderCardSkeleton({ compact = false }) {
+  return (
+    <article className={`os ${compact ? 'compact' : ''} dc-skeleton-card`} style={{ padding: '1.2rem', gap: '0.8rem' }}>
+      <div className="os-head" style={{ borderBottom: 'none', padding: 0 }}>
+        <div className="dc-skeleton" style={{ width: 38, height: 38, borderRadius: 12, flexShrink: 0 }} />
+        <div className="os-t" style={{ flex: 1, minWidth: 0 }}>
+          <div className="dc-skeleton" style={{ width: '45%', height: 16, marginBottom: 6 }} />
+          <div className="dc-skeleton" style={{ width: '65%', height: 12 }} />
+        </div>
+        <div className="dc-skeleton" style={{ width: 80, height: 26, borderRadius: 999, flexShrink: 0 }} />
+      </div>
+
+      {!compact && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', margin: '0.6rem 0' }}>
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
+              <div className="dc-skeleton" style={{ width: 28, height: 28, borderRadius: '50%' }} />
+              <div className="dc-skeleton" style={{ width: '60%', height: 10 }} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="os-when" style={{ margin: '0.4rem 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="dc-skeleton" style={{ width: '38%', height: 14 }} />
+        <div className="dc-skeleton" style={{ width: 14, height: 14, borderRadius: '50%' }} />
+        <div className="dc-skeleton" style={{ width: '38%', height: 14 }} />
+      </div>
+
+      <div className="os-foot" style={{ borderTop: 'none', paddingTop: 0 }}>
+        <div className="dc-skeleton" style={{ width: '40%', height: 13 }} />
+        <div className="os-acts">
+          <div className="dc-skeleton" style={{ width: 75, height: 32, borderRadius: 10 }} />
+        </div>
+      </div>
+    </article>
+  );
+}

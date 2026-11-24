@@ -3,7 +3,7 @@ import { Percent, Crown, Phone, Mail, Copy, Check, HelpCircle, Tag, Clock, Gift,
 import { useCart } from '../../context/CartContext';
 import { offerAmount, offerEnds } from './offerLook';
 import { money, telHref } from '../../data/siteDefaults';
-import { getPackGradient } from '../PrepaidPackCard';
+import PrepaidPackCard, { getPackGradient } from '../PrepaidPackCard';
 import ReferralCard from './ReferralCard';
 import DrycleanPlusLogo from '../DrycleanPlusLogo';
 
@@ -259,14 +259,178 @@ export function SupportPage() {
 
 export function PrepaidPage() {
   const { prepaidPacks = [], openBookingWizard, userPacks = [], isDataLoading } = useCart();
-  return <div className="dc-page"><div className="dc-wrap"><Head t="Prepaid packs" s="Buy a bundle once, save on every item — pay ahead and keep more in your pocket." />
-    {userPacks.length > 0 && <div className="dc-card" style={{ marginBottom: '1.2rem' }}><b>You own {userPacks.length} pack{userPacks.length > 1 ? 's' : ''}</b></div>}
-    {prepaidPacks.map((p) => (
-      <div key={p.id} style={{ marginBottom: '1.6rem' }}><h2 className="dc-h2">{p.name}</h2>{p.description && <p className="dc-mut" style={{ marginTop: '-.5rem' }}>{p.description}</p>}
-        <div className="dc-scroll" style={{ flexWrap: 'wrap', overflow: 'visible' }}>{(p.discounts || []).map((d, i) => (
-          <div className="dc-pack" key={i} style={{ background: getPackGradient(p.name), flex: '1 1 200px', maxWidth: 260 }}>
-            {d.off && <span className="dc-save">SAVE {String(d.off).replace(/[^0-9%]/g, '')}</span>}<span>{d.count} {d.label}</span>
-            <span className="p">£{parseFloat(d.new) || 0}</span>{d.old && <s>£{parseFloat(d.old)}</s>}
-            <button onClick={() => openBookingWizard(null, { pack: { name: p.name, count: d.count, label: d.label, price: parseFloat(d.new) || 0 } })}>Book with this pack</button></div>))}</div></div>))}
-    {!prepaidPacks.length && <p className="dc-mut">{isDataLoading ? 'Loading packs…' : 'No packs available right now.'}</p>}</div></div>;
+  const [calcTier, setCalcTier] = useState(20);
+
+  const tierSavings = {
+    5: { off: '5%', mult: 0.95, desc: 'Starter Bundle', saveAmt: '£1.50 - £3.50', perItem: 'Save 5% per item' },
+    10: { off: '10%', mult: 0.90, desc: 'Popular Bundle', saveAmt: '£4.50 - £9.00', perItem: 'Save 10% per item' },
+    20: { off: '15%', mult: 0.85, desc: 'Best Value Bundle', saveAmt: '£12.00 - £24.00', perItem: 'Save 15% per item' },
+  };
+
+  const currentTier = tierSavings[calcTier];
+
+  return (
+    <div className="dc-wrap" style={{ maxWidth: 860, paddingBottom: '5rem' }}>
+      <Head t="Prepaid Packs" s="Buy a bundle once, save on every item — pay ahead and keep more in your pocket." />
+
+      {/* User packs indicator */}
+      {userPacks.length > 0 && (
+        <div className="vip-active-box" style={{ marginBottom: '1.4rem' }}>
+          <div className="icon"><Check size={22} color="#059669" /></div>
+          <div>
+            <b>You own {userPacks.length} active prepaid pack{userPacks.length > 1 ? 's' : ''}!</b>
+            <p>Credits are applied automatically when the driver collects matching garments.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Hero Card matching Mobile App */}
+      <div className="prepaid-hero-card">
+        <h2 className="prepaid-hero-title">DryClean Plus Prepaid Packs</h2>
+        <p className="prepaid-hero-sub">
+          Lock in lower rates before price adjustments. Purchase frequent items in bundles of 5, 10, or 20 to save up to 15% on regular dry cleaning and laundry prices.
+        </p>
+        <div className="prepaid-hero-chips">
+          <span className="prepaid-hero-chip"><Sparkles size={14} color="#FDE047" /> Save up to 15%</span>
+          <span className="prepaid-hero-chip"><Clock size={14} color="#FDE047" /> Valid for 90 Days</span>
+          <span className="prepaid-hero-chip"><ShieldCheck size={14} color="#FDE047" /> Use Instantly Anytime</span>
+        </div>
+      </div>
+
+      {/* Interactive Discount Maker & Savings Calculator Section */}
+      <div className="prepaid-discount-maker">
+        <div className="prepaid-dm-head">
+          <h3 className="prepaid-dm-title">How Much Can You Save?</h3>
+          <span className="prepaid-dm-pill">
+            <Sparkles size={14} /> Automatic Bundle Discount
+          </span>
+        </div>
+        <p className="dc-mut" style={{ margin: '0 0 1rem', fontSize: '.88rem' }}>
+          Select a bundle size to see how much you save compared to regular single-item retail pricing:
+        </p>
+
+        <div className="prepaid-tier-tabs">
+          {[
+            { count: 5, off: '5% OFF', best: false },
+            { count: 10, off: '10% OFF', best: false },
+            { count: 20, off: '15% OFF', best: true },
+          ].map((t) => (
+            <div
+              key={t.count}
+              className={`prepaid-tier-tab ${calcTier === t.count ? 'on' : ''}`}
+              onClick={() => setCalcTier(t.count)}
+            >
+              {t.best && <span className="tier-best">BEST VALUE</span>}
+              <div className="tier-count">{t.count} Items</div>
+              <span className="tier-save">SAVE {t.off}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="vip-savings-box">
+          <div className="row">
+            <span>Selected bundle tier:</span>
+            <b>{calcTier} Garments Pack ({currentTier.desc})</b>
+          </div>
+          <div className="row">
+            <span>Average retail cost:</span>
+            <span>£{(calcTier * 6.5).toFixed(2)}</span>
+          </div>
+          <div className="row">
+            <span>Pack discounted cost:</span>
+            <b style={{ color: '#0B1F5B' }}>£{(calcTier * 6.5 * currentTier.mult).toFixed(2)}</b>
+          </div>
+          <div className="total-savings">
+            <div>
+              <small>Guaranteed Money Saved</small>
+              <b>{currentTier.saveAmt}</b>
+            </div>
+            <span className="save-badge">
+              <Sparkles size={14} /> {currentTier.off} Discount Locked
+            </span>
+          </div>
+        </div>
+
+        {/* 4 Feature Points matching mobile app */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.8rem', marginTop: '1.4rem' }}>
+          {[
+            'Save up to 15% on regular prices',
+            'Valid for 90 days from purchase',
+            'Use instantly for any service of same type',
+            'Lock in lower rates before price adjustments'
+          ].map((pt, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+              <div style={{ width: 18, height: 18, borderRadius: '50%', background: '#DCFCE7', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <Check size={11} color="#15803D" strokeWidth={3} />
+              </div>
+              <span>{pt}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Available Packs from Firestore */}
+      <h2 className="dc-h2" style={{ marginBottom: '1.2rem' }}>Available Prepaid Bundles</h2>
+
+      {isDataLoading && !prepaidPacks.length ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '1.2rem' }}>
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="dc-skeleton-card" style={{ height: 200 }} />
+          ))}
+        </div>
+      ) : (
+        <>
+          {prepaidPacks.map((p) => {
+            const discounts = Array.isArray(p.discounts) ? p.discounts : [];
+            return (
+              <div key={p.id} style={{ marginBottom: '2.2rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.8rem' }}>
+                  <div style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: getPackGradient(p.name),
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: '#fff',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+                  }}>
+                    <Tag size={18} />
+                  </div>
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>{p.name}</h3>
+                    {p.description && <p className="dc-mut" style={{ margin: 0, fontSize: '.84rem' }}>{p.description}</p>}
+                  </div>
+                </div>
+
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                  gap: '1.2rem',
+                }}>
+                  {discounts.map((d, i) => {
+                    const isBest = (i === discounts.length - 1 && discounts.length > 1) || d.isBestValue === true;
+                    return (
+                      <PrepaidPackCard
+                        key={i}
+                        packName={p.name}
+                        item={d}
+                        isBestValue={isBest}
+                        onBuy={() => {
+                          const count = parseInt(String(d.count).replace(/[^0-9]/g, '')) || 5;
+                          const price = parseFloat(d.new) || 0;
+                          openBookingWizard(null, { pack: { name: p.name, count, label: d.label, price } });
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          {!prepaidPacks.length && <p className="dc-mut">No packs available right now.</p>}
+        </>
+      )}
+    </div>
+  );
 }
