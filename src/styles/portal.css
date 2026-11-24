@@ -888,19 +888,19 @@
   font-weight: 900;
 }
 
-/* Plan Selector with Executive Compact Cards */
+/* Plan Selector with Executive Compact Cards matching Flutter App */
 .vip-plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.85rem;
-  margin-bottom: 1.4rem;
+  gap: 0.75rem;
+  margin-bottom: 1.3rem;
 }
 .vip-plan {
   position: relative;
   background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
-  border-radius: 16px;
-  padding: 0.95rem 1rem;
+  border-radius: 18px;
+  padding: 0.75rem 0.9rem;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -912,83 +912,86 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  min-height: 84px;
 }
 .vip-plan:hover {
   border-color: #3B82F6;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
 }
 .vip-plan.on {
-  border: 2px solid #0B1F5B;
-  background: #F0F6FF;
-  box-shadow: 0 6px 18px rgba(11, 31, 91, 0.12);
+  border: 2.5px solid #FFD25E;
+  background: #FFFFFF;
+  box-shadow: 0 4px 18px rgba(19, 80, 209, 0.12), 0 0 0 1px #FFD25E;
 }
 .vip-plan-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 .vip-radio {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 .vip-radio-dot {
   width: 16px;
   height: 16px;
   border-radius: 50%;
   border: 1.5px solid #CBD5E1;
-  background: #FFFFFF;
-  transition: all 0.2s ease;
-}
-.vip-plan:hover .vip-radio-dot {
-  border-color: #94A3B8;
+  background: transparent;
 }
 .vip-plan .save-tag {
   position: absolute;
   top: -8px;
-  right: 12px;
-  background: linear-gradient(135deg, #FFC73A 0%, #F59E0B 100%);
-  color: #071739;
-  font-size: 0.65rem;
+  right: 10px;
+  background: linear-gradient(135deg, #FFD25E 0%, #FFAC1C 100%);
+  color: #07194A;
+  font-size: 0.62rem;
   font-weight: 900;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-  border: 1px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  line-height: 1.2;
+  z-index: 2;
 }
 .vip-plan .tit {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  color: #0F172A;
+  color: #091E5B;
   margin: 0;
+  line-height: 1.2;
 }
 .vip-plan .pr {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 900;
-  color: #0B1F5B;
+  color: #1350D1;
   display: flex;
   align-items: baseline;
   gap: 3px;
   font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
   letter-spacing: -0.3px;
-  margin: 2px 0;
+  margin: 1px 0;
+  line-height: 1.15;
 }
 .vip-plan .pr small {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  color: #64748B;
+  color: #5B6B9A;
   letter-spacing: 0;
 }
 .vip-plan .sub {
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  color: #64748B;
+  color: #6C7C99;
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Benefits Card */
@@ -1239,33 +1242,40 @@
 
 @media(max-width: 640px) {
   .vip-hero-title { font-size: 1.6rem; }
-  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 1.2rem; }
-  .vip-plan { padding: 0.85rem 0.85rem; border-radius: 14px; }
-  .vip-plan .tit { font-size: 0.86rem; }
-  .vip-plan .pr { font-size: 1.35rem; }
-  .vip-plan .sub { font-size: 0.68rem; }
+  .vip-plans { grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-bottom: 1.1rem; }
+  .vip-plan { padding: 0.7rem 0.65rem; border-radius: 14px; min-height: 78px; }
+  .vip-plan .tit { font-size: 0.8rem; }
+  .vip-plan .pr { font-size: 1.25rem; }
+  .vip-plan .pr small { font-size: 0.7rem; }
+  .vip-plan .sub { font-size: 0.64rem; }
+  .vip-plan .save-tag { font-size: 0.56rem; padding: 1.5px 6px; top: -7px; right: 6px; }
   .vip-hero-card { padding: 1.5rem 1.2rem; border-radius: 20px; }
   .vip-card { padding: 1.35rem 1.15rem; border-radius: 20px; }
   .vip-join-box { flex-direction: column; align-items: stretch; text-align: center; padding: 1.35rem 1.15rem; }
   .vip-join-btns { justify-content: center; width: 100%; flex-direction: column; gap: 0.6rem; }
   .vip-join-btns > * { width: 100%; }
 
-  .prepaid-hero-card { padding: 1.5rem 1.2rem; border-radius: 20px; margin-bottom: 1.3rem; }
-  .prepaid-hero-title { font-size: 1.6rem; }
-  .prepaid-hero-sub { font-size: 0.9rem; }
-  .prepaid-hero-chips { gap: 0.45rem; }
-  .prepaid-hero-chip { font-size: 0.72rem; padding: 5px 10px; }
+  .prepaid-hero-card { padding: 1.4rem 1.15rem; border-radius: 20px; margin-bottom: 1.2rem; }
+  .prepaid-hero-title { font-size: 1.55rem; }
+  .prepaid-hero-sub { font-size: 0.88rem; }
+  .prepaid-hero-chips { gap: 0.4rem; }
+  .prepaid-hero-chip { font-size: 0.7rem; padding: 4px 9px; }
 
-  .prepaid-discount-maker { padding: 1.35rem 1.15rem; border-radius: 20px; margin-bottom: 1.4rem; }
-  .prepaid-dm-title { font-size: 1.2rem; }
-  .prepaid-dm-head { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-  .prepaid-tier-tabs { gap: 0.45rem; margin: 1rem 0 1.2rem; }
-  .prepaid-tier-tab { padding: 0.75rem 0.4rem; border-radius: 14px; }
-  .prepaid-tier-tab .tier-count { font-size: 1.3rem; }
-  .prepaid-tier-tab .tier-save { font-size: 0.68rem; }
-  .prepaid-tier-tab .tier-best { font-size: 0.55rem; padding: 1px 6px; top: -7px; right: 4px; }
+  .prepaid-discount-maker { padding: 1.2rem 1rem; border-radius: 18px; margin-bottom: 1.3rem; }
+  .prepaid-dm-title { font-size: 1.15rem; }
+  .prepaid-tier-tabs { gap: 0.45rem; margin: 0.75rem 0 1rem; }
+  .prepaid-tier-tab { padding: 0.65rem 0.25rem; border-radius: 12px; }
+  .prepaid-tier-tab .tier-count { font-size: 1.15rem; }
+  .prepaid-tier-tab .tier-save { font-size: 0.66rem; }
+  .prepaid-tier-tab .tier-best { font-size: 0.52rem; padding: 1.5px 5px; top: -7px; right: 3px; }
+  .prepaid-calc-box { padding: 0.95rem 0.85rem; border-radius: 14px; }
+  .prepaid-calc-row { font-size: 0.82rem; }
+  .prepaid-calc-saved b { font-size: 1.4rem; }
+  .prepaid-save-pill { font-size: 0.72rem; padding: 4px 9px; }
+  .prepaid-points-grid { grid-template-columns: 1fr; gap: 0.55rem; margin-top: 1rem; }
+  .prepaid-point-item { font-size: 0.8rem; }
 
-  .prepaid-pack-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; }
+  .prepaid-pack-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; }
 }
 
 @media(max-width: 360px) {
@@ -1335,23 +1345,23 @@
 /* Discount Maker / Savings Calculator Box */
 .prepaid-discount-maker {
   background: #FFFFFF;
-  border-radius: 24px;
-  padding: 2rem 1.8rem;
+  border-radius: 20px;
+  padding: 1.4rem 1.3rem;
   border: 1px solid #E2E8F0;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
-  margin-bottom: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  margin-bottom: 1.8rem;
 }
 .prepaid-dm-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .prepaid-dm-title {
   font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 900;
   color: #0F172A;
   margin: 0;
@@ -1360,25 +1370,25 @@
   background: #FEF3C7;
   border: 1px solid #FCD34D;
   color: #B45309;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 .prepaid-tier-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.8rem;
-  margin: 1.2rem 0 1.6rem;
+  gap: 0.65rem;
+  margin: 0.85rem 0 1.1rem;
 }
 .prepaid-tier-tab {
   background: #F8FAFC;
-  border: 2px solid #E2E8F0;
-  border-radius: 18px;
-  padding: 1.1rem 0.8rem;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 0.75rem 0.4rem;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1391,32 +1401,116 @@
 .prepaid-tier-tab.on {
   border-color: #4F46E5;
   background: #EEF2FF;
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.15);
 }
 .prepaid-tier-tab .tier-count {
-  font-size: 1.6rem;
+  font-size: 1.35rem;
   font-weight: 900;
   color: #1E1B4B;
-  line-height: 1;
+  line-height: 1.1;
 }
 .prepaid-tier-tab .tier-save {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #059669;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 .prepaid-tier-tab .tier-best {
   position: absolute;
-  top: -9px;
-  right: 12px;
+  top: -8px;
+  right: 6px;
   background: #F59E0B;
   color: #FFFFFF;
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 2px 8px;
+  font-size: 0.58rem;
+  font-weight: 900;
+  padding: 2px 6px;
   border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+
+/* Dedicated Prepaid Calc Box */
+.prepaid-calc-box {
+  background: #F8FAFC;
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.prepaid-calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  color: #475569;
+}
+.prepaid-calc-row b {
+  color: #0F172A;
+  font-weight: 800;
+}
+.prepaid-calc-total {
+  margin-top: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #CBD5E1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.prepaid-calc-saved small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
   letter-spacing: 0.5px;
+  color: #059669;
+}
+.prepaid-calc-saved b {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #059669;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+.prepaid-save-pill {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #059669;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 4 Feature Points Grid */
+.prepaid-points-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+}
+.prepaid-point-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+}
+.prepaid-point-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 /* Pack Cards Grid */

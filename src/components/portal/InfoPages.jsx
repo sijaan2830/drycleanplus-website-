@@ -62,7 +62,7 @@ export function VipPage() {
         </div>
       </div>
 
-      {/* Plan Selector with Executive Pricing Cards */}
+      {/* Plan Selector with Executive Compact Cards matching Mobile App */}
       <div className="vip-plans">
         <button
           type="button"
@@ -70,13 +70,19 @@ export function VipPage() {
           onClick={() => setPlan('m')}
         >
           <div className="vip-plan-header">
-            <div className="tit">Monthly Plan</div>
+            <span className="tit">Monthly Plan</span>
             <div className="vip-radio">
-              {plan === 'm' ? <CheckCircle size={18} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+              {plan === 'm' ? (
+                <CheckCircle size={17} color="#1350D1" fill="#EEF2FF" />
+              ) : (
+                <div className="vip-radio-dot" />
+              )}
             </div>
           </div>
-          <div className="pr">£3.99 <small>/ month</small></div>
-          <div className="sub">Billed monthly · cancel anytime</div>
+          <div className="pr">
+            £3.99 <small>/ month</small>
+          </div>
+          <div className="sub">Billed monthly · Cancel anytime</div>
         </button>
 
         <button
@@ -86,13 +92,19 @@ export function VipPage() {
         >
           <span className="save-tag">SAVE £12/YR</span>
           <div className="vip-plan-header">
-            <div className="tit">Annual Plan</div>
+            <span className="tit">Annual Plan</span>
             <div className="vip-radio">
-              {plan === 'a' ? <CheckCircle size={18} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+              {plan === 'a' ? (
+                <CheckCircle size={17} color="#1350D1" fill="#EEF2FF" />
+              ) : (
+                <div className="vip-radio-dot" />
+              )}
             </div>
           </div>
-          <div className="pr">£2.99 <small>/ month</small></div>
-          <div className="sub">£35.88 billed once a year (Best Value)</div>
+          <div className="pr">
+            £2.99 <small>/ month</small>
+          </div>
+          <div className="sub">£35.88 billed annually</div>
         </button>
       </div>
 
@@ -311,10 +323,10 @@ export function PrepaidPage() {
         <div className="prepaid-dm-head">
           <h3 className="prepaid-dm-title">How Much Can You Save?</h3>
           <span className="prepaid-dm-pill">
-            <Sparkles size={14} /> Automatic Bundle Discount
+            <Sparkles size={13} /> Automatic Bundle Discount
           </span>
         </div>
-        <p className="dc-mut" style={{ margin: '0 0 1rem', fontSize: '.88rem' }}>
+        <p className="dc-mut" style={{ margin: '0 0 0.85rem', fontSize: '.84rem' }}>
           Select a bundle size to see how much you save compared to regular single-item retail pricing:
         </p>
 
@@ -336,40 +348,40 @@ export function PrepaidPage() {
           ))}
         </div>
 
-        <div className="vip-savings-box">
-          <div className="row">
+        <div className="prepaid-calc-box">
+          <div className="prepaid-calc-row">
             <span>Selected bundle tier:</span>
             <b>{calcTier} Garments Pack ({currentTier.desc})</b>
           </div>
-          <div className="row">
+          <div className="prepaid-calc-row">
             <span>Average retail cost:</span>
             <span>£{(calcTier * 6.5).toFixed(2)}</span>
           </div>
-          <div className="row">
+          <div className="prepaid-calc-row">
             <span>Pack discounted cost:</span>
             <b style={{ color: '#0B1F5B' }}>£{(calcTier * 6.5 * currentTier.mult).toFixed(2)}</b>
           </div>
-          <div className="total-savings">
-            <div>
+          <div className="prepaid-calc-total">
+            <div className="prepaid-calc-saved">
               <small>Guaranteed Money Saved</small>
               <b>{currentTier.saveAmt}</b>
             </div>
-            <span className="save-badge">
-              <Sparkles size={14} /> {currentTier.off} Discount Locked
+            <span className="prepaid-save-pill">
+              <Sparkles size={13} /> {currentTier.off} Discount Locked
             </span>
           </div>
         </div>
 
         {/* 4 Feature Points matching mobile app */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.8rem', marginTop: '1.4rem' }}>
+        <div className="prepaid-points-grid">
           {[
             'Save up to 15% on regular prices',
             'Valid for 90 days from purchase',
             'Use instantly for any service of same type',
             'Lock in lower rates before price adjustments'
           ].map((pt, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
-              <div style={{ width: 18, height: 18, borderRadius: '50%', background: '#DCFCE7', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <div key={i} className="prepaid-point-item">
+              <div className="prepaid-point-check">
                 <Check size={11} color="#15803D" strokeWidth={3} />
               </div>
               <span>{pt}</span>
