@@ -77,7 +77,9 @@ export async function syncUserProfile(user, fallbackName = '') {
         updatedAt: serverTimestamp(),
         isGuest: false,
         orderCount: 0,
-        prepaidBalance: 0
+        prepaidBalance: 0,
+        fcmToken: null,
+        notificationsEnabled: true
       };
       await setDoc(userRef, newUserData);
       return newUserData;
@@ -90,6 +92,8 @@ export async function syncUserProfile(user, fallbackName = '') {
       if (user.email && !existing.email) updates.email = user.email;
       if (user.photoURL && !existing.photoURL) updates.photoURL = user.photoURL;
       if (user.phoneNumber && !existing.phoneNumber) updates.phoneNumber = user.phoneNumber;
+      if (!Object.prototype.hasOwnProperty.call(existing, 'fcmToken')) updates.fcmToken = null;
+      if (!Object.prototype.hasOwnProperty.call(existing, 'notificationsEnabled')) updates.notificationsEnabled = true;
       
       if (Object.keys(updates).length > 1) {
         await updateDoc(userRef, updates);
