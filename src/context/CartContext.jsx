@@ -218,14 +218,60 @@ const DEEP_TRACK = (() => {
   } catch { return null; }
 })();
 
+// Path-to-page resolver so direct URLs and page refreshes maintain the active view
+const parsePathToPage = () => {
+  if (typeof window === 'undefined') return 'home';
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  if (DEEP_TRACK || path.startsWith('/track')) return 'track-order';
+  if (path === '/vip' || path === '/membership') return 'vip';
+  if (path === '/prepaid-packs' || path === '/prepaid') return 'prepaid-packs';
+  if (path === '/pricing' || path === '/services' || path === '/prices' || path === '/services-directory') return 'pricing';
+  if (path === '/how-it-works') return 'how-it-works';
+  if (path === '/about') return 'about';
+  if (path === '/promotions' || path === '/offers') return 'promotions';
+  if (path === '/my-orders' || path === '/orders') return 'my-orders';
+  if (path === '/addresses') return 'addresses';
+  if (path === '/profile' || path === '/settings') return 'profile';
+  if (path === '/help' || path === '/support') return 'support';
+  if (path === '/new-order' || path === '/book') return 'new-order';
+  if (path === '/login') return 'login';
+  if (path === '/dashboard') return 'dashboard';
+  return null;
+};
+
+const PAGE_ROUTES = {
+  'home': '/',
+  'dashboard': '/dashboard',
+  'vip': '/vip',
+  'prepaid-packs': '/prepaid-packs',
+  'pricing': '/pricing',
+  'services-directory': '/pricing',
+  'how-it-works': '/how-it-works',
+  'about': '/about',
+  'promotions': '/promotions',
+  'my-orders': '/my-orders',
+  'repeat-orders': '/my-orders',
+  'addresses': '/addresses',
+  'profile': '/profile',
+  'support': '/support',
+  'help': '/support',
+  'new-order': '/new-order',
+  'login': '/login',
+};
+
 export const CartProvider = ({ children }) => {
-  // Synchronous restoration from localStorage to eliminate 1s home flash on refresh
+  // Synchronous restoration from pathname or localStorage to eliminate reset on refresh
   const [currentPage, setCurrentPage] = useState(() => {
-    if (DEEP_TRACK || (typeof window !== 'undefined' && window.location.pathname.startsWith('/track'))) return 'track-order';
+    const fromPath = parsePathToPage();
+    if (fromPath) return fromPath;
     try {
+      const saved = localStorage.getItem('dryclean_current_page');
+      if (saved && saved !== 'home' && saved !== 'track-order') {
+        return saved;
+      }
       const isAuth = PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
       if (isAuth) return 'dashboard';
-      return localStorage.getItem('dryclean_current_page') || 'home';
+      return 'home';
     } catch (e) {
       return 'home';
     }
@@ -242,21 +288,36 @@ export const CartProvider = ({ children }) => {
   const [activeTrackingOrderId, setActiveTrackingOrderId] = useState(() => {
     return DEEP_TRACK || (typeof window !== 'undefined' ? localStorage.getItem('dryclean_last_track_id') : null);
   });
-  // keep the address bar on /track/<number> while tracking, so it can be shared or refreshed
+  // Keep the address bar synchronized with the active page so refreshes and direct links stay intact
   useEffect(() => {
     try {
       if (activeTrackingOrderId) {
         localStorage.setItem('dryclean_last_track_id', activeTrackingOrderId);
       }
-      const keep = window.location.search.replace(/([?&])track=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      localStorage.setItem('dryclean_current_page', currentPage);
+
       const want = currentPage === 'track-order'
         ? (activeTrackingOrderId ? `/track/${activeTrackingOrderId}` : '/track')
-        : '/';
-      if (window.location.pathname !== want && (want !== '/' || window.location.pathname.startsWith('/track'))) {
+        : (PAGE_ROUTES[currentPage] || '/');
+
+      const keep = window.location.search || '';
+      if (window.location.pathname !== want) {
         window.history.replaceState(null, '', want + keep);
       }
     } catch { /* ignore */ }
   }, [currentPage, activeTrackingOrderId]);
+
+  // Handle browser back and forward navigation
+  useEffect(() => {
+    const onPopState = () => {
+      const target = parsePathToPage();
+      if (target) {
+        setCurrentPage(target);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Loading organic detergent ...");
 

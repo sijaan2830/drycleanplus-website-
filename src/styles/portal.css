@@ -888,7 +888,7 @@
   font-weight: 900;
 }
 
-/* Plan Selector */
+/* Plan Selector with Executive Pricing Cards */
 .vip-plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -905,6 +905,12 @@
   cursor: pointer;
   transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
 }
 .vip-plan:hover {
   border-color: #3B82F6;
@@ -912,44 +918,69 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
 }
 .vip-plan.on {
-  border-color: #1C61E4;
+  border-color: #0B1F5B;
   background: #F0F6FF;
-  box-shadow: 0 14px 32px rgba(28, 97, 228, 0.16);
+  box-shadow: 0 14px 32px rgba(11, 31, 91, 0.16);
+}
+.vip-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.vip-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vip-radio-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+}
+.vip-plan:hover .vip-radio-dot {
+  border-color: #94A3B8;
 }
 .vip-plan .save-tag {
   position: absolute;
-  top: -10px;
+  top: -11px;
   right: 16px;
-  background: #059669;
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #FFC73A 0%, #F59E0B 100%);
+  color: #071739;
   font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 10px;
+  font-weight: 900;
+  padding: 4px 11px;
   border-radius: 999px;
   letter-spacing: 0.6px;
-  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  border: 1.5px solid #FFFFFF;
 }
 .vip-plan .tit {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: #0F172A;
-  margin-bottom: 6px;
 }
 .vip-plan .pr {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 900;
   color: #0B1F5B;
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 5px;
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.5px;
 }
 .vip-plan .pr small {
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   color: #64748B;
+  letter-spacing: 0;
 }
 .vip-plan .sub {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
   color: #64748B;
   margin-top: 6px;
@@ -1163,14 +1194,69 @@
   margin: 0;
 }
 
+/* Shared Executive Button Component */
+.dc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  padding: 0.85rem 1.4rem;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  box-sizing: border-box;
+}
+.dc-btn.gold {
+  background: linear-gradient(135deg, #0B1F5B 0%, #15399E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(11, 31, 91, 0.25);
+}
+.dc-btn.gold:hover {
+  background: linear-gradient(135deg, #071746 0%, #0F2E82 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(11, 31, 91, 0.35);
+}
+.dc-btn.glass {
+  background: #F1F5F9;
+  color: #1E293B;
+  border-color: #CBD5E1;
+}
+.dc-btn.glass:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+  transform: translateY(-1px);
+}
+
 @media(max-width: 640px) {
-  .vip-hero-title { font-size: 1.65rem; }
-  .vip-plans { grid-template-columns: 1fr; }
-  .vip-hero-card { padding: 1.6rem 1.3rem; }
-  .vip-card { padding: 1.4rem 1.2rem; }
-  .vip-join-box { flex-direction: column; align-items: stretch; text-align: center; }
-  .vip-join-btns { justify-content: center; width: 100%; }
-  .vip-join-btns > * { flex: 1; min-width: 140px; }
+  .vip-hero-title { font-size: 1.6rem; }
+  .vip-plans { grid-template-columns: 1fr; gap: 0.85rem; }
+  .vip-hero-card { padding: 1.5rem 1.2rem; border-radius: 20px; }
+  .vip-card { padding: 1.35rem 1.15rem; border-radius: 20px; }
+  .vip-join-box { flex-direction: column; align-items: stretch; text-align: center; padding: 1.35rem 1.15rem; }
+  .vip-join-btns { justify-content: center; width: 100%; flex-direction: column; gap: 0.6rem; }
+  .vip-join-btns > * { width: 100%; }
+
+  .prepaid-hero-card { padding: 1.5rem 1.2rem; border-radius: 20px; margin-bottom: 1.3rem; }
+  .prepaid-hero-title { font-size: 1.6rem; }
+  .prepaid-hero-sub { font-size: 0.9rem; }
+  .prepaid-hero-chips { gap: 0.45rem; }
+  .prepaid-hero-chip { font-size: 0.72rem; padding: 5px 10px; }
+
+  .prepaid-discount-maker { padding: 1.35rem 1.15rem; border-radius: 20px; margin-bottom: 1.4rem; }
+  .prepaid-dm-title { font-size: 1.2rem; }
+  .prepaid-dm-head { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .prepaid-tier-tabs { gap: 0.45rem; margin: 1rem 0 1.2rem; }
+  .prepaid-tier-tab { padding: 0.75rem 0.4rem; border-radius: 14px; }
+  .prepaid-tier-tab .tier-count { font-size: 1.3rem; }
+  .prepaid-tier-tab .tier-save { font-size: 0.68rem; }
+  .prepaid-tier-tab .tier-best { font-size: 0.55rem; padding: 1px 6px; top: -7px; right: 4px; }
+
+  .prepaid-pack-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; }
 }
 
 /* ==========================================================================

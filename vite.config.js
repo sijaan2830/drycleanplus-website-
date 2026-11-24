@@ -1,5 +1,10 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // Dev-server in-memory cache to prevent hitting rate limits during development
 const devMemoryCache = new Map();
@@ -311,6 +316,21 @@ export default defineConfig(({ mode }) => {
             }
             next()
           })
+        }
+      },
+      {
+        name: 'spa-fallback',
+        closeBundle() {
+          try {
+            const distPath = path.resolve(__dirname, 'dist')
+            const indexPath = path.join(distPath, 'index.html')
+            const notFoundPath = path.join(distPath, '404.html')
+            if (fs.existsSync(indexPath)) {
+              fs.copyFileSync(indexPath, notFoundPath)
+            }
+          } catch (e) {
+            console.error('Failed to copy 404.html:', e)
+          }
         }
       }
     ],

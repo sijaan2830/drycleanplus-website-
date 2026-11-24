@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Percent, Crown, Phone, Mail, Copy, Check, HelpCircle, Tag, Clock, Gift, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Percent, Crown, Phone, Mail, Copy, Check, CheckCircle, HelpCircle, Tag, Clock, Gift, Sparkles, ArrowRight, ShieldCheck, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { offerAmount, offerEnds } from './offerLook';
 import { money, telHref } from '../../data/siteDefaults';
@@ -22,7 +22,7 @@ export function PromotionsPage() {
       <div className="dc-ticket" key={t}><div><h3 style={{ font: '900 1.3rem Outfit', margin: 0 }}>{t}</h3><div style={{ fontSize: '.85rem', marginTop: '.3rem' }}>{d}</div></div>
         {code === '' ? <div><b style={{ fontSize: '.7rem' }}>NO CODE NEEDED</b></div> : code ? <div><span className="dc-code">{code}</span><button className="dc-btn" style={{ padding: '.4rem .8rem', fontSize: '.78rem' }} onClick={() => { navigator.clipboard?.writeText(code); setC(code); showToast(`${code} copied`); }}>{c === code ? <Check size={14} /> : <Copy size={14} />}Copy</button></div> : <div><Crown size={26} /><b style={{ fontSize: '.7rem' }}>AUTOMATIC</b></div>}</div>))}
       <ReferralCard />
-      <button className="dc-btn" onClick={() => openBookingWizard()}>Use it on a new order</button></div></div>;
+      <button className="dc-btn gold" onClick={() => openBookingWizard()}>Use it on a new order</button></div></div>;
 }
 
 export function VipPage() {
@@ -37,7 +37,7 @@ export function VipPage() {
   const netSavings = Math.max(0, totalSaved - planCost);
 
   return (
-    <div className="dc-wrap" style={{ maxWidth: 760, paddingBottom: '5rem' }}>
+    <div className="dc-wrap" style={{ maxWidth: 780, paddingBottom: '5rem' }}>
       <Head t="VIP Club Membership" s="Everything you love about DrycleanPlus, for less." />
 
       {/* Hero Card matching Mobile App */}
@@ -62,14 +62,19 @@ export function VipPage() {
         </div>
       </div>
 
-      {/* Plan Selector */}
+      {/* Plan Selector with Executive Pricing Cards */}
       <div className="vip-plans">
         <button
           type="button"
           className={`vip-plan ${plan === 'm' ? 'on' : ''}`}
           onClick={() => setPlan('m')}
         >
-          <div className="tit">Monthly</div>
+          <div className="vip-plan-header">
+            <div className="tit">Monthly Plan</div>
+            <div className="vip-radio">
+              {plan === 'm' ? <CheckCircle size={22} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+            </div>
+          </div>
           <div className="pr">£3.99 <small>/ month</small></div>
           <div className="sub">Billed monthly · cancel anytime</div>
         </button>
@@ -79,10 +84,15 @@ export function VipPage() {
           className={`vip-plan ${plan === 'a' ? 'on' : ''}`}
           onClick={() => setPlan('a')}
         >
-          <span className="save-tag">SAVE £12</span>
-          <div className="tit">Annual</div>
+          <span className="save-tag">SAVE £12/YR</span>
+          <div className="vip-plan-header">
+            <div className="tit">Annual Plan</div>
+            <div className="vip-radio">
+              {plan === 'a' ? <CheckCircle size={22} color="#0B1F5B" fill="#E0E7FF" /> : <div className="vip-radio-dot" />}
+            </div>
+          </div>
           <div className="pr">£2.99 <small>/ month</small></div>
-          <div className="sub">£35.88 billed once a year</div>
+          <div className="sub">£35.88 billed once a year (Best Value)</div>
         </button>
       </div>
 
@@ -201,14 +211,13 @@ export function VipPage() {
         {isPlusMember ? (
           <div className="vip-active-box">
             <div className="icon"><Check size={24} color="#059669" /></div>
-            <div>
+            <div style={{ flex: 1 }}>
               <b>You are a DrycleanPlus+ VIP Member!</b>
               <p>Your 15% discount and free delivery are applied automatically at checkout.</p>
             </div>
             <button
               type="button"
-              className="dc-btn"
-              style={{ background: '#1C61E4', color: '#fff', marginLeft: 'auto' }}
+              className="dc-btn gold"
               onClick={() => openBookingWizard()}
             >
               Book with VIP perks
@@ -216,7 +225,7 @@ export function VipPage() {
           </div>
         ) : (
           <div className="vip-join-box">
-            <div>
+            <div style={{ flex: 1 }}>
               <b>Join DrycleanPlus+ VIP Club</b>
               <p>{plan === 'a' ? 'Annual Plan · £2.99/mo · £35.88 billed once a year' : 'Monthly Plan · £3.99/mo · cancel anytime'}</p>
             </div>
@@ -403,11 +412,7 @@ export function PrepaidPage() {
                   </div>
                 </div>
 
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
-                  gap: '1.2rem',
-                }}>
+                <div className="prepaid-pack-grid">
                   {discounts.map((d, i) => {
                     const isBest = (i === discounts.length - 1 && discounts.length > 1) || d.isBestValue === true;
                     return (

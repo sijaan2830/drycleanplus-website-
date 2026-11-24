@@ -112,12 +112,16 @@ function AppContent() {
           <PricesPage />
         ) : currentPage === 'prepaid-packs' ? (
           <PrepaidPage />
+        ) : currentPage === 'vip' ? (
+          <VipPage />
+        ) : currentPage === 'promotions' ? (
+          <PromotionsPage />
+        ) : currentPage === 'help' || currentPage === 'support' ? (
+          <SupportPage />
         ) : currentPage === 'about' ? (
           <AboutPage />
         ) : (
-          <>
-            <HomePage />
-          </>
+          <HomePage />
         )}
       </main>
 
