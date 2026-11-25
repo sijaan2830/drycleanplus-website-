@@ -97,6 +97,7 @@ function buildFooterHtml() {
           <tr>
             <td class="px" bgcolor="#FFFFFF" style="padding: 26px 40px 28px; background-color: #FFFFFF; border-top: 1px solid #E3E6EB; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.7; color: #6B7280;">
               <div style="font-weight: bold; color: #374151;">DryClean Plus Ltd</div>
+              <div>2c Bar Gate, Newark NG24 1ES, United Kingdom · dilee@drycleanplus.co.uk · +44 7424 866802</div>
               <div style="padding-top: 4px;">
                 <a href="${SITE_URL}" style="color: #0B2A6B; text-decoration: underline;">drycleanplus.co.uk</a>
               </div>
