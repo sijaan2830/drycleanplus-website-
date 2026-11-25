@@ -4,7 +4,7 @@ import { generateInvoicePdfBuffer } from './invoicePdf.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || 're_EvLS5uNq_8W87SwpL22k35f6foWQS4Ct3';
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'DryClean Plus <orders@drycleanplus.co.uk>';
-const REPLY_TO = 'admindryclean@gmail.com';
+const REPLY_TO = 'orders@drycleanplus.co.uk';
 const SUPPORT_PHONE = '+44 7424 866802';
 const SITE_URL = 'https://drycleanplus.co.uk';
 
