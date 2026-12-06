@@ -4,17 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>Download DrycleanPlus+ App</title>
   <script>
     (function () {
       var ua = navigator.userAgent || '';
       var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var isAndroid = /Android/i.test(ua);
+      var isAndroidWebView = isAndroid && /;\s*wv\)|Version\/\d+\.\d+\s+Chrome\//i.test(ua);
       if (isIOS) {
-        window.location.replace('https://apps.apple.com/gb/app/drycleanplus/id6797293315');
-      } else if (isAndroid) {
+        window.location.replace('https://apps.apple.com/app/id6797293315');
+      } else if (isAndroid && !isAndroidWebView) {
         window.location.replace('https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app');
       }
     })();
@@ -35,10 +34,10 @@
   <div class="card">
     <img src="/images/app_assets/app_icon.webp" alt="DrycleanPlus+" class="logo" />
     <h1>DrycleanPlus+</h1>
-    <p>Opening your app store… Tap below if it doesn’t open automatically.</p>
+    <p>Tap your device store below to download the official DrycleanPlus+ app.</p>
     <div class="btns">
-      <a class="btn" href="https://apps.apple.com/gb/app/drycleanplus/id6797293315">&#63743; Download on the App Store</a>
-      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app">&#9654; Get it on Google Play</a>
+      <a class="btn" href="https://apps.apple.com/app/id6797293315">&#63743; Download on the App Store</a>
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app" target="_blank" rel="noopener">&#9654; Get it on Google Play</a>
     </div>
   </div>
 </body>
