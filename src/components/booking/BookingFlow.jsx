@@ -128,7 +128,13 @@ export default function BookingFlow() {
     document.body.style.overflowY = '';
     document.documentElement.style.overflow = '';
     document.documentElement.style.overflowY = '';
-    navigateTo(isLoggedIn ? 'dashboard' : 'home');
+    let ret = null;
+    try { ret = sessionStorage.getItem('dryclean_booking_return'); } catch {}
+    if (ret === 'qr-app') {
+      navigateTo('qr-app');
+    } else {
+      navigateTo(isLoggedIn ? 'dashboard' : 'home');
+    }
   };
   const back = () => (step > 0 ? setStep(step - 1) : close());
   const next = () => setStep(step + 1);

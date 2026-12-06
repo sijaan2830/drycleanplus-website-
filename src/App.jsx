@@ -17,6 +17,7 @@ import TrackOrderPage from './components/portal/TrackOrderPage';
 import NewOrderPage from './components/portal/NewOrderPage';
 import PricesPage from './components/portal/PricesPage';
 import { PromotionsPage, VipPage, HelpPage, SupportPage, PrepaidPage } from './components/portal/InfoPages';
+import QrAppExperience from './components/QrAppExperience';
 
 // One page per menu item inside the customer portal
 function PortalPage({ page }) {
@@ -57,6 +58,18 @@ function AppContent() {
         {isPageLoading && <BrandLoader message={loadingMessage} />}
         <NotificationToast />
         <NewOrderPage />
+      </>
+    );
+  }
+
+  // Dedicated mobile-first QR scan experience (/app, /qr, /go) on drycleanplus.co.uk
+  if (currentPage === 'qr-app') {
+    return (
+      <>
+        {isPageLoading && <BrandLoader message={loadingMessage} />}
+        <NotificationToast />
+        <B2BQuoteModal />
+        <QrAppExperience />
       </>
     );
   }

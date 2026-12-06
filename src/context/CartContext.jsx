@@ -223,6 +223,7 @@ const parsePathToPage = () => {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   if (DEEP_TRACK || path.startsWith('/track')) return 'track-order';
+  if (path === '/app' || path === '/qr' || path === '/go') return 'qr-app';
   if (path === '/vip' || path === '/membership') return 'vip';
   if (path === '/prepaid-packs' || path === '/prepaid') return 'prepaid-packs';
   if (path === '/pricing' || path === '/services' || path === '/prices' || path === '/services-directory') return 'pricing';
@@ -257,6 +258,7 @@ const PAGE_ROUTES = {
   'help': '/support',
   'new-order': '/new-order',
   'login': '/login',
+  'qr-app': '/app',
 };
 
 export const CartProvider = ({ children }) => {
@@ -266,7 +268,7 @@ export const CartProvider = ({ children }) => {
     if (fromPath) return fromPath;
     try {
       const saved = localStorage.getItem('dryclean_current_page');
-      if (saved && saved !== 'home' && saved !== 'track-order') {
+      if (saved && saved !== 'home' && saved !== 'track-order' && saved !== 'qr-app') {
         return saved;
       }
       const isAuth = PREVIEW || localStorage.getItem('dryclean_auth_active') === 'true';
@@ -311,9 +313,7 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     const onPopState = () => {
       const target = parsePathToPage();
-      if (target) {
-        setCurrentPage(target);
-      }
+      setCurrentPage(target || 'home');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -666,6 +666,13 @@ export const CartProvider = ({ children }) => {
     if (opts.place) setBookingPrefill(opts.place);
     if (opts.services?.length) setBookingServices(opts.services);
     if (opts.pack) setBookingPack(opts.pack);
+    try {
+      if (currentPage === 'qr-app') {
+        sessionStorage.setItem('dryclean_booking_return', 'qr-app');
+      } else if (currentPage !== 'new-order') {
+        sessionStorage.removeItem('dryclean_booking_return');
+      }
+    } catch {}
     setIsCartOpen(false);
     navigateTo('new-order');
   };

@@ -14,7 +14,7 @@ export const SITE_DEFAULTS = {
   email: '',
   whatsapp: '',
   address: '',
-  appStoreUrl: 'https://apps.apple.com/pk/app/drycleanplus/id6797293315',
+  appStoreUrl: 'https://apps.apple.com/app/id6797293315',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app',
 };
 
