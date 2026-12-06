@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download DrycleanPlus+ App</title>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      if (isIOS) {
+        window.location.replace('https://apps.apple.com/app/id6797293315');
+      } else if (isAndroid) {
+        window.location.replace('https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app');
+      }
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #092168 0%, #1553D6 100%); color: #fff; padding: 24px; }
+    .card { width: 100%; max-width: 400px; background: #fff; color: #0B1F5B; border-radius: 28px; padding: 32px 24px; text-align: center; box-shadow: 0 24px 60px rgba(4, 15, 48, 0.4); }
+    .logo { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 16px; display: block; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    p { font-size: 14px; color: #475569; margin-bottom: 24px; line-height: 1.5; }
+    .btns { display: grid; gap: 12px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 14px; text-decoration: none; font-weight: 800; font-size: 15px; background: #0B132B; color: #fff; transition: transform 0.15s ease; }
+    .btn.play { background: #1553D6; }
+    .btn:active { transform: scale(0.98); }
+    .home { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 700; color: #64748B; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="/images/app_assets/app_icon.webp" alt="DrycleanPlus+" class="logo" />
+    <h1>DrycleanPlus+</h1>
+    <p>Redirecting to your app store… Tap below if it doesn’t open automatically.</p>
+    <div class="btns">
+      <a class="btn" href="https://apps.apple.com/app/id6797293315">Download on the App Store</a>
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.drycleanplus.service.uk.app">Get it on Google Play</a>
+    </div>
+    <a class="home" href="/">Visit www.drycleanplus.co.uk →</a>
+  </div>
+</body>
+</html>
