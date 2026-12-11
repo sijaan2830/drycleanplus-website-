@@ -213,7 +213,7 @@ function PostcodeCheck({ cardRef, topTrim = null }) {
                   setShowDropdown(true);
                 }
               }}
-              placeholder="Enter your postcode, e.g. E1 6AN"
+              placeholder="Enter your postcode, e.g. B18 6NF"
               autoComplete="postal-code"
               aria-label="Postcode"
             />
