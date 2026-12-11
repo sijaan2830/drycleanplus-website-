@@ -1,19 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 
-const LIGHT_BULBS = [
-  { left: '3.0%', top: '19px', tone: 'christmas-bulb-gold', twinkle: '', delay: '' },
-  { left: '12.5%', top: '31px', tone: 'christmas-bulb-ruby', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-1' },
-  { left: '21.0%', top: '21px', tone: 'christmas-bulb-warm', twinkle: '', delay: 'christmas-bulb-delay-2' },
-  { left: '28.0%', top: '19px', tone: 'christmas-bulb-gold', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-3' },
-  { left: '37.5%', top: '31px', tone: 'christmas-bulb-ruby', twinkle: '', delay: '' },
-  { left: '46.0%', top: '21px', tone: 'christmas-bulb-warm', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-1' },
-  { left: '53.0%', top: '19px', tone: 'christmas-bulb-gold', twinkle: '', delay: 'christmas-bulb-delay-2' },
-  { left: '62.5%', top: '31px', tone: 'christmas-bulb-ruby', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-3' },
-  { left: '71.0%', top: '21px', tone: 'christmas-bulb-warm', twinkle: '', delay: '' },
-  { left: '78.0%', top: '19px', tone: 'christmas-bulb-gold', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-1' },
-  { left: '87.5%', top: '31px', tone: 'christmas-bulb-ruby', twinkle: '', delay: 'christmas-bulb-delay-2' },
-  { left: '96.0%', top: '21px', tone: 'christmas-bulb-warm', twinkle: 'christmas-bulb-twinkle', delay: 'christmas-bulb-delay-3' },
+// 4 symmetrical festoon arches × 3 evenly spaced bulbs (8.333% pitch, locked to Q150,74..300,10 curve)
+const ARCH_BULB_SLOTS = [
+  { offset: 1 / 6, top: 'calc(36.55% + 1.5px)', tone: 'christmas-bulb-gold' },
+  { offset: 0.5, top: 'calc(55.26% + 1.5px)', tone: 'christmas-bulb-ruby' },
+  { offset: 5 / 6, top: 'calc(36.55% + 1.5px)', tone: 'christmas-bulb-warm' },
 ];
+
+const LIGHT_BULBS = [0, 1, 2, 3].flatMap((arch) =>
+  ARCH_BULB_SLOTS.map((slot) => ({
+    left: `${((arch + slot.offset) * 25).toFixed(2)}%`,
+    top: slot.top,
+    tone: slot.tone,
+  }))
+);
 
 function HollyCorner({ className }) {
   return (
@@ -71,22 +71,23 @@ export function ChristmasTitle({ title, highlight }) {
 export function ChristmasHeroBackdrop() {
   return (
     <div className="christmas-hero-clip-bg" aria-hidden="true">
+      <div className="christmas-garland-canopy" />
       <img src="/images/christmas/garland-corner.webp" alt="" className="christmas-garland-left" />
       <img src="/images/christmas/garland-corner.webp" alt="" className="christmas-garland-right" />
       <div className="christmas-garland-mid" />
 
       <div className="christmas-lights-bar">
-        <svg className="christmas-lights-wire" viewBox="0 0 1200 64" preserveAspectRatio="none" fill="none">
+        <svg className="christmas-lights-wire" viewBox="0 0 1200 76" preserveAspectRatio="none" fill="none">
           <path
-            d="M0,6 Q150,48 300,6 Q450,48 600,6 Q750,48 900,6 Q1050,48 1200,6"
-            stroke="rgba(22,46,32,0.85)"
-            strokeWidth="2"
+            d="M0,10 Q150,74 300,10 Q450,74 600,10 Q750,74 900,10 Q1050,74 1200,10"
+            stroke="rgba(16,36,24,0.92)"
+            strokeWidth="2.2"
           />
         </svg>
         {LIGHT_BULBS.map((bulb, i) => (
           <span
             key={i}
-            className={['christmas-light-bulb', bulb.tone, bulb.twinkle, bulb.delay].filter(Boolean).join(' ')}
+            className={`christmas-light-bulb ${bulb.tone}`}
             style={{ left: bulb.left, top: bulb.top }}
           />
         ))}

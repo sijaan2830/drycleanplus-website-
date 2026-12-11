@@ -19,10 +19,10 @@
   background:
     radial-gradient(circle at 76% 48%, rgba(255, 214, 102, 0.14) 0%, transparent 42%),
     radial-gradient(circle at 34% 38%, #0E7243 0%, #004D29 48%, #002C17 100%);
-  padding-top: 3rem;
+  padding-top: 3.75rem;
   padding-bottom: 0;
-  --gw: clamp(150px, 24vw, 310px);
-  --gtop: -4px;
+  --gw: clamp(195px, 28vw, 395px);
+  --gtop: calc(var(--gw) * -0.095);
 }
 
 .hm .hm-hero.christmas-hero:before {
@@ -55,6 +55,24 @@
   pointer-events: none;
 }
 
+/* Deep evergreen canopy backing prevents top sky notches showing through needle tips */
+.christmas-garland-canopy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--gw) * 0.16);
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    180deg,
+    #062614 0%,
+    rgba(6, 38, 20, 0.88) 48%,
+    rgba(6, 38, 20, 0.35) 78%,
+    rgba(6, 38, 20, 0) 100%
+  );
+}
+
 /* Top corner pine branch garlands + repeating center garland */
 .christmas-garland-left,
 .christmas-garland-right {
@@ -69,11 +87,11 @@
 }
 
 .christmas-garland-left {
-  left: -26px;
+  left: calc(var(--gw) * -0.096);
 }
 
 .christmas-garland-right {
-  right: -26px;
+  right: calc(var(--gw) * -0.096);
   transform: scaleX(-1);
 }
 
@@ -81,22 +99,22 @@
   position: absolute;
   z-index: 7;
   pointer-events: none;
-  left: calc(var(--gw) * 0.6);
-  right: calc(var(--gw) * 0.6);
-  top: calc(var(--gtop) + var(--gw) * 0.027);
-  height: calc(var(--gw) * 0.294);
+  left: calc(var(--gw) * 0.38);
+  right: calc(var(--gw) * 0.38);
+  top: calc(var(--gw) * -0.095);
+  height: calc(var(--gw) * 0.36);
   background: url('/images/christmas/garland-mid.webp') repeat-x center top / auto 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
 }
 
-/* Glowing string lights across the top */
+/* Always-lit structured string lights hugging the garland contour */
 .christmas-lights-bar {
   position: absolute;
-  top: 2px;
+  top: 24px;
   left: 0;
   right: 0;
-  height: 110px;
+  height: 76px;
   pointer-events: none;
   z-index: 13;
   overflow: visible;
@@ -104,43 +122,42 @@
 
 .christmas-lights-wire {
   width: 100%;
-  height: 64px;
+  height: 100%;
   display: block;
 }
 
 .christmas-light-bulb {
-  --bulb-halo: rgba(255, 198, 60, 0.28);
+  --bulb-halo: rgba(255, 198, 60, 0.34);
   position: absolute;
-  width: 10px;
-  height: 13px;
-  margin-left: -5px;
+  width: 11px;
+  height: 14px;
+  margin-left: -5.5px;
   border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
-  animation: christmas-bulb-glow 3.1s ease-in-out infinite alternate;
-  will-change: opacity, transform;
+  opacity: 1;
 }
 
 .christmas-bulb-gold {
-  --bulb-halo: rgba(255, 198, 60, 0.34);
-  background: radial-gradient(circle at 40% 35%, #FFF9D6 0%, #FFD233 38%, #FF9F0A 74%, #D96B00 100%);
+  --bulb-halo: rgba(255, 206, 70, 0.42);
+  background: radial-gradient(circle at 42% 35%, #FFFFFF 0%, #FFF6C2 28%, #FFD233 58%, #F59E0B 88%, #D97706 100%);
   box-shadow:
-    0 0 5px 2px rgba(255, 210, 80, 0.95),
-    0 0 14px 5px rgba(255, 145, 0, 0.68);
+    0 0 6px 2px rgba(255, 224, 110, 0.96),
+    0 0 16px 6px rgba(255, 162, 0, 0.72);
 }
 
 .christmas-bulb-ruby {
-  --bulb-halo: rgba(244, 63, 94, 0.34);
-  background: radial-gradient(circle at 40% 35%, #FFE4E6 0%, #FB7185 32%, #E11D48 72%, #9F1239 100%);
+  --bulb-halo: rgba(244, 63, 94, 0.40);
+  background: radial-gradient(circle at 42% 35%, #FFF1F2 0%, #FDA4AF 26%, #FB7185 52%, #E11D48 84%, #9F1239 100%);
   box-shadow:
-    0 0 5px 2px rgba(255, 130, 150, 0.92),
-    0 0 14px 5px rgba(225, 29, 72, 0.65);
+    0 0 6px 2px rgba(255, 150, 168, 0.95),
+    0 0 16px 6px rgba(225, 29, 72, 0.70);
 }
 
 .christmas-bulb-warm {
-  --bulb-halo: rgba(255, 248, 200, 0.36);
-  background: radial-gradient(circle at 40% 35%, #FFFFFF 0%, #FEF9C3 42%, #FDE047 78%, #CA8A04 100%);
+  --bulb-halo: rgba(255, 250, 210, 0.44);
+  background: radial-gradient(circle at 42% 35%, #FFFFFF 0%, #FFFDF0 40%, #FEF08A 74%, #EAB308 100%);
   box-shadow:
-    0 0 5px 2px rgba(255, 252, 232, 0.98),
-    0 0 15px 6px rgba(254, 240, 138, 0.58);
+    0 0 6px 2px rgba(255, 253, 236, 0.98),
+    0 0 17px 7px rgba(254, 240, 138, 0.65);
 }
 
 .christmas-light-bulb::before {
@@ -148,12 +165,12 @@
   position: absolute;
   top: -4px;
   left: 50%;
-  width: 6px;
+  width: 7px;
   height: 5px;
   transform: translateX(-50%);
   border-radius: 2px 2px 1px 1px;
-  background: linear-gradient(180deg, #1E3A2A 0%, #3E4C3A 100%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, #163022 0%, #374939 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .christmas-light-bulb::after {
@@ -161,24 +178,13 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   transform: translate(-50%, -50%);
   border-radius: 9999px;
   background: radial-gradient(circle, var(--bulb-halo) 0%, transparent 72%);
   pointer-events: none;
 }
-
-.christmas-bulb-twinkle {
-  animation-name: christmas-bulb-twinkle;
-  animation-duration: 2.4s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-.christmas-bulb-delay-1 { animation-delay: 0.45s; }
-.christmas-bulb-delay-2 { animation-delay: 1.05s; }
-.christmas-bulb-delay-3 { animation-delay: 1.65s; }
 
 /* Twinkling stars & crisp snowflakes */
 .christmas-star {
@@ -419,11 +425,11 @@
 }
 
 .christmas-holly-left {
-  left: -6px;
+  left: -11px;
 }
 
 .christmas-holly-right {
-  right: -6px;
+  right: -11px;
   transform: scaleX(-1);
 }
 
@@ -619,17 +625,17 @@
 @media (max-width: 639px) {
   .hm .hm-hero.christmas-hero {
     --u: calc(100vw / 1086);
-    --gw: clamp(134px, 37vw, 165px);
-    --gtop: -4px;
+    --gw: clamp(174px, 49vw, 226px);
+    --gtop: calc(var(--gw) * -0.095);
     padding-top: 0;
   }
 
   .christmas-garland-left {
-    left: -6px;
+    left: calc(var(--gw) * -0.096);
   }
 
   .christmas-garland-right {
-    right: -6px;
+    right: calc(var(--gw) * -0.096);
   }
 
   .christmas-star-mid {
@@ -640,10 +646,20 @@
     right: 22%;
   }
 
+  .christmas-lights-bar {
+    top: 9px;
+    height: 58px;
+  }
+
   .christmas-lights-bar .christmas-light-bulb {
-    width: 8.5px;
-    height: 11.5px;
-    margin-left: -4.25px;
+    width: 9px;
+    height: 12px;
+    margin-left: -4.5px;
+  }
+
+  .christmas-lights-bar .christmas-light-bulb::before {
+    width: 6px;
+    height: 4.5px;
   }
 
   .christmas-lights-bar .christmas-light-bulb::after {
@@ -656,7 +672,7 @@
   }
 
   .christmas-hero-copy {
-    padding-top: calc(205 * var(--u));
+    padding-top: calc(255 * var(--u));
     padding-bottom: calc(24 * var(--u));
   }
 
@@ -708,21 +724,21 @@
   .christmas-snow-zone {
     margin-top: 0;
     padding-top: 0.75rem;
-    padding-bottom: 2.75rem;
+    padding-bottom: 3rem;
   }
 
   .christmas-holly-left,
   .christmas-holly-right {
     bottom: 4px;
-    width: 64px;
+    width: 72px;
   }
 
   .christmas-holly-left {
-    left: -3px;
+    left: -7px;
   }
 
   .christmas-holly-right {
-    right: -3px;
+    right: -7px;
   }
 
   .christmas-booking-wrap {
@@ -733,30 +749,6 @@
 /* =====================================================================
    KEYFRAMES & REDUCED MOTION
    ===================================================================== */
-@keyframes christmas-bulb-glow {
-  0% {
-    opacity: 0.76;
-    transform: scale(0.95);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1.07);
-  }
-}
-
-@keyframes christmas-bulb-twinkle {
-  0%, 100% {
-    opacity: 0.62;
-    transform: scale(0.92);
-    filter: brightness(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-    filter: brightness(1.14);
-  }
-}
-
 @keyframes christmas-twinkle {
   0%, 100% {
     opacity: 0.45;
@@ -769,7 +761,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .christmas-light-bulb,
   .christmas-star {
     animation: none !important;
   }
