@@ -1,0 +1,749 @@
+/* =====================================================================
+   DRYCLEAN PLUS — Christmas Hero Theme (Hero Section Only)
+   Layered with home.css: preserves overflow:visible on .hm-hero so
+   the postcode autocomplete dropdown is never clipped.
+   ===================================================================== */
+
+:root {
+  --christmas-red: #D61F26;
+  --christmas-gold: #FFD859;
+  --christmas-warm-glow: rgba(255, 214, 102, 0.85);
+  --christmas-snow: #F6FAFF;
+}
+
+.hm .hm-hero.christmas-hero {
+  position: relative;
+  overflow: visible;
+  z-index: 30;
+  color: #fff;
+  background:
+    radial-gradient(circle at 76% 48%, rgba(255, 214, 102, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 34% 38%, #0E7243 0%, #004D29 48%, #002C17 100%);
+  padding-top: 3rem;
+  padding-bottom: 0;
+  --gw: clamp(150px, 24vw, 310px);
+  --gtop: -4px;
+}
+
+.hm .hm-hero.christmas-hero:before {
+  display: none;
+}
+
+/* Overflow-clipped decorative layers inside the hero so garlands/snow never leak vertically */
+.christmas-hero-clip-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.christmas-hero-clip-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Snowfall canvas */
+.christmas-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Top corner pine branch garlands + repeating center garland */
+.christmas-garland-left,
+.christmas-garland-right {
+  position: absolute;
+  top: var(--gtop);
+  width: var(--gw);
+  height: auto;
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+.christmas-garland-left {
+  left: -26px;
+}
+
+.christmas-garland-right {
+  right: -26px;
+  transform: scaleX(-1);
+}
+
+.christmas-garland-mid {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  left: calc(var(--gw) * 0.6);
+  right: calc(var(--gw) * 0.6);
+  top: calc(var(--gtop) + var(--gw) * 0.027);
+  height: calc(var(--gw) * 0.294);
+  background: url('/images/christmas/garland-mid.webp') repeat-x center top / auto 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+
+/* Glowing string lights across the top */
+.christmas-lights-bar {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  height: 110px;
+  pointer-events: none;
+  z-index: 13;
+  overflow: visible;
+}
+
+.christmas-lights-wire {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+
+.christmas-light-bulb {
+  --bulb-halo: rgba(255, 198, 60, 0.28);
+  position: absolute;
+  width: 10px;
+  height: 13px;
+  margin-left: -5px;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  animation: christmas-bulb-glow 3.1s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.christmas-bulb-gold {
+  --bulb-halo: rgba(255, 198, 60, 0.34);
+  background: radial-gradient(circle at 40% 35%, #FFF9D6 0%, #FFD233 38%, #FF9F0A 74%, #D96B00 100%);
+  box-shadow:
+    0 0 5px 2px rgba(255, 210, 80, 0.95),
+    0 0 14px 5px rgba(255, 145, 0, 0.68);
+}
+
+.christmas-bulb-ruby {
+  --bulb-halo: rgba(244, 63, 94, 0.34);
+  background: radial-gradient(circle at 40% 35%, #FFE4E6 0%, #FB7185 32%, #E11D48 72%, #9F1239 100%);
+  box-shadow:
+    0 0 5px 2px rgba(255, 130, 150, 0.92),
+    0 0 14px 5px rgba(225, 29, 72, 0.65);
+}
+
+.christmas-bulb-warm {
+  --bulb-halo: rgba(255, 248, 200, 0.36);
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 0%, #FEF9C3 42%, #FDE047 78%, #CA8A04 100%);
+  box-shadow:
+    0 0 5px 2px rgba(255, 252, 232, 0.98),
+    0 0 15px 6px rgba(254, 240, 138, 0.58);
+}
+
+.christmas-light-bulb::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 6px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #1E3A2A 0%, #3E4C3A 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.christmas-light-bulb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--bulb-halo) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.christmas-bulb-twinkle {
+  animation-name: christmas-bulb-twinkle;
+  animation-duration: 2.4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.christmas-bulb-delay-1 { animation-delay: 0.45s; }
+.christmas-bulb-delay-2 { animation-delay: 1.05s; }
+.christmas-bulb-delay-3 { animation-delay: 1.65s; }
+
+/* Twinkling stars & crisp snowflakes */
+.christmas-star {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  animation: christmas-twinkle 3.4s ease-in-out infinite;
+}
+
+.christmas-star-snowflake {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: rgba(255, 255, 255, 0.85);
+  top: 3.5rem;
+  right: 34%;
+}
+
+.christmas-star-sparkle {
+  width: 1rem;
+  height: 1rem;
+  color: #FFE07D;
+  top: 3rem;
+  left: 38%;
+  animation-delay: 1.2s;
+}
+
+.christmas-star-mid {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: rgba(255, 255, 255, 0.6);
+  top: 11rem;
+  left: 58%;
+  animation-delay: 2.1s;
+}
+
+/* Main hero content grid */
+.christmas-hero-container {
+  position: relative;
+  z-index: 10;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.christmas-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 1rem;
+}
+
+.christmas-hero-copy {
+  position: relative;
+  z-index: 20;
+  padding: 2rem 0 1rem;
+}
+
+.christmas-hero-copy > :not(.christmas-santa-mobile) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Status badge pill */
+.hm .hm-hero.christmas-hero .christmas-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(2, 44, 34, 0.55);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: rgba(255, 255, 255, 0.95);
+  font: 500 0.875rem/1.3 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  max-width: 100%;
+}
+
+.hm .hm-hero.christmas-hero .christmas-pill i {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.25);
+}
+
+/* Headline & Santa hat on "C" */
+.hm .hm-hero.christmas-hero h1 {
+  color: #ffffff;
+  font-size: clamp(2.35rem, 4.4vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.christmas-line1 {
+  display: block;
+  color: #ffffff;
+}
+
+/* Override home.css `.hm-hero h1 span { color: var(--gold) }` so "C" stays white */
+.hm .hm-hero.christmas-hero h1 .christmas-letter-c {
+  position: relative;
+  display: inline-block;
+  color: #ffffff;
+}
+
+.christmas-santa-hat-c {
+  position: absolute;
+  top: -0.21em;
+  left: -0.52em;
+  width: 1.2em;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hm .hm-hero.christmas-hero h1 .christmas-line2 {
+  display: block;
+  margin-top: 0.25rem;
+  color: #F7D824;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.22));
+}
+
+.hm .hm-hero.christmas-hero .christmas-lead {
+  margin: 1.25rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: rgba(236, 253, 245, 0.95);
+  max-width: 36rem;
+  font-weight: 400;
+}
+
+.hm .hm-hero.christmas-hero .christmas-ticks {
+  margin: 1.5rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.25rem;
+  max-width: 32rem;
+  font: 600 0.9375rem 'Plus Jakarta Sans', sans-serif;
+  color: #ffffff;
+}
+
+.hm .hm-hero.christmas-hero .christmas-ticks svg {
+  color: #F7D824;
+  flex-shrink: 0;
+}
+
+/* Santa Claus illustration (stationary — anchored flush in the snow) */
+.christmas-santa-figure {
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 18px 28px rgba(0, 22, 12, 0.45));
+}
+
+.christmas-hero-santa-col {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.christmas-santa-desktop-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 405px;
+  margin-right: -1rem;
+  margin-bottom: -7rem;
+  z-index: 10;
+}
+
+.christmas-santa-desktop-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.christmas-santa-mobile {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  right: -12px;
+  bottom: -50px;
+  width: 280px;
+  max-width: none;
+  height: auto;
+}
+
+/* =====================================================================
+   FLOATING BOOKING CARD + SNOW-COVERED GROUND + ACCUMULATING SNOW ZONE
+   Note: no z-index on #heroSnowZone so its children participate cleanly
+   in .christmas-hero's stacking context (ground 16 > Santa 10 & snow 15).
+   ===================================================================== */
+.christmas-snow-zone {
+  position: relative;
+  margin-top: 0.25rem;
+  padding: 1rem 0 3rem;
+}
+
+.christmas-snow-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 1.25rem;
+  overflow: hidden;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.christmas-snow-ground svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.christmas-snow-pile-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 21;
+}
+
+/* Corner holly decorations */
+.christmas-holly-left,
+.christmas-holly-right {
+  position: absolute;
+  bottom: 8px;
+  pointer-events: none;
+  z-index: 22;
+  filter: drop-shadow(0 6px 10px rgba(0, 30, 16, 0.2));
+  width: clamp(68px, 12vw, 118px);
+  height: auto;
+}
+
+.christmas-holly-left {
+  left: -6px;
+}
+
+.christmas-holly-right {
+  right: -6px;
+  transform: scaleX(-1);
+}
+
+/* Centered Postcode Booking Card sitting above snow & holly */
+.christmas-booking-wrap {
+  position: relative;
+  z-index: 40;
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-container {
+  max-width: 100%;
+  z-index: 90;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc {
+  position: relative;
+  overflow: visible;
+  max-width: 100%;
+  border-radius: 26px;
+  padding: 1.05rem 1.15rem 1rem;
+  background: #FFFFFF;
+  box-shadow: 0 22px 48px rgba(0, 32, 18, 0.22), 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+/* Settled snow caps & holly sprig resting on the top border of the booking card */
+.christmas-card-trim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  z-index: 6;
+}
+
+.christmas-card-snow-left {
+  position: absolute;
+  top: -10px;
+  left: 22px;
+  width: clamp(112px, 28%, 172px);
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(10, 48, 30, 0.14));
+}
+
+.christmas-card-snow-right {
+  position: absolute;
+  top: -16px;
+  right: 18px;
+  width: clamp(128px, 32%, 200px);
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(10, 48, 30, 0.15));
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-row {
+  gap: 0.75rem;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-in {
+  border: 1.5px solid #D9E2EC;
+  border-radius: 16px;
+  background: #F9FBFD;
+  padding: 0 1rem;
+  min-height: 54px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-in:focus-within {
+  border-color: #006B3C;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(0, 107, 60, 0.14);
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-in input {
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0.78rem 0;
+  text-transform: uppercase;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-in input::placeholder {
+  text-transform: none;
+  color: #94A3B8;
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-btn {
+  background: linear-gradient(180deg, #FBE13B 0%, #F4CE14 100%);
+  color: #092B18;
+  border-radius: 16px;
+  padding: 0.95rem 2rem;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  min-height: 54px;
+  box-shadow: 0 4px 14px rgba(244, 206, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.hm .hm-hero.christmas-hero .hm-pc-btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(244, 206, 20, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* =====================================================================
+   RESPONSIVE BREAKPOINTS
+   ===================================================================== */
+@media (max-width: 1023px) {
+  .christmas-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .christmas-hero-santa-col {
+    display: none;
+  }
+
+  .christmas-santa-mobile {
+    display: block;
+    width: clamp(220px, 34vw, 300px);
+    right: -12px;
+    bottom: -46px;
+  }
+
+  .hm .hm-hero.christmas-hero .christmas-lead,
+  .hm .hm-hero.christmas-hero .christmas-ticks {
+    max-width: min(58%, 440px);
+  }
+}
+
+@media (max-width: 900px) {
+  .hm .hm-hero.christmas-hero .hm-pc {
+    padding: 0.95rem 0.75rem 0.75rem;
+    border-radius: 20px;
+  }
+
+  .christmas-card-snow-left {
+    top: -9px;
+    left: 16px;
+  }
+
+  .christmas-card-snow-right {
+    top: -14px;
+    right: 12px;
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-in {
+    min-height: 50px;
+    border-radius: 14px;
+    padding: 0 0.85rem;
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .hm .hm-hero.christmas-hero .hm-pc-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-in {
+    border: 1.5px solid #D9E2EC;
+    border-radius: 14px;
+    background: #F9FBFD;
+    min-height: 52px;
+    padding: 0 0.9rem;
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-in:focus-within {
+    border-color: #006B3C;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(0, 107, 60, 0.14);
+  }
+
+  .hm .hm-hero.christmas-hero .hm-pc-btn {
+    width: auto;
+    min-height: 52px;
+    padding: 0.85rem 1.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .hm .hm-hero.christmas-hero {
+    --u: calc(100vw / 1086);
+    --gw: 120px;
+    --gtop: -8px;
+    padding-top: 0;
+  }
+
+  .christmas-star-mid {
+    display: none;
+  }
+
+  .christmas-star-snowflake {
+    right: 22%;
+  }
+
+  .christmas-lights-bar .christmas-light-bulb {
+    width: 8.5px;
+    height: 11.5px;
+    margin-left: -4.25px;
+  }
+
+  .christmas-lights-bar .christmas-light-bulb::after {
+    width: 24px;
+    height: 24px;
+  }
+
+  .christmas-hero-container {
+    padding: 0 1rem;
+  }
+
+  .christmas-hero-copy {
+    padding-top: calc(180 * var(--u));
+    padding-bottom: calc(24 * var(--u));
+  }
+
+  .hm .hm-hero.christmas-hero .christmas-pill {
+    margin-bottom: calc(30 * var(--u));
+    font-size: clamp(11.5px, calc(33 * var(--u)), 13.5px);
+    padding: 0.35rem 0.75rem;
+  }
+
+  .hm .hm-hero.christmas-hero h1 {
+    font-size: clamp(28px, calc(84 * var(--u)), 44px);
+    max-width: none;
+  }
+
+  .hm .hm-hero.christmas-hero h1 .christmas-line2 {
+    font-size: clamp(23px, calc(72 * var(--u)), 38px);
+    white-space: nowrap;
+  }
+
+  .hm .hm-hero.christmas-hero .christmas-lead {
+    margin-top: calc(28 * var(--u));
+    font-size: max(12.5px, calc(32 * var(--u)));
+    line-height: 1.5;
+    max-width: calc(565 * var(--u));
+  }
+
+  .hm .hm-hero.christmas-hero .christmas-ticks {
+    margin-top: calc(30 * var(--u));
+    flex-direction: column;
+    flex-wrap: nowrap;
+    row-gap: 6px;
+    font-size: max(12.5px, calc(32 * var(--u)));
+    line-height: 1.35;
+    max-width: calc(560 * var(--u));
+  }
+
+  .christmas-santa-mobile {
+    width: calc(553 * var(--u));
+    right: calc(-16px - 18 * var(--u));
+    bottom: calc(-50 * var(--u));
+  }
+
+  .christmas-snow-zone {
+    margin-top: 0;
+    padding-top: 0.75rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .christmas-booking-wrap {
+    padding: 0 1rem;
+  }
+}
+
+/* =====================================================================
+   KEYFRAMES & REDUCED MOTION
+   ===================================================================== */
+@keyframes christmas-bulb-glow {
+  0% {
+    opacity: 0.76;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes christmas-bulb-twinkle {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.92);
+    filter: brightness(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-light-bulb,
+  .christmas-star {
+    animation: none !important;
+  }
+}

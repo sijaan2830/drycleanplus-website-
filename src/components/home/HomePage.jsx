@@ -7,6 +7,8 @@ import { themeOf } from '../booking/ServicesStep';
 import { visibleReviews } from '../../data/reviews';
 import { faqsData } from '../../data/servicesData';
 import { postcodeInput, postcodeInputProps, lookupPostcode, isLondon, placeFromLookup, lookupPostcoderAddresses, formatPostcode, isFullPostcode, toTitleCase } from '../../utils/postcode';
+import { ChristmasCardTrim, ChristmasHeroBackdrop, ChristmasSnowEffects, ChristmasSnowGround, ChristmasTitle } from './ChristmasHeroFx';
+import '../../styles/christmas-hero.css';
 
 const AREAS = [
   'Birmingham', 'Nottingham', 'Sheffield', 'Leeds', 'Wolverhampton', 'Newark-on-Trent',
@@ -17,7 +19,7 @@ const num = (p) => parseFloat(String(p ?? '').replace(/[^0-9.]/g, '')) || 0;
 const FALLBACK = [['Wash & Fold', 18.5], ['Laundry & Ironing', 3.5], ['Dry Cleaning', 9], ['Duvets & Bedding', 18]];
 
 /* ---------------- hero postcode check ---------------- */
-function PostcodeCheck() {
+function PostcodeCheck({ cardRef, topTrim = null }) {
   const { openBookingWizard } = useCart();
   const [pc, setPc] = useState('');
   const [searching, setSearching] = useState(false);
@@ -197,7 +199,8 @@ function PostcodeCheck() {
 
   return (
     <div className="hm-pc-container" ref={containerRef}>
-      <form className="hm-pc" onSubmit={handleSubmit}>
+      <form className="hm-pc" ref={cardRef} onSubmit={handleSubmit}>
+        {topTrim}
         <div className="hm-pc-row">
           <label className="hm-pc-in">
             <MapPin size={19} style={{ color: '#1C61E4', flexShrink: 0 }} />
@@ -366,24 +369,60 @@ export default function HomePage() {
   const areas = site.areas?.length ? site.areas : AREAS;
   const [tab, setTab] = useState('families');
   const [faq, setFaq] = useState(0);
+  const snowZoneRef = useRef(null);
+  const pileCanvasRef = useRef(null);
+  const bookingCardRef = useRef(null);
   const t = TABS.find((x) => x.id === tab);
   const services = (servicesList.length ? servicesList.map((s) => { const v = (s.items || []).map((i) => num(i.price)).filter(Boolean); return [s.name || s.title, v.length ? Math.min(...v) : 0, s.imageUrl]; }) : FALLBACK).slice(0, 4);
   const faqs = faqsData.flatMap((c) => c.items).slice(0, 6);
 
   return (
     <div className="hm">
-      {/* ===== HERO ===== */}
-      <section className="hm-hero">
-        <div className="hm-c hm-hero-g">
-          <div className="hm-hero-txt">
-            <span className="hm-live"><i />{site.heroBadge || 'Collections available today across West Midlands, Nottinghamshire, Yorkshire & Teesside'}</span>
-            <h1>{site.heroTitle || 'Clean clothes,'}<br /><span>{site.heroHighlight || 'without the chores.'}</span></h1>
-            <p className="hm-sub">{site.heroSubtitle || 'You get on with your day — we collect, clean and return your clothes in 24 hours, right to your door.'}</p>
-            <div className="hm-ticks"><span><Check size={15} strokeWidth={3} />Free delivery over £{site.freeDeliveryThreshold ?? 30}</span><span><Check size={15} strokeWidth={3} />24h turnaround</span><span><Check size={15} strokeWidth={3} />Pay on delivery</span></div>
-            <PostcodeCheck />
+      {/* ===== HERO (Christmas Edition) ===== */}
+      <section className="hm-hero christmas-hero">
+        <ChristmasHeroBackdrop />
+        <ChristmasSnowEffects snowZoneRef={snowZoneRef} pileCanvasRef={pileCanvasRef} cardRef={bookingCardRef} />
+
+        <div className="christmas-hero-container">
+          <div className="christmas-hero-grid">
+            <div className="christmas-hero-copy">
+              <span className="hm-live christmas-pill">
+                <i />
+                {site.heroBadge || 'Collections available today across West Midlands, Nottinghamshire, Yorkshire & Teesside'}
+              </span>
+              <ChristmasTitle title={site.heroTitle} highlight={site.heroHighlight} />
+              <p className="hm-sub christmas-lead">
+                {site.heroSubtitle || 'You get on with your day — we collect, clean and return your clothes in 24 hours, right to your door.'}
+              </p>
+              <div className="hm-ticks christmas-ticks">
+                <span><Check size={15} strokeWidth={3} />Free delivery over £{site.freeDeliveryThreshold ?? 30}</span>
+                <span><Check size={15} strokeWidth={3} />24h turnaround</span>
+                <span><Check size={15} strokeWidth={3} />Pay on delivery</span>
+              </div>
+              <img
+                src="/images/christmas/santa-claus.webp"
+                alt="Cheerful Santa Claus holding a Merry Christmas sign"
+                className="christmas-santa-mobile christmas-santa-figure"
+                fetchpriority="high"
+              />
+            </div>
+
+            <div className="christmas-hero-santa-col" aria-hidden="true">
+              <div className="christmas-santa-desktop-wrap">
+                <img
+                  src="/images/christmas/santa-claus.webp"
+                  alt=""
+                  className="christmas-santa-figure"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
           </div>
-          <div className="hm-hero-art hm-img" aria-hidden="true"><span className="blob" /><img src="/hero.webp" alt="" fetchpriority="high" /></div>
         </div>
+
+        <ChristmasSnowGround snowZoneRef={snowZoneRef} pileCanvasRef={pileCanvasRef}>
+          <PostcodeCheck cardRef={bookingCardRef} topTrim={<ChristmasCardTrim />} />
+        </ChristmasSnowGround>
       </section>
 
       {/* ===== AREAS MARQUEE ===== */}
