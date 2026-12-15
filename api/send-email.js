@@ -2,7 +2,7 @@
 // Can be called by the Website, Admin Panel, and Driver App without requiring any Google Cloud billing.
 import { generateInvoicePdfBuffer } from './invoicePdf.js';
 
-const RESEND_API_KEY = process.env.RESEND_API_KEY || 're_EvLS5uNq_8W87SwpL22k35f6foWQS4Ct3';
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'DryClean Plus <orders@drycleanplus.co.uk>';
 const REPLY_TO = 'dilee@drycleanplus.co.uk';
 const SUPPORT_PHONE = '+44 7424 866802';
@@ -604,6 +604,9 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
+    if (!RESEND_API_KEY) {
+      return res.status(500).json({ error: 'RESEND_API_KEY environment variable is not configured' });
+    }
     const { type, order, recipientEmail } = req.body || {};
     const targetEmail = recipientEmail || order?.bookingData?.email || order?.email;
 
